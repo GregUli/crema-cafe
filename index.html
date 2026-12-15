@@ -43,6 +43,12 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 #queue{position:absolute;left:0;right:0;bottom:18%;height:72%;display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 3% 0 30%}
 .cust{position:relative;width:25%;display:flex;flex-direction:column;align-items:center;transition:transform .35s,opacity .35s;animation:walkin .5s ease-out}
 .cust{cursor:pointer}
+#queue.crowd .cust:not(.front) .bubble{font-size:10px;padding:4px 5px;max-width:64px;white-space:normal}
+#queue.crowd .cust:not(.front) .tagS{font-size:10px;padding:1px 6px}
+#queue.crowd{gap:1%;padding-left:27%}
+#queue.crowd .cust:not(.front) .bubble{max-width:58px}
+#queue.crowd .cust:nth-child(even):not(.front) .bubble{margin-bottom:34px}
+#queue.crowd .cust:nth-child(even):not(.front) .tagS{order:0}
 .cust.front{width:30%;transform:scale(1.04)}
 .cust.front svg.body{filter:drop-shadow(0 0 0 #f4b544) drop-shadow(0 0 6px #f4b544)}
 .cust.front .bubble{outline:3px solid #f4b544}
@@ -300,6 +306,8 @@ const SHIFT_LEN=90;
 function target(l){return Math.round(60*(1+.35*(l-1)))}
 const STRIKES=3,HINT_LEVELS=2,WRONG_FINE=3;
 const hints=()=>S.level<=HINT_LEVELS;
+const maxQ=l=>l<=2?3:l<=5?4:5;
+const patFor=l=>Math.max(12,22-l*1.5);
 
 function stationsRender(){
   $('stations').innerHTML=ST_ORDER.map(k=>`<button class="st" data-k="${k}" ${ST_UNLOCK[k]>S.level?'disabled aria-label="Locked"':''}>${icon(k)}<span>${ST_UNLOCK[k]>S.level?'Shift '+ST_UNLOCK[k]:esc(ING[k].n)}</span></button>`).join('');
@@ -342,14 +350,16 @@ function spawn(){
   const rs=recipesFor(S.level);
   // favour newest recipes a little
   const r=Math.random()<.35?rnd(rs.filter(x=>x.l===Math.max(...rs.map(y=>y.l)))):rnd(rs);
-  const pat=Math.max(12,22-S.level*1.5)*(1+.15*S.up.chair);
+  const pat=patFor(S.level)*(1+.15*S.up.chair);
   G.q.push({id:Math.random().toString(36).slice(2),name:rnd(NAMES),r,pat,left:pat,skin:rnd(SKIN),shirt:rnd(SHIRT),hair:rnd(HAIR),hs:Math.floor(Math.random()*3)});
 }
 function queueRender(){
   if(!G.q.find(c=>c.id===G.sel))G.sel=G.q[0]?G.q[0].id:'';
-  $('queue').innerHTML=G.q.slice(0,3).map((c,i)=>{
+  const n=Math.max(3,G.q.length),w=Math.floor(92/n);
+  $('queue').className=n>3?'crowd':'';
+  $('queue').innerHTML=G.q.map((c,i)=>{
     const m=c.left/c.pat,on=c.id===G.sel;
-    return `<div class="cust ${on?'front':''}" data-id="${c.id}"><div class="tagS">${on?'Serving':'Tap'}</div><div class="bubble">${esc(c.r.n)}${on&&hints()?`<div class="chips">${c.r.r.map(k=>`<span class="chip" title="${esc(ING[k].n)}" style="background:${ING[k].c}"></span>`).join('')}</div>`:''}</div>${custSVG(c,m)}<div class="pat"><i style="width:${m*100}%;background:${m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d'}"></i></div></div>`;
+    return `<div class="cust ${on?'front':''}" style="width:${on?Math.round(w*1.2):w}%" data-id="${c.id}"><div class="tagS">${on?'Serving':'Tap'}</div><div class="bubble">${esc(c.r.n)}${on&&hints()?`<div class="chips">${c.r.r.map(k=>`<span class="chip" title="${esc(ING[k].n)}" style="background:${ING[k].c}"></span>`).join('')}</div>`:''}</div>${custSVG(c,m)}<div class="pat"><i style="width:${m*100}%;background:${m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d'}"></i></div></div>`;
   }).join('');
 }
 $('queue').addEventListener('click',e=>{const el=e.target.closest('.cust');if(!el||!G||paused)return;if(G.sel!==el.dataset.id){G.sel=el.dataset.id;tone(600,.06);queueRender()}});
@@ -369,13 +379,13 @@ function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){
     G.t-=dt;G.spawnIn-=dt;
-    if(G.spawnIn<=0&&G.t>8){if(G.q.length<3)spawn();G.spawnIn=Math.max(3,6.5-S.level*.5)+Math.random()*2}
+    if(G.spawnIn<=0&&G.t>8){if(G.q.length<maxQ(S.level))spawn();G.spawnIn=Math.max(3,6.5-S.level*.5)+Math.random()*2}
     G.q.forEach(c=>c.left-=dt);
     const gone=G.q.filter(c=>c.left<=0);
     if(gone.length){G.lost+=gone.length;G.combo=1;floatTxt('Left unhappy','#e8553d');tone(180,.25,'triangle');G.q=G.q.filter(c=>c.left>0);if(G.lost>=STRIKES){G.failed=true;hud();return endShift()}}
     if(!G.q.length&&G.t>3)spawn();
     // light refresh of patience bars without rebuild
-    const sig=G.q.slice(0,3).map(c=>c.id).join()+'|'+G.sel;
+    const sig=G.q.map(c=>c.id).join()+'|'+G.sel;
     if(sig!==G.lastQ){G.lastQ=sig;queueRender()}else{
       document.querySelectorAll('.cust').forEach(el=>{const c=G.q.find(x=>x.id===el.dataset.id);if(!c)return;const m=c.left/c.pat;const i=el.querySelector('.pat i');i.style.width=m*100+'%';i.style.background=m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d';const mood=m>.5?2:m>.2?1:0;if(el.dataset.m!=mood){el.dataset.m=mood;el.querySelector('svg.body').outerHTML=custSVG(c,m)}});
     }
@@ -506,14 +516,14 @@ function home(){
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button>
-  <p class="note">Created by Greg Ulicki · Version 0.5</p>`);
+  <p class="note">Created by Greg Ulicki · Version 0.6</p>`);
 }
 function intro(){
   show(`<h2>Welcome to Crema Café</h2>
   <p>Your café has one machine, one counter and a queue that never stops. Every shift lasts 90 seconds.</p>
   <p><b>Serve:</b> the customer with the yellow <b>Serving</b> tag gets your drink. Tap any customer to switch. Build their order by tapping stations, then tap Serve. Wrong drinks cost beans.</p>
   <p><b>Skill:</b> espresso and milk use a timing gauge. Let go in the zone for a Perfect. The gauges speed up every shift.</p>
-  <p><b>Pressure:</b> if three customers walk out, the café closes early. Ingredient hints disappear after shift ${HINT_LEVELS}, so learn the recipe book.</p>
+  <p><b>Pressure:</b> later shifts bring more customers at once (up to five) with shorter patience. If three customers walk out, the café closes early. Ingredient hints disappear after shift ${HINT_LEVELS}, so learn the recipe book.</p>
   <p><b>Reward:</b> reach the bean goal to unlock drinks, upgrades and coffee origin cards with real facts.</p>
   <button class="big mbtn primary" data-a="home">Let's brew</button>
   <p class="note">A game by Greg Ulicki</p>`,true);
@@ -531,12 +541,12 @@ function cards(){
 }
 function how(){
   show(`<h2>How to play</h2>
-  <p>Up to three customers wait at the counter. The one with the yellow <b>Serving</b> tag gets the next drink you serve. It starts with whoever arrived first (on the left), but you can tap any customer to serve them instead, for example someone whose patience bar is running low.</p>
+  <p>Up to three customers wait at the counter in shifts 1 and 2, four from shift 3 and five from shift 6. The one with the yellow <b>Serving</b> tag gets the next drink you serve. It starts with whoever arrived first (on the left), but you can tap any customer to serve them instead, for example someone whose patience bar is running low.</p>
   <p>In the first ${HINT_LEVELS} shifts coloured dots under the order show the ingredients; after that you need to know the recipes.</p>
   <p>Tap stations to add ingredients to the cup. Espresso and milk open a timing gauge: hold, then let go in the zone. Real baristas aim for about 25 to 30 seconds per shot and milk around 55 to 65 °C.</p>
   <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book (the clock stops while you read), or Menu to go back to the main menu.</p>
   <p>Tap Serve when the drink is right. A wrong drink costs ${WRONG_FINE} beans and breaks your combo. Fast, perfect drinks build a combo of up to x3. Badly timed shots and milk earn less.</p>
-  <p>Three walk-outs (the hearts at the top) close the café early. Gauges and customers get faster every shift.</p>
+  <p>Three walk-outs (the hearts at the top) close the café early. Every shift, customers arrive more often and their patience bar empties faster (about 20 seconds of patience in shift 1, down to 12 seconds by shift 7), and the gauges move faster.</p>
   <p>Hit the bean goal to open the next shift, new drinks and an origin card. Come back daily for bonus beans.</p>
   <p class="note">Progress is saved in this browser only.</p>
   <button class="big back" data-a="home">Back</button>`,true);
