@@ -8,6 +8,7 @@ A cozy but demanding barista game for iPhone, playable in Safari. Created by Gre
 
 You run a small neighbourhood café. Customers queue at the counter, and you have 90 seconds per shift to serve them real café drinks.
 
+- **Choose who to serve:** the customer with the yellow "Serving" tag gets your next drink (the first to arrive by default). Tap any customer to switch.
 - **Build drinks** by tapping stations: espresso, hot water, steamed milk, foam, plus chocolate, ice and caramel later on.
 - **Timing skills:** espresso (aim for 25–30 s of extraction) and milk (aim for 55–65 °C) each use a hold-and-release gauge. A perfect release pays more, and the gauges get faster every shift.
 - **Pressure:** a wrong drink costs 3 beans and resets your combo. Three walk-outs close the café early. After shift 2, orders stop showing the ingredients, so you have to know the recipes.
