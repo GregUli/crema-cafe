@@ -224,7 +224,7 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 // ---------- data ----------
 const ING={
   esp:{n:'Espresso',c:'#4a2a17',h:20,mini:'esp'},
-  water:{n:'Hot water',c:'#8a5a3a',h:22},
+  water:{n:'Water',c:'#8a5a3a',h:22},
   milk:{n:'Steamed milk',c:'#ead7bd',h:22,mini:'milk'},
   foam:{n:'Foam',c:'#fbf4ea',h:16},
   choc:{n:'Chocolate',c:'#5b2c1c',h:14},
@@ -236,14 +236,14 @@ const ST_UNLOCK={esp:1,water:1,milk:1,foam:1,choc:4,ice:5,syrup:6};
 const RECIPES=[
   {n:'Espresso',r:['esp'],p:3,l:1,d:'A single concentrated shot.'},
   {n:'Americano',r:['esp','water'],p:4,l:1,d:'Espresso lengthened with hot water.'},
-  {n:'Macchiato',r:['esp','foam'],p:4,l:1,d:'Espresso "marked" with a spoon of foam.'},
-  {n:'Cappuccino',r:['esp','milk','foam'],p:5,l:2,d:'Espresso, steamed milk and a thick foam cap.'},
-  {n:'Latte',r:['esp','milk','milk'],p:5,l:2,d:'Espresso with plenty of steamed milk.'},
-  {n:'Cortado',r:['esp','milk'],p:4.5,l:3,d:'Espresso cut with a similar amount of warm milk.'},
-  {n:'Flat white',r:['esp','esp','milk'],p:5.5,l:3,d:'A double shot with a thin layer of silky milk.'},
-  {n:'Mocha',r:['choc','esp','milk'],p:6,l:4,d:'Chocolate, espresso and steamed milk.'},
-  {n:'Iced americano',r:['ice','esp','water'],p:5,l:5,d:'Espresso and water poured over ice.'},
-  {n:'Caramel latte',r:['syrup','esp','milk','milk'],p:6.5,l:6,d:'A latte sweetened with caramel.'}
+  {n:'Macchiato',r:['esp','milk'],p:4,l:1,d:'A single shot "marked" with a small splash of steamed milk.'},
+  {n:'Cappuccino',r:['esp','milk','foam'],p:5,l:2,d:'Equal thirds: espresso, steamed milk and a thick foam cap.'},
+  {n:'Latte',r:['esp','milk','milk','milk'],p:5.5,l:2,d:'A single shot with plenty of steamed milk and a thin layer of foam.'},
+  {n:'Cortado',r:['esp','esp','milk','milk'],p:5.5,l:3,d:'A double shot cut with an equal amount of warm milk, little foam.'},
+  {n:'Flat white',r:['esp','esp','milk','milk','milk'],p:6.5,l:3,d:'A double shot with more silky steamed milk than a cortado, less than a latte.'},
+  {n:'Mocha',r:['choc','esp','milk','milk'],p:6.5,l:4,d:'A latte with chocolate: chocolate, espresso and steamed milk.'},
+  {n:'Iced americano',r:['ice','esp','water'],p:5,l:5,d:'Espresso and cold water poured over ice.'},
+  {n:'Caramel latte',r:['syrup','esp','milk','milk','milk'],p:7,l:6,d:'A latte sweetened with caramel syrup.'}
 ];
 const ORIGINS=[
   {n:'Ethiopia',c:'#3f8f4e',f:'Widely regarded as the birthplace of Arabica coffee. Yirgacheffe coffees are known for floral and citrus notes.'},
@@ -316,8 +316,9 @@ function stationsRender(){
 function cupRender(){
   let y=104,layers='';
   const iceN=cup.filter(x=>x.k==='ice').length;
+  const tot=cup.reduce((a,x)=>a+ING[x.k].h,0),sc=Math.min(1,70/(tot||1));
   cup.forEach((x,i)=>{
-    const h=ING[x.k].h;y-=h;
+    const h=ING[x.k].h*sc;y-=h;
     if(x.k==='ice')return;
     layers+=`<rect x="10" y="${y}" width="100" height="${h+1}" fill="${ING[x.k].c}"/>`;
     if(x.k==='foam')layers+=`<g fill="#fff">${[20,38,56,74,92].map(cx=>`<circle cx="${cx}" cy="${y+2}" r="7"/>`).join('')}</g>`;
@@ -516,7 +517,7 @@ function home(){
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button>
-  <p class="note">Created by Greg Ulicki · Version 0.6</p>`);
+  <p class="note">Created by Greg Ulicki · Version 0.8</p>`);
 }
 function intro(){
   show(`<h2>Welcome to Crema Café</h2>
@@ -528,9 +529,10 @@ function intro(){
   <button class="big mbtn primary" data-a="home">Let's brew</button>
   <p class="note">A game by Greg Ulicki</p>`,true);
 }
+function fmtR(r){const c={};r.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>(c[k]>1?c[k]+' × ':'')+ING[k].n).join(' + ')}
 function book(){
   const inShift=!!G;
-  show(`${inShift?'<button class="big mbtn primary" data-a="resume">Back to my shift</button>':''}<h2 style="margin-top:12px">Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(r.r.map(k=>ING[k].n).join(' + '))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="${inShift?'resume':'home'}">${inShift?'Back to my shift':'Back'}</button>`,true);
+  show(`${inShift?'<button class="big mbtn primary" data-a="resume">Back to my shift</button>':''}<h2 style="margin-top:12px">Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(fmtR(r.r))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="${inShift?'resume':'home'}">${inShift?'Back to my shift':'Back'}</button>`,true);
 }
 function cost(u){return Math.round(u.base*Math.pow(1.8,S.up[u.k]))}
 function ups(){
