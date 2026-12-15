@@ -21,12 +21,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 #app{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,46fr) minmax(0,24fr) auto;padding-bottom:env(safe-area-inset-bottom);background:var(--esp)}
 /* HUD */
-#hud{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--esp);font-weight:800;font-size:15px}
+#hud{display:grid;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--esp);font-weight:800;font-size:15px}
 .pill{background:#3d2519;border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 .pill svg{width:16px;height:16px}
 #combo{color:var(--gold)}
-#pauseBtn{min-width:44px;min-height:36px;justify-content:center;padding:6px 10px}
-@media(max-width:400px){#hud{font-size:13px}#hud .pill{padding:6px 8px}}
+.hrow{display:flex;gap:6px;align-items:center}
+.hrow:first-child .pill:last-child{margin-left:auto}
+.hbtn{display:flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:var(--cream);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 3px 0 #170d08}
+.hbtn:active{transform:translateY(2px);box-shadow:none}
+.hbtn svg{width:16px;height:16px}
+@media(max-width:400px){.hbtn{padding:0 10px;font-size:14px;gap:4px}#hud .pill{padding:6px 9px}}
 #strikes{color:var(--red);letter-spacing:1px}
 #strikes .off{color:#5a4034}
 #hold{touch-action:none;-webkit-user-select:none}
@@ -108,12 +112,18 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 <body>
 <div id="app">
   <header id="hud">
-    <button class="pill" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1" fill="#fff4e6"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#fff4e6"/></svg></button>
-    <span class="pill" id="shiftLbl">Shift 1</span>
-    <div id="timeBar"><div id="timeFill"></div></div>
-    <span class="pill"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.5" ry="9" fill="#a0612f" transform="rotate(30 10 10)"/><path d="M6 15 C10 11 10 9 14 5" stroke="#5a2f15" stroke-width="1.8" fill="none"/></svg><span id="beanTxt">0</span></span>
-    <span class="pill" id="strikes" aria-label="Walk-outs left"></span>
-    <span class="pill" id="combo">x1</span>
+    <div class="hrow">
+      <button class="hbtn" id="pauseBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>Pause</button>
+      <button class="hbtn" id="menuBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l7-6 7 6v7h-5v-4H8v4H3z" fill="currentColor"/></svg>Menu</button>
+      <button class="hbtn" id="bookBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4q4-2 7 1 3-3 7-1v12q-4-2-7 1-3-3-7-1z" fill="currentColor"/></svg>Recipes</button>
+      <span class="pill"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.5" ry="9" fill="#a0612f" transform="rotate(30 10 10)"/><path d="M6 15 C10 11 10 9 14 5" stroke="#5a2f15" stroke-width="1.8" fill="none"/></svg><span id="beanTxt">0</span></span>
+    </div>
+    <div class="hrow">
+      <span class="pill" id="shiftLbl">Shift 1</span>
+      <div id="timeBar"><div id="timeFill"></div></div>
+      <span class="pill" id="strikes" aria-label="Walk-outs left"></span>
+      <span class="pill" id="combo">x1</span>
+    </div>
   </header>
 
   <section id="scene">
@@ -346,7 +356,7 @@ function startShift(){
   stationsRender();cupRender();queueRender();hud();
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function hud(){$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?G.t/SHIFT_LEN*100:100)+'%'}
+function hud(){$('pauseBtn').lastChild.textContent=paused&&G?'Resume':'Pause';$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?G.t/SHIFT_LEN*100:100)+'%'}
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){
@@ -428,13 +438,20 @@ function pause(){
   paused=true;
   show(`<h2>Paused</h2><p>Shift ${S.level} · ${Math.ceil(G.t)} s left · ${bean} ${G.earned} earned</p>
   <button class="big mbtn primary" data-a="resume">Resume</button>
-  <button class="big mbtn" data-a="play">Restart shift</button>
+  <button class="big mbtn" data-a="book">Recipe book</button>
   <button class="big mbtn" data-a="quit">Main menu</button>
+  <button class="big mbtn" data-a="play">Restart shift</button>
   <p class="note">Leaving to the main menu ends this shift without keeping its beans.</p>`,true);
 }
 function resume(){if(!G)return;$('menu').classList.remove('on');paused=false;last=performance.now()}
 function quit(){cancelAnimationFrame(raf);G=null;paused=false;cup=[];cupRender();$('mini').classList.remove('on');hud();home()}
-$('pauseBtn').addEventListener('click',pause);
+const tapBind=(el,fn)=>{let t=0;el.addEventListener('touchend',e=>{e.preventDefault();t=Date.now();fn()},{passive:false});el.addEventListener('click',()=>{if(Date.now()-t>600)fn()})};
+tapBind($('pauseBtn'),()=>{if(paused&&G)resume();else pause()});
+tapBind($('bookBtn'),()=>{if(G&&!paused){paused=true}book()});
+tapBind($('menuBtn'),()=>{if(!G)return home();if(!paused)pause();leaveAsk()});
+function leaveAsk(){show(`<h2>Leave this shift?</h2><p>Going back to the main menu ends this shift. Beans from this shift are not kept.</p>
+  <button class="big mbtn primary" data-a="quit">Yes, main menu</button>
+  <button class="big mbtn" data-a="resume">Keep playing</button>`,true)}
 
 // ---------- end / menus ----------
 function endShift(){
@@ -459,7 +476,7 @@ function endShift(){
   ${r.failed?'<p><b>Three customers walked out, so the café closed early.</b></p>':stars?'':'<p>Reach the goal to open the next shift.</p>'}
   ${S.level===HINT_LEVELS+1&&stars?'<div class="toast">From now on orders no longer show ingredient dots. Learn the recipe book!</div>':''}${msg}
   <button class="big mbtn primary" data-a="play">${stars?'Next shift':'Try again'}</button>
-  <button class="big mbtn" data-a="home">Back to café</button>`,true);
+  <button class="big mbtn" data-a="home">Main menu</button>`,true);
 }
 function show(html,light){const c=$('menuCard');c.innerHTML=html;c.style.background=light?'var(--cream)':'';c.style.color=light?'var(--ink)':'';$('menu').classList.add('on');c.scrollTop=0}
 function home(){
@@ -480,7 +497,8 @@ function home(){
   <button class="big mbtn" data-a="book">Recipe book</button>
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
-  <button class="big mbtn" data-a="how">How to play</button>`);
+  <button class="big mbtn" data-a="how">How to play</button>
+  <p class="note">Version 0.4</p>`);
 }
 function intro(){
   show(`<h2>Welcome to Crema Café</h2>
@@ -492,7 +510,8 @@ function intro(){
   <button class="big mbtn primary" data-a="home">Let's brew</button>`,true);
 }
 function book(){
-  show(`<h2>Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(r.r.map(k=>ING[k].n).join(' + '))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="home">Back</button>`,true);
+  const inShift=!!G;
+  show(`${inShift?'<button class="big mbtn primary" data-a="resume">Back to my shift</button>':''}<h2 style="margin-top:12px">Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(r.r.map(k=>ING[k].n).join(' + '))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="${inShift?'resume':'home'}">${inShift?'Back to my shift':'Back'}</button>`,true);
 }
 function cost(u){return Math.round(u.base*Math.pow(1.8,S.up[u.k]))}
 function ups(){
@@ -505,7 +524,7 @@ function how(){
   show(`<h2>How to play</h2>
   <p>Customers order at the counter. In the first ${HINT_LEVELS} shifts coloured dots under the order show the ingredients; after that you need to know the recipes.</p>
   <p>Tap stations to add ingredients to the cup. Espresso and milk open a timing gauge: hold, then let go in the zone. Real baristas aim for about 25 to 30 seconds per shot and milk around 55 to 65 °C.</p>
-  <p>Tap the pause button at the top left to stop, resume, restart or go back to the main menu.</p>
+  <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book (the clock stops while you read), or Menu to go back to the main menu.</p>
   <p>Tap Serve when the drink is right. A wrong drink costs ${WRONG_FINE} beans and breaks your combo. Fast, perfect drinks build a combo of up to x3. Badly timed shots and milk earn less.</p>
   <p>Three walk-outs (the hearts at the top) close the café early. Gauges and customers get faster every shift.</p>
   <p>Hit the bean goal to open the next shift, new drinks and an origin card. Come back daily for bonus beans.</p>
