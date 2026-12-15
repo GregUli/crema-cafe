@@ -1,3 +1,21 @@
 # Crema Café
 
-A cozy barista game prototype for iPhone. Play: https://greguli.github.io/crema-cafe/
+A cozy but demanding barista game for iPhone, playable in Safari.
+
+**Play:** https://greguli.github.io/crema-cafe/ (in Safari, tap Share › Add to Home Screen to open it full screen like an app)
+
+## The game
+
+You run a small neighbourhood café. Customers queue at the counter, and you have 90 seconds per shift to serve them real café drinks.
+
+- **Build drinks** by tapping stations: espresso, hot water, steamed milk, foam, plus chocolate, ice and caramel later on.
+- **Timing skills:** espresso (aim for 25–30 s of extraction) and milk (aim for 55–65 °C) each use a hold-and-release gauge. A perfect release pays more, and the gauges get faster every shift.
+- **Pressure:** a wrong drink costs 3 beans and resets your combo. Three walk-outs close the café early. After shift 2, orders stop showing the ingredients, so you have to know the recipes.
+- **Progress:** reach each shift's bean goal to unlock new drinks (10 in total) and coffee origin cards with real facts. Spend beans on upgrades (grinder, steam wand, comfy chairs, tip jar). Coming back each day earns a bonus and builds a streak.
+- **Pause** at any time to resume, restart the shift or go back to the main menu.
+
+Progress is stored only in the browser you play in.
+
+## Tech
+
+One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no build step, served by GitHub Pages from `main`.

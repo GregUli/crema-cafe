@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Crema Café: a cozy but demanding barista game for iPhone. Pull espresso shots, steam milk, learn 10 real café recipes and keep the queue happy.">
+<meta property="og:title" content="Crema Café: a barista game for coffee lovers">
+<meta property="og:description" content="Pull perfect shots, steam silky milk and learn real café recipes before your customers walk out.">
 <meta name="theme-color" content="#1d4f4b">
 <title>Crema Café</title>
-<meta name="claude:search" content="Crema Café is a cozy mobile coffee-shop game for iPhone. Players take orders from customers, pull espresso shots and steam milk with timing gauges, and build drinks like cappuccino, flat white and mocha. Between shifts they spend beans on upgrades and collect coffee origin cards with real facts. A barista or café management time-pressure game in a teal-and-espresso illustrated style.">
+<meta name="claude:search" content="Crema Café is a cozy but demanding mobile coffee-shop game for iPhone. Players take orders from customers, pull espresso shots and steam milk with timing gauges, and build drinks like cappuccino, flat white and mocha. Between shifts they spend beans on upgrades and collect coffee origin cards with real facts. A barista or café management time-pressure game in a teal-and-espresso illustrated style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -18,17 +21,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 #app{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,46fr) minmax(0,24fr) auto;padding-bottom:env(safe-area-inset-bottom);background:var(--esp)}
 /* HUD */
-#hud{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--esp);font-weight:800;font-size:15px}
+#hud{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--esp);font-weight:800;font-size:15px}
 .pill{background:#3d2519;border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center;white-space:nowrap}
 .pill svg{width:16px;height:16px}
 #combo{color:var(--gold)}
+#pauseBtn{min-width:44px;min-height:36px;justify-content:center;padding:6px 10px}
+@media(max-width:400px){#hud{font-size:13px}#hud .pill{padding:6px 8px}}
+#strikes{color:var(--red);letter-spacing:1px}
+#strikes .off{color:#5a4034}
+#hold{touch-action:none;-webkit-user-select:none}
 #timeBar{flex:1;height:10px;background:#3d2519;border-radius:99px;overflow:hidden}
 #timeFill{height:100%;background:var(--gold);width:100%;transition:width .2s linear}
 /* scene */
 #scene{position:relative;overflow:hidden}
 #bg{position:absolute;inset:0;width:100%;height:100%}
-#queue{position:absolute;left:0;right:0;bottom:18%;height:72%;display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 4%}
-.cust{position:relative;width:24%;display:flex;flex-direction:column;align-items:center;transition:transform .35s,opacity .35s;animation:walkin .5s ease-out}
+#queue{position:absolute;left:0;right:0;bottom:18%;height:72%;display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 3% 0 30%}
+.cust{position:relative;width:25%;display:flex;flex-direction:column;align-items:center;transition:transform .35s,opacity .35s;animation:walkin .5s ease-out}
 .cust.front{width:30%;transform:scale(1.04)}
 .cust svg.body{width:100%;height:auto;display:block}
 .bubble{background:var(--cream);color:var(--ink);border-radius:14px;padding:6px 8px;font-size:13px;font-weight:800;text-align:center;margin-bottom:6px;box-shadow:0 3px 0 rgba(0,0,0,.2);position:relative;width:max-content;max-width:130px}
@@ -100,9 +108,11 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 <body>
 <div id="app">
   <header id="hud">
+    <button class="pill" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1" fill="#fff4e6"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#fff4e6"/></svg></button>
     <span class="pill" id="shiftLbl">Shift 1</span>
     <div id="timeBar"><div id="timeFill"></div></div>
     <span class="pill"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.5" ry="9" fill="#a0612f" transform="rotate(30 10 10)"/><path d="M6 15 C10 11 10 9 14 5" stroke="#5a2f15" stroke-width="1.8" fill="none"/></svg><span id="beanTxt">0</span></span>
+    <span class="pill" id="strikes" aria-label="Walk-outs left"></span>
     <span class="pill" id="combo">x1</span>
   </header>
 
@@ -137,6 +147,16 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
       <!-- plant -->
       <rect x="128" y="200" width="24" height="26" rx="4" fill="#e8553d"/>
       <path d="M140 200c-14-20-6-34 0-40 6 6 14 20 0 40zM140 200c-20-8-24-20-22-28 10 0 20 10 22 28zM140 200c20-8 24-20 22-28-10 0-20 10-22 28z" fill="#7bc96f"/>
+<g id="barista" transform="translate(100 168)">
+        <path d="M-30 80v-26a30 24 0 0 1 60 0v26z" fill="#fff4e6"/>
+        <path d="M-16 80v-40h32v40z" fill="#e8553d"/><path d="M-16 40l-8-10M16 40l8-10" stroke="#e8553d" stroke-width="3"/>
+        <circle cy="10" r="20" fill="#f6dcc8"/>
+        <path d="M-21 6a21 21 0 0 1 42 0q-8-12-21-10t-21 10z" fill="#c9893f"/>
+        <path d="M-22 0h44v-6a22 9 0 0 0-44 0z" fill="#2a1810"/><rect x="-6" y="-14" width="30" height="5" rx="2" fill="#2a1810"/>
+        <circle cx="-7" cy="10" r="2.6" fill="#2a1810"/><circle cx="7" cy="10" r="2.6" fill="#2a1810"/>
+        <circle cx="-12" cy="16" r="3.5" fill="#ff8fa3" opacity=".5"/><circle cx="12" cy="16" r="3.5" fill="#ff8fa3" opacity=".5"/>
+        <path d="M-5 18q5 5 10 0" stroke="#2a1810" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
       <!-- counter -->
       <rect x="0" y="246" width="400" height="12" fill="#a8673d"/>
       <rect x="0" y="258" width="400" height="42" fill="#6b3c22"/>
@@ -261,7 +281,9 @@ const bean=`<svg viewBox="0 0 20 20" style="width:16px;height:16px;vertical-alig
 let G=null,raf=0,last=0,cup=[],paused=false;
 const recipesFor=l=>RECIPES.filter(r=>r.l<=l);
 const SHIFT_LEN=90;
-function target(l){return Math.round(35*(1+.3*(l-1)))}
+function target(l){return Math.round(60*(1+.35*(l-1)))}
+const STRIKES=3,HINT_LEVELS=2,WRONG_FINE=3;
+const hints=()=>S.level<=HINT_LEVELS;
 
 function stationsRender(){
   $('stations').innerHTML=ST_ORDER.map(k=>`<button class="st" data-k="${k}" ${ST_UNLOCK[k]>S.level?'disabled aria-label="Locked"':''}>${icon(k)}<span>${ST_UNLOCK[k]>S.level?'Shift '+ST_UNLOCK[k]:esc(ING[k].n)}</span></button>`).join('');
@@ -304,35 +326,35 @@ function spawn(){
   const rs=recipesFor(S.level);
   // favour newest recipes a little
   const r=Math.random()<.35?rnd(rs.filter(x=>x.l===Math.max(...rs.map(y=>y.l)))):rnd(rs);
-  const pat=Math.max(14,26-S.level)*(1+.15*S.up.chair);
+  const pat=Math.max(12,22-S.level*1.5)*(1+.15*S.up.chair);
   G.q.push({id:Math.random().toString(36).slice(2),name:rnd(NAMES),r,pat,left:pat,skin:rnd(SKIN),shirt:rnd(SHIRT),hair:rnd(HAIR),hs:Math.floor(Math.random()*3)});
 }
 function queueRender(){
   $('queue').innerHTML=G.q.slice(0,3).map((c,i)=>{
     const m=c.left/c.pat;
-    return `<div class="cust ${i===0?'front':''}" data-id="${c.id}"><div class="bubble">${esc(c.r.n)}${i===0?`<div class="chips">${c.r.r.map(k=>`<span class="chip" title="${esc(ING[k].n)}" style="background:${ING[k].c}"></span>`).join('')}</div>`:''}</div>${custSVG(c,m)}<div class="pat"><i style="width:${m*100}%;background:${m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d'}"></i></div></div>`;
+    return `<div class="cust ${i===0?'front':''}" data-id="${c.id}"><div class="bubble">${esc(c.r.n)}${i===0&&hints()?`<div class="chips">${c.r.r.map(k=>`<span class="chip" title="${esc(ING[k].n)}" style="background:${ING[k].c}"></span>`).join('')}</div>`:''}</div>${custSVG(c,m)}<div class="pat"><i style="width:${m*100}%;background:${m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d'}"></i></div></div>`;
   }).reverse().join('');
 }
 function floatTxt(t,color){const d=document.createElement('div');d.className='float';d.textContent=t;if(color)d.style.color=color;$('scene').appendChild(d);setTimeout(()=>d.remove(),1200)}
 
 // ---------- loop ----------
 function startShift(){
-  G={t:SHIFT_LEN,q:[],spawnIn:1,earned:0,served:0,perfect:0,lost:0,combo:1,lastQ:''};
+  paused=false;G={t:SHIFT_LEN,q:[],spawnIn:1,earned:0,served:0,perfect:0,lost:0,wrong:0,combo:1,lastQ:'',failed:false};
   cup=[];spawn();
   $('menu').classList.remove('on');
   $('shiftLbl').textContent='Shift '+S.level;
   stationsRender();cupRender();queueRender();hud();
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function hud(){$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1);$('timeFill').style.width=(G?G.t/SHIFT_LEN*100:100)+'%'}
+function hud(){$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?G.t/SHIFT_LEN*100:100)+'%'}
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){
     G.t-=dt;G.spawnIn-=dt;
-    if(G.spawnIn<=0&&G.t>8){if(G.q.length<4)spawn();G.spawnIn=Math.max(3.5,7.5-S.level*.4)+Math.random()*2}
+    if(G.spawnIn<=0&&G.t>8){if(G.q.length<4)spawn();G.spawnIn=Math.max(3,6.5-S.level*.5)+Math.random()*2}
     G.q.forEach(c=>c.left-=dt);
     const gone=G.q.filter(c=>c.left<=0);
-    if(gone.length){G.lost+=gone.length;G.combo=1;floatTxt('Left unhappy','#e8553d');tone(180,.25,'triangle');G.q=G.q.filter(c=>c.left>0)}
+    if(gone.length){G.lost+=gone.length;G.combo=1;floatTxt('Left unhappy','#e8553d');tone(180,.25,'triangle');G.q=G.q.filter(c=>c.left>0);if(G.lost>=STRIKES){G.failed=true;hud();return endShift()}}
     if(!G.q.length&&G.t>3)spawn();
     // light refresh of patience bars without rebuild
     const sig=G.q.slice(0,3).map(c=>c.id).join();
@@ -359,24 +381,24 @@ $('serve').addEventListener('click',()=>{
   if(!G||!cup.length)return;
   const c=G.q[0];if(!c)return;
   const ok=key(cup.map(x=>x.k))===key(c.r.r);
-  if(!ok){floatTxt('Not quite: '+c.r.n,'#e8553d');G.combo=1;tone(160,.3,'triangle');cup=[];cupRender();hud();return}
+  if(!ok){G.wrong++;G.earned=Math.max(0,G.earned-WRONG_FINE);floatTxt('Wrong drink: -'+WRONG_FINE,'#e8553d');G.combo=1;tone(160,.3,'triangle');cup=[];cupRender();hud();return}
   const skill=cup.filter(x=>ING[x.k].mini);
   const perf=skill.length?skill.reduce((a,x)=>a+x.q,0)/skill.length:1;
   const speed=c.left/c.pat;
   const tip=(perf*2+speed*2)*(1+.2*S.up.tip);
-  const gain=Math.round((c.r.p+tip)*G.combo);
+  const gain=Math.max(1,Math.round((c.r.p*(.4+.6*perf)+tip)*G.combo));
   G.earned+=gain;G.served++;
-  if(perf>=.99){G.perfect++;G.combo=Math.min(5,G.combo+1)}else G.combo=1;
+  if(perf>=.99){G.perfect++;G.combo=Math.min(3,G.combo+.25)}else G.combo=1;
   floatTxt('+'+gain+(perf>=.99?' Perfect!':''));chime();
   G.q.shift();cup=[];cupRender();queueRender();G.lastQ='';hud();
 });
 
 // ---------- minigame ----------
 function mini(k){
-  paused=true;
+  const sp=1+Math.min(.6,(S.level-1)*.08);
   const esp=k==='esp';
-  const cfg=esp?{min:0,max:45,lo:25-1.5*S.up.grind,hi:30+1.5*S.up.grind,dur:2.2,unit:' s',title:'Pull the shot',hint:'Hold to extract. Let go between '+(25-1.5*S.up.grind)+' and '+(30+1.5*S.up.grind)+' seconds.'}
-                :{min:20,max:80,lo:55-1.5*S.up.steam,hi:65+1.5*S.up.steam,dur:2,unit:' °C',title:'Steam the milk',hint:'Hold to steam. Let go between '+(55-1.5*S.up.steam)+' and '+(65+1.5*S.up.steam)+' °C.'};
+  const cfg=esp?{min:0,max:45,lo:25-1.5*S.up.grind,hi:30+1.5*S.up.grind,dur:1.7/sp,unit:' s',title:'Pull the shot',hint:'Hold to extract. Let go between '+(25-1.5*S.up.grind)+' and '+(30+1.5*S.up.grind)+' seconds.'}
+                :{min:20,max:80,lo:55-1.5*S.up.steam,hi:65+1.5*S.up.steam,dur:1.5/sp,unit:' °C',title:'Steam the milk',hint:'Hold to steam. Let go between '+(55-1.5*S.up.steam)+' and '+(65+1.5*S.up.steam)+' °C.'};
   $('mTitle').textContent=cfg.title;$('mHint').textContent=cfg.hint;
   const pct=v=>(v-cfg.min)/(cfg.max-cfg.min)*100;
   $('zone').style.left=pct(cfg.lo)+'%';$('zone').style.width=(pct(cfg.hi)-pct(cfg.lo))+'%';
@@ -391,20 +413,34 @@ function mini(k){
   function finish(){
     done=true;holding=false;cancelAnimationFrame(id);h.classList.remove('down');
     const dist=v<cfg.lo?cfg.lo-v:v>cfg.hi?v-cfg.hi:0;
-    const q=dist===0?1:Math.max(.3,1-dist/10);
+    const q=dist===0?1:Math.max(.2,1-dist/6);
     $('gVal').textContent=Math.round(v)+cfg.unit+(q===1?' Perfect':esp?(v<cfg.lo?' Under-extracted':' Over-extracted'):(v<cfg.lo?' Too cool':' Too hot'));
     tone(q===1?880:220,.15);
     h.removeEventListener('pointerdown',down);h.removeEventListener('pointerup',up);h.removeEventListener('pointerleave',up);h.removeEventListener('pointercancel',up);
-    setTimeout(()=>{$('mini').classList.remove('on');cup.push({k,q});cupRender();paused=false;last=performance.now()},650);
+    setTimeout(()=>{$('mini').classList.remove('on');if(G){cup.push({k,q});cupRender()}},450);
   }
-  h.addEventListener('pointerdown',down);h.addEventListener('pointerup',up);h.addEventListener('pointerleave',up);h.addEventListener('pointercancel',up);
+  h.oncontextmenu=e=>e.preventDefault();h.addEventListener('pointerdown',down);h.addEventListener('pointerup',up);h.addEventListener('pointerleave',up);h.addEventListener('pointercancel',up);
 }
+
+// ---------- pause ----------
+function pause(){
+  if(!G||paused)return;
+  paused=true;
+  show(`<h2>Paused</h2><p>Shift ${S.level} · ${Math.ceil(G.t)} s left · ${bean} ${G.earned} earned</p>
+  <button class="big mbtn primary" data-a="resume">Resume</button>
+  <button class="big mbtn" data-a="play">Restart shift</button>
+  <button class="big mbtn" data-a="quit">Main menu</button>
+  <p class="note">Leaving to the main menu ends this shift without keeping its beans.</p>`,true);
+}
+function resume(){if(!G)return;$('menu').classList.remove('on');paused=false;last=performance.now()}
+function quit(){cancelAnimationFrame(raf);G=null;paused=false;cup=[];cupRender();$('mini').classList.remove('on');hud();home()}
+$('pauseBtn').addEventListener('click',pause);
 
 // ---------- end / menus ----------
 function endShift(){
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf);$('mini').classList.remove('on');
   const tgt=target(S.level);
-  const stars=G.earned>=tgt*1.6?3:G.earned>=tgt*1.25?2:G.earned>=tgt?1:0;
+  const stars=G.failed?0:G.earned>=tgt*1.6?3:G.earned>=tgt*1.25?2:G.earned>=tgt?1:0;
   S.beans+=G.earned;S.shifts++;S.best=Math.max(S.best,G.earned);
   let msg='';
   if(stars){
@@ -419,13 +455,15 @@ function endShift(){
   const r=G;G=null;
   show(`<h2>Shift over</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div>
   <p>Earned ${bean} <b>${r.earned}</b> &nbsp;·&nbsp; goal ${tgt}</p>
-  <p>Served ${r.served} · Perfect ${r.perfect} · Walked out ${r.lost}</p>
-  ${stars?'':'<p>Reach the goal to open the next shift.</p>'}${msg}
+  <p>Served ${r.served} · Perfect ${r.perfect} · Wrong ${r.wrong} · Walked out ${r.lost}</p>
+  ${r.failed?'<p><b>Three customers walked out, so the café closed early.</b></p>':stars?'':'<p>Reach the goal to open the next shift.</p>'}
+  ${S.level===HINT_LEVELS+1&&stars?'<div class="toast">From now on orders no longer show ingredient dots. Learn the recipe book!</div>':''}${msg}
   <button class="big mbtn primary" data-a="play">${stars?'Next shift':'Try again'}</button>
   <button class="big mbtn" data-a="home">Back to café</button>`,true);
 }
 function show(html,light){const c=$('menuCard');c.innerHTML=html;c.style.background=light?'var(--cream)':'';c.style.color=light?'var(--ink)':'';$('menu').classList.add('on');c.scrollTop=0}
 function home(){
+  if(!S.seenIntro){S.seenIntro=1;save();return intro()}
   let daily='';
   const t=today();
   if(S.lastDay!==t){
@@ -435,7 +473,7 @@ function home(){
     daily=`<div class="toast">Daily beans: +${b} (day ${S.streak} streak)</div>`;
   }
   show(`<svg id="logo" viewBox="0 0 120 90" aria-hidden="true"><g class="steam" stroke="#fff4e6" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"><path d="M45 22c-6-8 6-10 0-18"/><path d="M62 22c-6-8 6-10 0-18"/><path d="M79 22c-6-8 6-10 0-18"/></g><path d="M100 40h4a12 12 0 0 1 0 24h-8" stroke="#fff4e6" stroke-width="7" fill="none"/><path d="M24 30h78l-6 44a10 10 0 0 1-10 8H40a10 10 0 0 1-10-8z" fill="#e8553d"/><ellipse cx="63" cy="30" rx="39" ry="6" fill="#4a2a17"/><path d="M63 27c-6 0-8 4-4 6 3 1 4 1 4 3 0-2 1-2 4-3 4-2 2-6-4-6z" fill="#fbf4ea"/></svg>
-  <h1 class="title">Crema Café</h1><p class="sub">Pull perfect shots. Keep the queue happy.</p>
+  <h1 class="title">Crema Café</h1><p class="sub">You run a tiny neighbourhood café. Pull perfect espresso, steam silky milk and serve real café drinks before your customers lose patience.</p>
   <div class="stats"><span class="pill">${bean} ${Math.floor(S.beans)}</span><span class="pill">Shift ${S.level}</span><span class="pill">Cards ${S.cards.length}/${ORIGINS.length}</span><span class="pill">Streak ${S.streak}</span></div>
   ${daily}
   <button class="big mbtn primary" data-a="play">Open shift ${S.level}</button>
@@ -443,6 +481,15 @@ function home(){
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button>`);
+}
+function intro(){
+  show(`<h2>Welcome to Crema Café</h2>
+  <p>Your café has one machine, one counter and a queue that never stops. Every shift lasts 90 seconds.</p>
+  <p><b>Serve:</b> build each order by tapping stations, then tap Serve. Wrong drinks cost beans.</p>
+  <p><b>Skill:</b> espresso and milk use a timing gauge. Let go in the zone for a Perfect. The gauges speed up every shift.</p>
+  <p><b>Pressure:</b> if three customers walk out, the café closes early. Ingredient hints disappear after shift ${HINT_LEVELS}, so learn the recipe book.</p>
+  <p><b>Reward:</b> reach the bean goal to unlock drinks, upgrades and coffee origin cards with real facts.</p>
+  <button class="big mbtn primary" data-a="home">Let's brew</button>`,true);
 }
 function book(){
   show(`<h2>Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(r.r.map(k=>ING[k].n).join(' + '))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="home">Back</button>`,true);
@@ -456,9 +503,11 @@ function cards(){
 }
 function how(){
   show(`<h2>How to play</h2>
-  <p>Customers order at the counter. The coloured dots under each order show the ingredients.</p>
+  <p>Customers order at the counter. In the first ${HINT_LEVELS} shifts coloured dots under the order show the ingredients; after that you need to know the recipes.</p>
   <p>Tap stations to add ingredients to the cup. Espresso and milk open a timing gauge: hold, then let go in the zone. Real baristas aim for about 25 to 30 seconds per shot and milk around 55 to 65 °C.</p>
-  <p>Tap Serve when the drink is right. Fast, perfect drinks build a combo of up to x5.</p>
+  <p>Tap the pause button at the top left to stop, resume, restart or go back to the main menu.</p>
+  <p>Tap Serve when the drink is right. A wrong drink costs ${WRONG_FINE} beans and breaks your combo. Fast, perfect drinks build a combo of up to x3. Badly timed shots and milk earn less.</p>
+  <p>Three walk-outs (the hearts at the top) close the café early. Gauges and customers get faster every shift.</p>
   <p>Hit the bean goal to open the next shift, new drinks and an origin card. Come back daily for bonus beans.</p>
   <p class="note">Progress is saved in this browser only.</p>
   <button class="big back" data-a="home">Back</button>`,true);
@@ -466,10 +515,10 @@ function how(){
 $('menuCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;tone(520,.06);
   const a=b.dataset.a;
-  if(a==='play')startShift();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();
+  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();
   else if(a==='buy'){const u=UPS.find(x=>x.k===b.dataset.k);const c=cost(u);if(S.beans>=c&&S.up[u.k]<4){S.beans-=c;S.up[u.k]++;save();chime();ups()}}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)paused=true;else if(G&&!$('mini').classList.contains('on')){paused=false;last=performance.now()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('mini').classList.contains('on'))pause()});
 stationsRender();cupRender();hud();home();
 }
 </script>
