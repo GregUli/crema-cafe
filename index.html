@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="author" content="Greg Ulicki">
 <meta name="description" content="Crema Café: a cozy but demanding barista game for iPhone. Pull espresso shots, steam milk, learn 10 real café recipes and keep the queue happy.">
 <meta property="og:title" content="Crema Café: a barista game for coffee lovers">
 <meta property="og:description" content="Pull perfect shots, steam silky milk and learn real café recipes before your customers walk out.">
@@ -498,7 +499,7 @@ function home(){
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button>
-  <p class="note">Version 0.4</p>`);
+  <p class="note">Created by Greg Ulicki · Version 0.4</p>`);
 }
 function intro(){
   show(`<h2>Welcome to Crema Café</h2>
@@ -507,7 +508,8 @@ function intro(){
   <p><b>Skill:</b> espresso and milk use a timing gauge. Let go in the zone for a Perfect. The gauges speed up every shift.</p>
   <p><b>Pressure:</b> if three customers walk out, the café closes early. Ingredient hints disappear after shift ${HINT_LEVELS}, so learn the recipe book.</p>
   <p><b>Reward:</b> reach the bean goal to unlock drinks, upgrades and coffee origin cards with real facts.</p>
-  <button class="big mbtn primary" data-a="home">Let's brew</button>`,true);
+  <button class="big mbtn primary" data-a="home">Let's brew</button>
+  <p class="note">A game by Greg Ulicki</p>`,true);
 }
 function book(){
   const inShift=!!G;

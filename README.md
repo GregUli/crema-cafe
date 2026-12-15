@@ -1,6 +1,6 @@
 # Crema Café
 
-A cozy but demanding barista game for iPhone, playable in Safari.
+A cozy but demanding barista game for iPhone, playable in Safari. Created by Greg Ulicki.
 
 **Play:** https://greguli.github.io/crema-cafe/ (in Safari, tap Share › Add to Home Screen to open it full screen like an app)
 
