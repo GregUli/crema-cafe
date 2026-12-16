@@ -29,8 +29,7 @@ Progress is stored only in the browser you play in. **Start over from shift 1** 
 One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no build step, served by GitHub Pages from `main`.
 
 ## Sound
-
-- **Music:** Frédéric Chopin, Preludes Op. 28 Nos. 4, 6, 7 and 15 (No. 15 shortened to its opening bars 1–4 and closing bars 76–89; public domain). The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). They are played on recorded piano samples: the Upright Piano by Simon Dalzell (Ivy Audio), from the VSCO 2 Community Edition by Versilian Studios (CC0), in `assets/piano/`.
-- **Café:** "Restaurant Ambiance" by stephan, SoundBible (public domain), in `assets/cafe/`. It is filtered so the voices sound distant.
-- Every visit starts with a random piece, with a slightly different tempo and touch, and the café recording plays from random points, so it never sounds quite the same twice.
-- Turn **Chopin piano** and **Café sounds** on or off on the main menu or the pause screen.
+- Music: real piano recordings of Frédéric Chopin's Preludes Op. 28 Nos. 6, 13, 15 ("Raindrop") and 17, from Musopen's Complete Chopin Collection on archive.org (https://archive.org/details/musopen-chopin), released under CC0 1.0. Each visit shuffles the order and leaves a short, random pause between pieces.
+- Café: "Restaurant Ambiance" by stephan, SoundBible, public domain. Played softly under the music from random starting points.
+- Tap sounds and the Test button: upright piano samples by Simon Dalzell (Ivy Audio), VSCO 2 Community Edition by Versilian Studios, CC0.
+- Piano and Café can be switched off on the main menu and pause screen.
