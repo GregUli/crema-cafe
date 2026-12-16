@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crema Café sound check</title>
+<style>body{font:17px -apple-system,system-ui,sans-serif;background:#1f2b27;color:#fff4e6;padding:18px;max-width:520px;margin:auto}button{display:block;width:100%;font:inherit;font-weight:600;padding:14px;margin:10px 0;border-radius:12px;border:0;background:#f5b642;color:#2a1a0e}#log{white-space:pre-wrap;background:#0003;padding:10px;border-radius:10px;font-size:14px}audio{width:100%}</style></head><body>
+<h2>Sound check</h2><p>Tap each button in order and note which ones you hear.</p>
+<button id="b1">1. Plain music file</button>
+<button id="b2">2. Beep (Web Audio)</button>
+<button id="b3">3. Beep with "playback" mode</button>
+<p>4. Built-in player:</p><audio controls playsinline preload="none" src="assets/music/prelude-06.mp3"></audio>
+<p id="log"></p>
+<script>
+const L=t=>{document.getElementById('log').textContent+=t+'\n'};
+L('Browser: '+navigator.userAgent);L('audioSession: '+(navigator.audioSession?navigator.audioSession.type:'not available'));
+let a1;document.getElementById('b1').onclick=()=>{if(!a1){a1=new Audio('assets/music/prelude-15.mp3');a1.setAttribute('playsinline','');a1.onplaying=()=>L('1: playing');a1.onerror=()=>L('1: file error '+(a1.error&&a1.error.code))}
+  if(a1.paused){a1.play().then(()=>L('1: play() ok, time '+a1.currentTime.toFixed(1))).catch(e=>L('1: '+e.name+' '+e.message))}else{a1.pause();L('1: paused')}};
+let ctx;function beep(){try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=660;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.9);setTimeout(()=>L('   context state: '+ctx.state),300)}catch(e){L('error '+e)}}
+document.getElementById('b2').onclick=()=>{L('2: beep');beep()};
+document.getElementById('b3').onclick=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){L('3: '+e)}L('3: beep, audioSession='+(navigator.audioSession?navigator.audioSession.type:'n/a'));beep()};
+</script></body></html>
