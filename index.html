@@ -98,10 +98,14 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 /* menu */
 #menu .card{text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,200,120,.16),transparent 60%),linear-gradient(170deg,#24433f,#16302d 55%,#1e1410);color:var(--cream);border:1px solid rgba(255,220,170,.18);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,220,.12)}
 .title{text-shadow:0 0 18px rgba(255,190,110,.35),0 3px 0 rgba(0,0,0,.35)}
-.snd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.snd{display:grid;grid-template-columns:1fr 1fr .8fr;gap:6px;margin:6px 0}
 .snd button{border-radius:12px;min-height:44px;padding:6px;background:rgba(0,0,0,.22);color:inherit;font-weight:800;font-size:13px;border:1px solid rgba(255,230,200,.25)}
-.snd button b{display:block;font-family:Fredoka;font-size:15px;color:#9a8a7a}
+.snd button b{font-family:Fredoka;font-size:15px;color:#9a8a7a}
 .snd button.on b{color:#f4b544}
+.snd .sndtest{background:rgba(244,181,68,.22)}
+.snd .sndtest b{color:#f4b544}
+.snd .sndStat{grid-column:1/-1;font-size:12px;opacity:.85}
+.snd .sndStat:empty{display:none}
 .card[style*="cream"] .snd button{background:#f3e5d2;border-color:#e0ccb2}
 .card[style*="cream"] .snd button.on b{color:#c2410c}
 .lampglow{animation:breathe 7s ease-in-out infinite}
@@ -428,22 +432,24 @@ function audioInit(){
     setInterval(musTick,90);
   }catch(e){actx=null}
 }
-['touchstart','touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){actx.suspend();if(silentEl)silentEl.pause()}else{actx.resume();sessionOn()}});
 function sndApply(){sessionOn();if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.7:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn())mus.queue=[];else if(!mus.queue.length)mus.next=0}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 // recorded piano: CC0 upright piano samples (Simon Dalzell / Ivy Audio, VSCO 2 Community Edition by Versilian Studios)
 const PK=[];for(let k=25;k<=93;k+=4)PK.push(k);
-const SMP={};let smpReady=false,smpLoading=false,cafeBuf=null;
+const SMP={};let smpReady=false,smpLoading=false,cafeBuf=null,sndErr='';
 function decode(ab){return new Promise((res,rej)=>{try{const r=actx.decodeAudioData(ab,res,rej);if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}})}
 function loadAudio(){
   if(smpLoading||!actx)return;smpLoading=true;
-  Promise.all(PK.map(k=>fetch('assets/piano/p'+k+'.mp3').then(r=>r.arrayBuffer()).then(decode).then(b=>{SMP[k]=b}))).then(()=>{smpReady=true}).catch(()=>{smpLoading=false});
-  fetch('assets/cafe/cafe.mp3').then(r=>r.arrayBuffer()).then(decode).then(b=>{cafeBuf=b;ambStart()}).catch(()=>{});
+  // load each note on its own; play as soon as a few are in, using the nearest loaded note
+  let got=0,bad=0;
+  PK.forEach((k,i)=>setTimeout(()=>fetch('assets/piano/p'+k+'.mp3',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{SMP[k]=b;got++;if(got>=6)smpReady=true}).catch(e=>{bad++;sndErr='piano '+bad+' file(s): '+(e&&e.message||e)}),i*40));
+  fetch('assets/cafe/cafe.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(decode).then(b=>{cafeBuf=b;ambStart()}).catch(e=>{sndErr+=' café: '+(e&&e.message||e)});
 }
 function piano(m,t,dur,vel,out){
   if(!smpReady)return;
-  let k=PK[0];PK.forEach(x=>{if(Math.abs(x-m)<Math.abs(k-m))k=x});
+  let k=-1;PK.forEach(x=>{if(SMP[x]&&(k<0||Math.abs(x-m)<Math.abs(k-m)))k=x});if(k<0)return;
   const src=actx.createBufferSource(),g=actx.createGain();src.buffer=SMP[k];src.playbackRate.value=Math.pow(2,(m-k)/12);
   const off=t+Math.max(.15,dur);
   g.gain.setValueAtTime(Math.min(.9,vel*.75),t);g.gain.setTargetAtTime(0,off,.28);
@@ -478,8 +484,8 @@ function ambStart(){
   const D=cafeBuf.duration,t0=actx.currentTime;ambSrc=[];
   [-.6,.6].forEach((pan,i)=>{
     const src=actx.createBufferSource();src.buffer=cafeBuf;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
-    const g=actx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(i?.18:.22,t0+3);
-    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=.02+Math.random()*.05;lg.gain.value=.08;lfo.connect(lg).connect(g.gain);lfo.start(t0+3);
+    const g=actx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(i?.06:.075,t0+3);
+    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=.02+Math.random()*.05;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start(t0+3);
     let node=g;if(actx.createStereoPanner){const pn=actx.createStereoPanner();pn.pan.value=pan;g.connect(pn);node=pn}
     src.connect(g);node.connect(hp);src.start(t0,Math.random()*D);ambSrc.push(src);
   });
@@ -493,7 +499,12 @@ function tone(f,d=.08,type='sine',v=.08){
   }catch(e){}
 }
 const chime=()=>{[65,69,72,76].forEach((m,i)=>setTimeout(()=>tone(mf(m),.4),i*70))};
-const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Chopin piano<b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café sounds<b>${fxOn()?'On':'Off'}</b></button></div>`;
+const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Piano <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small></div>`;
+function sndStat(){if(!actx)return 'Sound starts after your first tap.';return 'Sound: '+(actx.state==='running'?'on':actx.state)+' · piano '+(smpReady?'ready':'loading…')+' · café '+(cafeBuf?'ready':'loading…')+(sndErr?' · problem: '+sndErr:'')+(mOn()||fxOn()?'':' · both switched off')}
+setInterval(()=>{const el=document.getElementById('sndStat');if(el&&el.textContent)el.textContent=sndStat()},1000);
+function sndTest(){audioInit();sessionOn();if(actx){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}
+  const go=()=>{if(!actx)return;const t=actx.currentTime+.05;if(smpReady){[60,64,67,72].forEach((m,i)=>piano(m,t+i*.12,1.2,.6,actx.destination))}else{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=523;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.7)}};
+  go();if(!mOn()){S.music=true;save();sndApply()}}
 const icon=k=>{
   const c=ING[k].c;
   const m={
@@ -808,7 +819,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.7</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.7.1</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
@@ -861,7 +872,7 @@ function how(){
 $('menuCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;tone(520,.06);
   const a=b.dataset.a;
-  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();else if(a==='mode'){S.mode=b.dataset.m;save();home()}else if(a==='music'||a==='sfx'){S[a]=!(S[a]!==false);save();audioInit();sndApply();if(G&&paused)pauseCard();else home()}else if(a==='resetAsk')resetAsk();else if(a==='school')school();else if(a==='lesson')lesson(+b.dataset.i);else if(a==='practice')practice(+b.dataset.i);else if(a==='reset')resetAll();
+  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();else if(a==='mode'){S.mode=b.dataset.m;save();home()}else if(a==='sndtest'){sndTest();const el=document.getElementById('sndStat');if(el)setTimeout(()=>el.textContent=sndStat(),400)}else if(a==='music'||a==='sfx'){S[a]=!(S[a]!==false);save();audioInit();sndApply();if(G&&paused)pauseCard();else home()}else if(a==='resetAsk')resetAsk();else if(a==='school')school();else if(a==='lesson')lesson(+b.dataset.i);else if(a==='practice')practice(+b.dataset.i);else if(a==='reset')resetAll();
   else if(a==='buy'){const u=UPS.find(x=>x.k===b.dataset.k);const c=cost(u);if(S.beans>=c&&S.up[u.k]<4){S.beans-=c;S.up[u.k]++;save();chime();ups()}}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('mini').classList.contains('on'))pause()});
