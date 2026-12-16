@@ -157,10 +157,23 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
   .st{min-height:44px}
   .st span{font-size:10px}
 }
+.steam path{animation:rise 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.steam path:nth-child(2){animation-delay:.9s}.steam path:nth-child(3){animation-delay:1.7s}
+@keyframes rise{0%{opacity:0;transform:translateY(4px) scaleY(.7)}35%{opacity:.6}100%{opacity:0;transform:translateY(-10px) scaleY(1.15)}}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.cust:nth-child(2) .bob{animation-delay:-1.1s}.cust:nth-child(3) .bob{animation-delay:-2.2s}.cust:nth-child(4) .bob{animation-delay:-.6s}
+@keyframes bob{50%{transform:translateY(-1.5px) scaleY(1.01)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="fshade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+<linearGradient id="bshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<linearGradient id="glassL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".12" stop-color="#fff" stop-opacity=".45"/><stop offset=".2" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<radialGradient id="crema" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#d9a066"/><stop offset=".7" stop-color="#b9783f"/><stop offset="1" stop-color="#7a4422"/></radialGradient>
+<radialGradient id="saucer" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#d9ccbb"/></radialGradient>
+</defs></svg>
 <div id="app">
   <header id="hud">
     <div class="hrow">
@@ -180,56 +193,103 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
   <section id="scene">
     <svg id="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
-        <pattern id="tile" width="24" height="12" patternUnits="userSpaceOnUse">
-          <rect width="24" height="12" fill="#1d4f4b"/><rect x="1" y="1" width="22" height="10" rx="2" fill="#245f5a"/>
+        <pattern id="tile" width="20" height="10" patternUnits="userSpaceOnUse">
+          <rect width="20" height="10" fill="#163f3c"/>
+          <rect x=".8" y=".8" width="18.4" height="8.4" rx="1.6" fill="#22605a"/>
+          <rect x="1.6" y="1.4" width="16" height="2.2" rx="1.1" fill="#3a807a" opacity=".55"/>
         </pattern>
-        <radialGradient id="glow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <pattern id="tile2" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="url(#tile)"/><rect y="10" width="20" height="10" fill="url(#tile)" transform="translate(10 0)"/></pattern>
+        <radialGradient id="vign" cx=".45" cy=".35" r=".8"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b0604" stop-opacity=".55"/></radialGradient>
+        <radialGradient id="glow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".32"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcfe0"/><stop offset=".6" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ffb877"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5230"/><stop offset="1" stop-color="#5a3019"/></linearGradient>
+        <linearGradient id="woodH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4527"/><stop offset=".5" stop-color="#9a5f38"/><stop offset="1" stop-color="#6b3c22"/></linearGradient>
+        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ebe1"/><stop offset="1" stop-color="#c9b8a6"/></linearGradient>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e959c"/><stop offset=".25" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#b9c0c6"/><stop offset=".8" stop-color="#eef1f3"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
+        <linearGradient id="redp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a4f"/><stop offset="1" stop-color="#b8361f"/></linearGradient>
+        <linearGradient id="board" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34403b"/><stop offset="1" stop-color="#1c2320"/></linearGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".2"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></linearGradient>
+        <radialGradient id="pot" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#e9845a"/><stop offset="1" stop-color="#a8462a"/></radialGradient>
+        <radialGradient id="jarg" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>
+        <pattern id="beans" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="5" fill="#4a2a17"/><ellipse cx="2" cy="2" rx="1.8" ry="1.2" fill="#6b3c22"/><ellipse cx="5" cy="4" rx="1.6" ry="1.1" fill="#5a3019"/></pattern>
       </defs>
-      <rect width="400" height="300" fill="url(#tile)"/>
-      <!-- window -->
-      <rect x="18" y="40" width="96" height="110" rx="48" fill="#f7c873"/>
-      <rect x="18" y="40" width="96" height="110" rx="48" fill="none" stroke="#6b3c22" stroke-width="7"/>
-      <path d="M66 42V150M20 100H112" stroke="#6b3c22" stroke-width="5"/>
-      <circle cx="90" cy="70" r="12" fill="#fff1c9"/>
+      <rect width="400" height="300" fill="url(#tile2)"/>
+      <!-- window with soft light -->
+      <path d="M18 150V88a48 48 0 0 1 96 0v62z" fill="url(#sky)"/>
+      <circle cx="88" cy="78" r="13" fill="#fff4d6"/><circle cx="88" cy="78" r="22" fill="#fff4d6" opacity=".25"/>
+      <path d="M18 150v-26l10-4v-10h8v8l8-6v-14h10v18l8 4v-8h10v12l10-2v-6h8v10l8 2v22z" fill="#c98a6a" opacity=".55"/>
+      <path d="M18 150V88a48 48 0 0 1 96 0v62z" fill="none" stroke="url(#woodH)" stroke-width="7"/>
+      <path d="M66 42V150M20 100H112" stroke="#6b3c22" stroke-width="4"/>
+      <rect x="10" y="148" width="112" height="7" rx="2" fill="url(#woodH)"/>
+      <path d="M114 60L230 246H170L66 150z" fill="url(#beam)"/>
       <!-- chalkboard -->
-      <rect x="248" y="30" width="136" height="96" rx="8" fill="#2a2f2c" stroke="#8a5230" stroke-width="6"/>
-      <text x="316" y="56" text-anchor="middle" font-family="Fredoka" font-size="16" fill="#fff4e6">Today</text>
+      <rect x="246" y="28" width="140" height="100" rx="8" fill="url(#woodH)"/>
+      <rect x="252" y="34" width="128" height="88" rx="4" fill="url(#board)"/>
+      <path d="M262 44c30 6 70 2 110 6" stroke="#fff" stroke-width="10" opacity=".04"/>
+      <text x="316" y="57" text-anchor="middle" font-family="Fredoka" font-size="16" fill="#fff4e6">Today</text>
       <text x="262" y="78" font-family="Nunito" font-size="11" fill="#e9d6bd">Cappuccino ......</text>
       <text x="262" y="95" font-family="Nunito" font-size="11" fill="#e9d6bd">Flat white ......</text>
       <text x="262" y="112" font-family="Nunito" font-size="11" fill="#e9d6bd">Mocha ...........</text>
-      <path d="M352 104c6-8 14-8 18 0" stroke="#f4b544" stroke-width="2" fill="none"/>
-      <!-- shelf -->
-      <rect x="136" y="96" width="96" height="6" fill="#6b3c22"/>
-      <rect x="142" y="70" width="18" height="26" rx="4" fill="#e8553d"/><rect x="164" y="64" width="20" height="32" rx="4" fill="#fff4e6"/><rect x="188" y="74" width="16" height="22" rx="4" fill="#f4b544"/><rect x="208" y="68" width="18" height="28" rx="4" fill="#a0612f"/>
-      <!-- lamps -->
-      <path d="M180 0V20M330 0V8" stroke="#170d08" stroke-width="2"/>
-      <path d="M166 30a14 12 0 0 1 28 0z" fill="#e8553d"/><circle cx="180" cy="31" r="4" fill="#fff1c9"/>
-      <ellipse cx="180" cy="120" rx="80" ry="110" fill="url(#glow)"/>
+      <path d="M352 104c6-8 14-8 18 0M354 104h14l-2 8h-10z" stroke="#f4b544" stroke-width="1.6" fill="none"/>
+      <!-- shelf with jars and cups -->
+      <rect x="132" y="97" width="104" height="5" fill="url(#woodH)"/><rect x="132" y="102" width="104" height="4" fill="#000" opacity=".18"/>
+      <g><rect x="140" y="70" width="20" height="27" rx="4" fill="url(#beans)"/><rect x="140" y="70" width="20" height="27" rx="4" fill="url(#jarg)"/><rect x="141" y="65" width="18" height="6" rx="2" fill="#2a1810"/></g>
+      <g><rect x="164" y="62" width="22" height="35" rx="5" fill="url(#beans)"/><rect x="164" y="62" width="22" height="35" rx="5" fill="url(#jarg)"/><rect x="165" y="57" width="20" height="6" rx="2" fill="#e8553d"/></g>
+      <g fill="#fff4e6"><path d="M192 97l2-14h14l2 14z"/><path d="M193 83l2-12h12l2 12z" fill="#efe4d6"/></g>
+      <g><rect x="214" y="72" width="18" height="25" rx="4" fill="url(#beans)"/><rect x="214" y="72" width="18" height="25" rx="4" fill="url(#jarg)"/><rect x="215" y="67" width="16" height="6" rx="2" fill="#f4b544"/></g>
+      <!-- pendant lamps -->
+      <path d="M180 0V18M336 0V6" stroke="#170d08" stroke-width="1.6"/>
+      <path d="M163 32a17 14 0 0 1 34 0z" fill="url(#redp)"/><ellipse cx="180" cy="32" rx="17" ry="2.5" fill="#7a2414"/><circle cx="180" cy="33" r="4.5" fill="#fff6d8"/>
+      <ellipse cx="180" cy="125" rx="85" ry="115" fill="url(#glow)"/>
       <!-- plant -->
-      <rect x="128" y="200" width="24" height="26" rx="4" fill="#e8553d"/>
-      <path d="M140 200c-14-20-6-34 0-40 6 6 14 20 0 40zM140 200c-20-8-24-20-22-28 10 0 20 10 22 28zM140 200c20-8 24-20 22-28-10 0-20 10-22 28z" fill="#7bc96f"/>
-<g id="barista" transform="translate(100 168)">
-        <path d="M-30 80v-26a30 24 0 0 1 60 0v26z" fill="#fff4e6"/>
-        <path d="M-16 80v-40h32v40z" fill="#e8553d"/><path d="M-16 40l-8-10M16 40l8-10" stroke="#e8553d" stroke-width="3"/>
-        <circle cy="10" r="20" fill="#f6dcc8"/>
+      <path d="M126 202h28l-3 26h-22z" fill="url(#pot)"/><rect x="124" y="198" width="32" height="6" rx="2" fill="#c45a36"/>
+      <path d="M140 199c-14-20-6-34 0-42 6 8 14 22 0 42z" fill="#5fae55"/>
+      <path d="M140 199c-20-8-25-21-23-30 11 0 21 10 23 30z" fill="#7bc96f"/>
+      <path d="M140 199c20-8 25-21 23-30-11 0-21 10-23 30z" fill="#4f9a48"/>
+      <path d="M140 199V165" stroke="#3f7d39" stroke-width="1.2"/>
+      <!-- barista -->
+      <g id="barista" transform="translate(100 168)"><g class="bob">
+        <ellipse cy="80" rx="34" ry="4" fill="#000" opacity=".15"/>
+        <path d="M-31 80v-26a31 25 0 0 1 62 0v26z" fill="#fbf3e8"/>
+        <path d="M-31 80v-26a31 25 0 0 1 10-18v44z" fill="#000" opacity=".06"/>
+        <path d="M-16 80v-38h32v38z" fill="url(#redp)"/><path d="M-16 42l-8-12M16 42l8-12" stroke="#c23f28" stroke-width="3"/>
+        <rect x="-9" y="52" width="18" height="10" rx="2" fill="#000" opacity=".12"/>
+        <rect x="-6" y="26" width="12" height="10" fill="#efcdb4"/>
+        <ellipse cx="-20" cy="11" rx="4" ry="5" fill="#efcdb4"/><ellipse cx="20" cy="11" rx="4" ry="5" fill="#efcdb4"/>
+        <circle cy="10" r="20" fill="#f6dcc8"/><circle cy="10" r="20" fill="url(#fshade)"/>
         <path d="M-21 6a21 21 0 0 1 42 0q-8-12-21-10t-21 10z" fill="#c9893f"/>
         <path d="M-22 0h44v-6a22 9 0 0 0-44 0z" fill="#2a1810"/><rect x="-6" y="-14" width="30" height="5" rx="2" fill="#2a1810"/>
+        <path d="M-11 3h7M4 3h7" stroke="#8a5a2a" stroke-width="1.6" stroke-linecap="round"/>
         <circle cx="-7" cy="10" r="2.6" fill="#2a1810"/><circle cx="7" cy="10" r="2.6" fill="#2a1810"/>
-        <circle cx="-12" cy="16" r="3.5" fill="#ff8fa3" opacity=".5"/><circle cx="12" cy="16" r="3.5" fill="#ff8fa3" opacity=".5"/>
+        <circle cx="-6.2" cy="9.2" r=".9" fill="#fff"/><circle cx="7.8" cy="9.2" r=".9" fill="#fff"/>
+        <circle cx="-12" cy="16" r="3.5" fill="#ff8fa3" opacity=".45"/><circle cx="12" cy="16" r="3.5" fill="#ff8fa3" opacity=".45"/>
         <path d="M-5 18q5 5 10 0" stroke="#2a1810" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </g>
+      </g></g>
       <!-- counter -->
-      <rect x="0" y="246" width="400" height="12" fill="#a8673d"/>
-      <rect x="0" y="258" width="400" height="42" fill="#6b3c22"/>
-      <path d="M0 270H400M0 284H400" stroke="#5a3019" stroke-width="2"/>
+      <rect x="0" y="244" width="400" height="5" fill="#fff" opacity=".5"/>
+      <rect x="0" y="246" width="400" height="12" fill="url(#top)"/>
+      <rect x="0" y="258" width="400" height="4" fill="#000" opacity=".25"/>
+      <rect x="0" y="262" width="400" height="38" fill="url(#wood)"/>
+      <g stroke="#4a2716" stroke-width="1.5" opacity=".6"><path d="M50 262v38M110 262v38M170 262v38M230 262v38M290 262v38M350 262v38"/></g>
+      <g stroke="#a8673d" stroke-width="1" opacity=".35"><path d="M8 270c20 2 30-2 40 1M60 282c18 2 30-1 44 2M120 274c20 2 30-2 44 0M184 286c18-2 30 1 40-1M244 272c20 2 30-1 40 1M304 284c18 2 30-1 40 1M362 276c14 2 24-1 34 1"/></g>
       <!-- espresso machine -->
-      <g transform="translate(300 176)">
-        <rect x="0" y="0" width="84" height="70" rx="10" fill="#d9d4cc"/><rect x="6" y="6" width="72" height="22" rx="6" fill="#e8553d"/>
-        <text x="42" y="22" text-anchor="middle" font-family="Fredoka" font-size="11" fill="#fff">CREMA</text>
-        <rect x="18" y="34" width="14" height="10" rx="2" fill="#555"/><rect x="52" y="34" width="14" height="10" rx="2" fill="#555"/>
-        <rect x="20" y="58" width="12" height="12" rx="2" fill="#fff4e6"/><rect x="54" y="58" width="12" height="12" rx="2" fill="#fff4e6"/>
-        <path class="steam" d="M26 54c-4-6 4-8 0-14M60 54c-4-6 4-8 0-14" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>
+      <g transform="translate(296 170)">
+        <ellipse cx="44" cy="77" rx="48" ry="4" fill="#000" opacity=".2"/>
+        <rect x="0" y="4" width="88" height="72" rx="10" fill="url(#chrome)"/>
+        <rect x="5" y="9" width="78" height="22" rx="6" fill="url(#redp)"/>
+        <text x="44" y="25" text-anchor="middle" font-family="Fredoka" font-size="11" fill="#fff">CREMA</text>
+        <circle cx="44" cy="40" r="6" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M44 40l3-3" stroke="#e8553d" stroke-width="1.4"/>
+        <rect x="14" y="34" width="16" height="8" rx="2" fill="#3a3f44"/><rect x="58" y="34" width="16" height="8" rx="2" fill="#3a3f44"/>
+        <rect x="16" y="42" width="12" height="5" rx="1.5" fill="#6b7178"/><rect x="60" y="42" width="12" height="5" rx="1.5" fill="#6b7178"/>
+        <rect x="2" y="43" width="16" height="4" rx="2" fill="#1d1f21"/><rect x="70" y="43" width="16" height="4" rx="2" fill="#1d1f21"/>
+        <path d="M86 30c6 4 6 18 2 30" stroke="#9aa1a8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="6" y="66" width="76" height="6" rx="2" fill="#4a4f54"/><path d="M10 69h68" stroke="#8a9096" stroke-dasharray="2 2"/>
+        <path d="M17 54h14l-1 11h-12z" fill="#fff4e6"/><ellipse cx="24" cy="54" rx="7" ry="1.6" fill="#4a2a17"/>
+        <path d="M61 54h14l-1 11h-12z" fill="#fff4e6"/><ellipse cx="68" cy="54" rx="7" ry="1.6" fill="#4a2a17"/>
+        <rect x="10" y="-2" width="14" height="7" rx="1" fill="#fff4e6"/><rect x="26" y="-2" width="14" height="7" rx="1" fill="#efe4d6"/><rect x="18" y="-9" width="14" height="7" rx="1" fill="#fff4e6"/>
+        <g class="steam" stroke="#fff" stroke-width="2" fill="none" opacity=".7"><path d="M24 50c-4-6 4-8 0-14"/><path d="M68 50c-4-6 4-8 0-14"/></g>
       </g>
+      <rect width="400" height="300" fill="url(#vign)" pointer-events="none"/>
     </svg>
     <div id="queue"></div>
     <div id="lessonBar" role="status"></div>
@@ -374,16 +434,20 @@ function cupRender(){
     if(x.k==='esp')layers+=`<rect x="10" y="${y}" width="100" height="4" fill="#c8874a" opacity=".8"/>`;
   });
   let ice='';for(let i=0;i<iceN*3;i++)ice+=`<rect x="${24+i*24%72}" y="${90-Math.floor(i/3)*16-(i%2)*6}" width="18" height="16" rx="4" fill="#e5f6fb" opacity=".85" transform="rotate(${i*17%30-15} ${33+i*24%72} 90)"/>`;
-  const art=cup.length&&cup[cup.length-1].k==='milk'&&cup.some(x=>x.k==='esp')?`<path d="M60 ${y+4}c-10 0-14 8-8 12 4 3 8 2 8 6 0-4 4-3 8-6 6-4 2-12-8-12z" fill="#fbf4ea" opacity=".9"/>`:'';
-  const steam=cup.some(x=>x.k==='esp'||x.k==='milk'||x.k==='water')&&!iceN?`<g class="steam" stroke="#fff" stroke-width="3" fill="none" opacity=".5"><path d="M45 ${y-6}c-5-8 5-10 0-18"/><path d="M70 ${y-8}c-5-8 5-10 0-18"/></g>`:'';
-  $('cup').innerHTML=`<defs><clipPath id="cc"><path d="M10 30h100l-8 74a10 10 0 0 1-10 9H28a10 10 0 0 1-10-9z"/></clipPath></defs>
-  ${steam}
-  <path d="M106 46h6a12 12 0 0 1 0 24h-9" stroke="#fff4e6" stroke-width="7" fill="none"/>
-  <path d="M10 30h100l-8 74a10 10 0 0 1-10 9H28a10 10 0 0 1-10-9z" fill="${iceN?'rgba(255,255,255,.35)':'#fff4e6'}"/>
-  <g clip-path="url(#cc)">${layers}${ice}${art}</g>
-  <path d="M10 30h100l-8 74a10 10 0 0 1-10 9H28a10 10 0 0 1-10-9z" fill="none" stroke="#e8553d" stroke-width="0"/>
-  <rect x="6" y="26" width="108" height="7" rx="3" fill="#fff4e6"/>
-  <ellipse cx="60" cy="116" rx="50" ry="4" fill="rgba(0,0,0,.25)"/>`;
+  const art=cup.length&&cup[cup.length-1].k==='milk'&&cup.some(x=>x.k==='esp')?`<g transform="translate(60 ${y}) scale(1 .3)"><circle r="40" fill="#b9783f"/><circle r="40" fill="url(#crema)" opacity=".7"/><path d="M0 26c-16-2-22-12-20-20 4 4 10 4 14 1-8-2-14-10-10-18 4 6 10 7 13 4-6-4-6-12 3-18 9 6 9 14 3 18 3 3 9 2 13-4 4 8-2 16-10 18 4 3 10 3 14-1 2 8-4 18-20 20z" fill="#fbf4ea"/><path d="M0 26V-26" stroke="#c38a55" stroke-width="2"/></g>`:'';
+  const steam=cup.some(x=>x.k==='esp'||x.k==='milk'||x.k==='water')&&!iceN?`<g class="steam" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 ${y-8}c-6-8 6-11 0-20"/><path d="M60 ${y-10}c-6-8 6-11 0-20"/><path d="M78 ${y-8}c-6-8 6-11 0-20"/></g>`:'';
+  const surf=cup.length?`<ellipse cx="60" cy="${y}" rx="${50-(104-y)*.075}" ry="5" fill="${cup[cup.length-1].k==='foam'||art?'#f7eee2':cup[cup.length-1].k==='esp'?'url(#crema)':ING[cup[cup.length-1].k].c}"/>`+(cup[cup.length-1].k==='esp'?`<ellipse cx="54" cy="${y-1}" rx="14" ry="1.6" fill="#f0c48e" opacity=".55"/>`:''):'';
+  $('cup').innerHTML=`<defs><clipPath id="cc"><path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z"/></clipPath>
+  <linearGradient id="lshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
+  <ellipse cx="60" cy="116" rx="56" ry="6" fill="rgba(0,0,0,.28)"/>
+  <ellipse cx="60" cy="113" rx="54" ry="6.5" fill="url(#saucer)"/><ellipse cx="60" cy="112" rx="34" ry="3.5" fill="#000" opacity=".08"/>
+  <path d="M104 44h5a13 13 0 0 1 0 26h-8" stroke="rgba(255,255,255,.75)" stroke-width="5" fill="none"/>
+  <path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z" fill="rgba(230,240,245,.28)"/>
+  <g clip-path="url(#cc)">${layers}${ice}<rect x="0" y="0" width="120" height="120" fill="url(#lshade)"/>${surf}${art}</g>
+  <path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z" fill="url(#glassL)" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/>
+  <path d="M20 34l5 66" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+  <ellipse cx="60" cy="28" rx="48" ry="4.5" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/>
+  ${steam}`;
   const m=matchRecipe();
   $('cupName').textContent=cup.length?(m?m.n:cup.map(x=>ING[x.k].n).join(' + ')):'Empty cup';
 }
@@ -394,7 +458,8 @@ function matchRecipe(){const k=key(cup.map(x=>x.k));return RECIPES.find(r=>key(r
 function custSVG(c,mood){
   const mouth=mood>.5?'M-6 4q6 6 12 0':mood>.2?'M-6 5h12':'M-6 7q6-6 12 0';
   const hair=c.hs===0?`<path d="M-22-4a22 22 0 0 1 44 0q-10-10-22-8t-22 8z" fill="${c.hair}"/>`:c.hs===1?`<path d="M-24 0a24 24 0 0 1 48 0v10h-6v-12q-18-6-36 0v12h-6z" fill="${c.hair}"/>`:`<path d="M-20-12h40v-6a20 8 0 0 0-40 0z" fill="${c.hair}"/><rect x="-24" y="-14" width="48" height="5" rx="2" fill="${c.hair}"/>`;
-  return `<svg class="body" viewBox="-50 -50 100 110"><path d="M-36 60v-18a36 26 0 0 1 72 0v18z" fill="${c.shirt}"/><circle r="24" fill="${c.skin}"/>${hair}<circle cx="-8" cy="-2" r="3" fill="#2a1810"/><circle cx="8" cy="-2" r="3" fill="#2a1810"/><circle cx="-14" cy="6" r="4" fill="#ff8fa3" opacity=".5"/><circle cx="14" cy="6" r="4" fill="#ff8fa3" opacity=".5"/><path d="${mouth}" stroke="#2a1810" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+  const lid=mood<=.2?`<path d="M-11-5h6M5-5h6" stroke="#2a1810" stroke-width="2" stroke-linecap="round"/>`:'';
+  return `<svg class="body" viewBox="-50 -50 100 110"><ellipse cy="58" rx="34" ry="3" fill="#000" opacity=".18"/><g class="bob"><path d="M-36 60v-18a36 26 0 0 1 72 0v18z" fill="${c.shirt}"/><path d="M-36 60v-18a36 26 0 0 1 72 0v18z" fill="url(#bshade)"/><path d="M-12 18l12 10 12-10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="14" width="14" height="10" rx="3" fill="${c.skin}"/><rect x="-7" y="14" width="14" height="5" fill="#000" opacity=".15"/><ellipse cx="-23" cy="2" rx="4" ry="5.5" fill="${c.skin}"/><ellipse cx="23" cy="2" rx="4" ry="5.5" fill="${c.skin}"/><circle r="24" fill="${c.skin}"/><circle r="24" fill="url(#fshade)"/>${hair}<path d="M-12-9q4-3 8-1M4-10q4-2 8 1" stroke="#2a1810" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="-8" cy="-2" r="3" fill="#2a1810"/><circle cx="8" cy="-2" r="3" fill="#2a1810"/><circle cx="-7" cy="-3" r="1" fill="#fff"/><circle cx="9" cy="-3" r="1" fill="#fff"/>${lid}<path d="M0 0q-2 4 1 5" stroke="#000" stroke-width="1.2" fill="none" opacity=".2"/><circle cx="-14" cy="6" r="4" fill="#ff8fa3" opacity=".4"/><circle cx="14" cy="6" r="4" fill="#ff8fa3" opacity=".4"/><path d="${mouth}" stroke="#2a1810" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
 }
 function spawn(){
   const rs=recipesFor(S.level);
@@ -630,7 +695,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.3</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.4</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
