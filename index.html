@@ -417,81 +417,79 @@ function audioInit(){
     const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(actx.destination);
     const rev=actx.createConvolver(),len=actx.sampleRate*2.2,ir=actx.createBuffer(2,len,actx.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
-    rev.buffer=ir;const revG=actx.createGain();revG.gain.value=.28;rev.connect(revG).connect(comp);
+    rev.buffer=ir;const revG=actx.createGain();revG.gain.value=.12;rev.connect(revG).connect(comp);
     const mk=v=>{const g=actx.createGain();g.gain.value=v;g.connect(comp);return g};
-    bus={music:mk(mOn()?.55:0),fx:mk(fxOn()?1:0),amb:mk(fxOn()?1:0),rev};
-    bus.music.connect(rev);bus.amb.connect(rev);
+    bus={music:mk(mOn()?.7:0),fx:mk(fxOn()?1:0),amb:mk(fxOn()?1:0),rev};
+    bus.music.connect(rev);
     const nb=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate),nd=nb.getChannelData(0);
     let lb=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;lb=(lb+.02*w)/1.02;nd[i]=lb*3.5}
     bus.noise=nb;
-    ambStart();
+    loadAudio();
     setInterval(musTick,90);
   }catch(e){actx=null}
 }
 ['touchstart','touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){actx.suspend();if(silentEl)silentEl.pause()}else{actx.resume();sessionOn()}});
-function sndApply(){sessionOn();if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.55:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn())mus.queue=[];else if(!mus.queue.length)mus.next=0}
+function sndApply(){sessionOn();if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.7:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn())mus.queue=[];else if(!mus.queue.length)mus.next=0}
 const mf=m=>440*Math.pow(2,(m-69)/12);
-// soft felt-like piano: gentle attack, warm low-pass, long natural decay
+// recorded piano: CC0 upright piano samples (Simon Dalzell / Ivy Audio, VSCO 2 Community Edition by Versilian Studios)
+const PK=[];for(let k=25;k<=93;k+=4)PK.push(k);
+const SMP={};let smpReady=false,smpLoading=false,cafeBuf=null;
+function decode(ab){return new Promise((res,rej)=>{try{const r=actx.decodeAudioData(ab,res,rej);if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}})}
+function loadAudio(){
+  if(smpLoading||!actx)return;smpLoading=true;
+  Promise.all(PK.map(k=>fetch('assets/piano/p'+k+'.mp3').then(r=>r.arrayBuffer()).then(decode).then(b=>{SMP[k]=b}))).then(()=>{smpReady=true}).catch(()=>{smpLoading=false});
+  fetch('assets/cafe/cafe.mp3').then(r=>r.arrayBuffer()).then(decode).then(b=>{cafeBuf=b;ambStart()}).catch(()=>{});
+}
 function piano(m,t,dur,vel,out){
-  const f=mf(m),g=actx.createGain(),lp=actx.createBiquadFilter();lp.type='lowpass';lp.Q.value=.3;
-  lp.frequency.setValueAtTime(Math.min(6000,f*(2.5+vel*5)),t);lp.frequency.exponentialRampToValueAtTime(Math.max(250,f*1.3),t+1.6);
-  const decay=Math.max(1.2,4.2-(m-40)*.045),end=t+Math.min(decay,dur+.6);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel*.2,t+.012);g.gain.exponentialRampToValueAtTime(vel*.09,t+.35);
-  g.gain.setTargetAtTime(.0001,Math.max(t+.36,t+dur),.25);g.gain.exponentialRampToValueAtTime(.0001,end);
-  g.connect(lp).connect(out);
-  [[1,1,'sine'],[2,.28,'sine'],[3,.08,'sine'],[1.0015,.45,'triangle']].forEach(([r,a,ty])=>{const o=actx.createOscillator(),og=actx.createGain();o.type=ty;o.frequency.value=f*r;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(end+.05)});
+  if(!smpReady)return;
+  let k=PK[0];PK.forEach(x=>{if(Math.abs(x-m)<Math.abs(k-m))k=x});
+  const src=actx.createBufferSource(),g=actx.createGain();src.buffer=SMP[k];src.playbackRate.value=Math.pow(2,(m-k)/12);
+  const off=t+Math.max(.15,dur);
+  g.gain.setValueAtTime(Math.min(.9,vel*.75),t);g.gain.setTargetAtTime(0,off,.28);
+  src.connect(g).connect(out);src.start(t);src.stop(off+1.6);
 }
 // music: public-domain piano pieces, notes copied by hand from CC0 scores (see credits)
 const PIECES=[{"t":"Chopin \u00b7 Prelude in A major, Op. 28 No. 7","bpm":66,"rh":[[0.0,1,[64]],[1.0,0.75,[73]],[1.75,0.25,[74]],[2.0,1,[71,68,62]],[3.0,1,[71,68,62]],[4.0,2,[71,68,62]],[6.0,1,[74,78]],[7.0,0.75,[72,75]],[7.75,0.25,[73,76]],[8.0,1,[73,81]],[9.0,1,[73,81]],[10.0,2,[73,81]],[12.0,1,[73,64]],[13.0,0.75,[70,61]],[13.75,0.25,[71,62]],[14.0,1,[74,66,62]],[15.0,1,[74,66,62]],[16.0,2,[74,66,62]],[18.0,1,[62,68]],[19.0,0.75,[62,68]],[19.75,0.25,[61,69]],[20.0,1,[61,73]],[21.0,1,[61,73]],[22.0,2,[61,73]],[24.0,1,[64]],[25.0,0.75,[73,64,68]],[25.75,0.25,[74,64,68]],[26.0,1,[62,68,71]],[27.0,1,[62,68,71]],[28.0,2,[62,68,71]],[30.0,1,[74,78]],[31.0,0.75,[72,75]],[31.75,0.25,[73,76]],[32.0,1,[81,85,73,76]],[33.0,1,[81,85,73,76]],[34.0,2,[70,73,76,82,85]],[36.0,1,[70,73]],[37.0,0.75,[70,73]],[37.75,0.25,[71,74]],[38.0,1,[71,78]],[39.0,1,[69,78]],[40.0,2,[68,78]],[42.0,1,[62,68]],[43.0,0.75,[62,71]],[43.75,0.25,[61,69]],[44.0,1,[73,81,69]],[45.0,1,[73,81,69]],[46.0,2,[73,81,69]]],"lh":[[1.0,5.95,[40]],[2.0,4.95,[52,64]],[3.0,3.95,[52,64]],[4.0,2.95,[52,64]],[7.0,5.95,[45]],[8.0,4.95,[57,64]],[9.0,3.95,[57,64]],[10.0,2.95,[57,64]],[13.0,5.95,[40]],[14.0,4.95,[52,59]],[15.0,3.95,[52,59]],[16.0,2.95,[52,59]],[19.0,5.95,[33]],[20.0,4.95,[52,57,64]],[21.0,3.95,[52,57,64]],[22.0,2.95,[52,57,64]],[25.0,5.95,[40]],[26.0,4.95,[52,64]],[27.0,3.95,[52,64]],[28.0,2.95,[52,64]],[31.0,5.95,[45]],[32.0,4.95,[57,64,69]],[33.0,3.95,[57,64,69]],[34.0,2.95,[54,61,64,66]],[37.0,5.95,[35]],[38.0,4.95,[54,62]],[39.0,3.95,[54,59,62]],[40.0,2.95,[52,59,62]],[43.0,5.95,[33]],[44.0,4.95,[52,57,64]],[45.0,3.95,[52,57,64]],[46.0,2.95,[52,57,64]]],"len":49.0},{"t":"Chopin \u00b7 Prelude in E minor, Op. 28 No. 4","bpm":52,"rh":[[0.0,0.75,[59]],[0.75,0.25,[71]],[1.0,3,[71]],[4.0,1,[72]],[5.0,3,[71]],[8.0,1,[72]],[9.0,3,[71]],[12.0,1,[72]],[13.0,3,[71]],[16.0,1,[70]],[17.0,3,[69]],[20.0,1,[71]],[21.0,3,[69]],[24.0,1,[71]],[25.0,3,[69]],[28.0,0.75,[71]],[28.75,0.25,[69]],[29.0,3,[69]],[32.0,2,[68]],[34.0,0.5,[69]],[34.5,0.5,[71]],[35.0,0.5,[74]],[35.5,0.5,[72]],[36.0,0.5,[64]],[36.5,0.5,[69]],[37.0,3,[66]],[40.0,1,[69]],[41.0,3,[66]],[44.0,1,[69]],[45.0,0.5,[67]],[45.5,0.5,[66]],[46.0,0.5,[60]],[46.5,0.5,[59]],[47.0,0.5,[63]],[47.5,0.5,[66]],[48.0,0.3333333333333333,[74]],[48.3333,0.3333333333333333,[72]],[48.6667,0.3333333333333333,[71]],[49.0,3,[71]],[52.0,1,[72]],[53.0,3,[71]],[56.0,1,[72]],[57.0,3,[71]],[60.0,1,[72]],[61.0,0.75,[71]],[61.75,0.25,[70]],[62.0,1,[70]],[63.0,1,[69]],[64.0,0.75,[78]],[64.75,0.25,[76]],[65.0,0.5,[76]],[65.5,0.5,[75]],[66.0,0.5,[84]],[66.5,0.5,[75]],[67.0,0.5,[75]],[67.5,0.5,[76]],[68.0,0.5,[79]],[68.5,0.5,[71]],[69.0,0.5,[74]],[69.5,0.5,[72]],[70.0,0.3333333333333333,[76]],[70.3333,0.3333333333333333,[64]],[70.6667,0.3333333333333333,[69]],[71.0,1.5,[66]],[72.5,0.5,[69]],[73.0,3,[66]],[76.0,1,[69]],[77.0,3.75,[66]],[80.75,0.25,[64]],[81.0,3,[64]],[84.0,1,[66]],[85.0,3,[64]],[88.0,1,[66]],[89.0,2,[64]],[93.5,2,[64,52,54,59]],[95.5,2,[63,51,54,59]],[97.5,5,[64,52,55,59]]],"lh":[[1.0,0.9,[55,59,64]],[1.5,0.9,[55,59,64]],[2.0,0.9,[55,59,64]],[2.5,0.9,[55,59,64]],[3.0,0.9,[55,59,64]],[3.5,0.9,[55,59,64]],[4.0,0.9,[55,59,64]],[4.5,0.9,[55,59,64]],[5.0,0.9,[54,57,64]],[5.5,0.9,[54,57,64]],[6.0,0.9,[54,57,64]],[6.5,0.9,[54,57,64]],[7.0,0.9,[54,57,63]],[7.5,0.9,[54,57,63]],[8.0,0.9,[54,57,63]],[8.5,0.9,[54,57,63]],[9.0,0.9,[53,57,63]],[9.5,0.9,[53,57,63]],[10.0,0.9,[53,57,63]],[10.5,0.9,[53,57,63]],[11.0,0.9,[53,57,62]],[11.5,0.9,[53,57,62]],[12.0,0.9,[53,56,62]],[12.5,0.9,[53,56,62]],[13.0,0.9,[52,56,62]],[13.5,0.9,[52,56,62]],[14.0,0.9,[52,56,62]],[14.5,0.9,[52,56,62]],[15.0,0.9,[52,55,62]],[15.5,0.9,[52,55,62]],[16.0,0.9,[52,55,61]],[16.5,0.9,[52,55,61]],[17.0,0.9,[52,55,60]],[17.5,0.9,[52,55,60]],[18.0,0.9,[52,55,60]],[18.5,0.9,[52,55,60]],[19.0,0.9,[52,54,60]],[19.5,0.9,[52,54,60]],[20.0,0.9,[52,54,60]],[20.5,0.9,[52,54,60]],[21.0,0.9,[52,54,60]],[21.5,0.9,[52,54,60]],[22.0,0.9,[52,54,60]],[22.5,0.9,[52,54,60]],[23.0,0.9,[51,54,60]],[23.5,0.9,[51,54,60]],[24.0,0.9,[51,54,60]],[24.5,0.9,[51,54,60]],[25.0,0.9,[50,54,60]],[25.5,0.9,[50,54,60]],[26.0,0.9,[50,54,60]],[26.5,0.9,[50,54,60]],[27.0,0.9,[50,54,60]],[27.5,0.9,[50,54,60]],[28.0,0.9,[50,54,60]],[28.5,0.9,[50,54,60]],[29.0,0.9,[50,53,60]],[29.5,0.9,[50,53,60]],[30.0,0.9,[50,53,60]],[30.5,0.9,[50,53,60]],[31.0,0.9,[50,53,59]],[31.5,0.9,[50,53,59]],[32.0,0.9,[50,53,59]],[32.5,0.9,[50,53,59]],[33.0,0.9,[48,52,59]],[33.5,0.9,[48,52,59]],[34.0,0.9,[48,52,57]],[34.5,0.9,[48,52,57]],[35.0,0.9,[48,52,57]],[35.5,0.9,[48,52,57]],[36.0,0.9,[48,52,57]],[36.5,0.9,[48,52,57]],[37.0,0.9,[47,52,57]],[37.5,0.9,[47,52,57]],[38.0,0.9,[47,51,57]],[38.5,0.9,[47,51,57]],[39.0,0.9,[48,52,57]],[39.5,0.9,[48,52,57]],[40.0,0.9,[48,52,57]],[40.5,0.9,[48,52,57]],[41.0,0.9,[47,51,57]],[41.5,0.9,[47,51,57]],[42.0,0.9,[47,51,57]],[42.5,0.9,[47,51,57]],[43.0,0.9,[48,52,57]],[43.5,0.9,[48,52,57]],[44.0,0.9,[48,52,57]],[44.5,0.9,[48,52,57]],[45.0,1.8,[47,51,57]],[49.0,0.9,[55,59,64]],[49.5,0.9,[55,59,64]],[50.0,0.9,[55,59,64]],[50.5,0.9,[55,59,64]],[51.0,0.9,[55,59,64]],[51.5,0.9,[55,59,64]],[52.0,0.9,[55,59,64]],[52.5,0.9,[55,59,64]],[53.0,0.9,[54,57,64]],[53.5,0.9,[54,57,64]],[54.0,0.9,[54,57,64]],[54.5,0.9,[54,57,64]],[55.0,0.9,[53,57,63]],[55.5,0.9,[53,57,63]],[56.0,0.9,[53,57,63]],[56.5,0.9,[53,57,63]],[57.0,0.9,[53,56,63]],[57.5,0.9,[53,56,63]],[58.0,0.9,[53,56,62]],[58.5,0.9,[53,56,62]],[59.0,0.9,[52,56,62]],[59.5,0.9,[52,56,62]],[60.0,0.9,[52,56,62]],[60.5,0.9,[52,56,62]],[61.0,0.9,[52,55,62]],[61.5,0.9,[52,55,62]],[62.0,0.9,[52,55,61]],[62.5,0.9,[52,55,61]],[63.0,0.9,[49,52,58]],[63.5,0.9,[49,52,58]],[64.0,0.9,[48,52,57]],[64.5,0.9,[48,52,57]],[65.0,0.9,[35,47]],[65.5,0.9,[57,60,66,69]],[66.0,0.9,[57,60,66,69]],[66.5,0.9,[57,60,66,69]],[67.0,0.9,[55,59,63,66]],[67.5,0.9,[55,59,64]],[68.0,0.9,[55,59,64]],[68.5,0.9,[55,59,64]],[69.0,0.9,[57,60,64]],[69.5,0.9,[57,60,64]],[70.0,0.9,[45]],[70.5,0.9,[52,54,60]],[71.0,0.9,[47,52,59]],[71.5,0.9,[47,52,59]],[72.0,0.9,[48,52,57]],[72.5,0.9,[48,52,57]],[73.0,0.9,[47,52,59]],[73.5,0.9,[47,52,59]],[74.0,0.9,[47,52,59]],[74.5,0.9,[47,52,59]],[75.0,0.9,[48,52,57]],[75.5,0.9,[48,52,57]],[76.0,0.9,[48,52,57]],[76.5,0.9,[48,52,57]],[77.0,0.9,[47,52,59]],[77.5,0.9,[47,52,59]],[78.0,0.9,[47,52,59]],[78.5,0.9,[47,52,59]],[79.0,0.9,[47,51,59]],[79.5,0.9,[47,51,59]],[80.0,0.9,[47,51,57]],[80.5,0.9,[47,51,57]],[81.0,0.9,[48,55]],[81.5,0.9,[48,55]],[82.0,0.9,[48,55]],[82.5,0.9,[48,55]],[83.0,0.9,[48,58]],[83.5,0.9,[48,58]],[84.0,0.9,[48,52,57]],[84.5,0.9,[48,52,57]],[85.0,0.9,[47,52,57]],[85.5,0.9,[47,52,57]],[86.0,0.9,[47,52,56]],[86.5,0.9,[47,52,56]],[87.0,0.9,[47,52,55]],[87.5,0.9,[47,52,55]],[88.0,0.9,[47,52,55]],[88.5,0.9,[47,52,55]],[89.0,3.6,[46,48,55]],[93.5,3.6,[35,47]],[95.5,3.6,[35,47,42]],[97.5,9.0,[28,40]]],"len":102.49999999999999}];
-let mus={next:0,pi:0,queue:[],title:''};
+let mus={next:0,pi:Math.floor(Math.random()*1000),queue:[],title:''};
 function musLoad(at){
-  const P=PIECES[mus.pi%PIECES.length],B=60/P.bpm;mus.title=P.t;mus.pi++;
+  // a different start, tempo and touch every time
+  const P=PIECES[mus.pi%PIECES.length],B=60/(P.bpm*(.94+Math.random()*.12)),shade=.85+Math.random()*.3;mus.title=P.t;mus.pi+=1+(Math.random()<.3?1:0);
   const ev=[];
-  const add=(list,hand)=>list.forEach(([b,d,ns])=>{const top=Math.max(...ns);ns.forEach(n=>ev.push({t:at+b*B,d:d*B,n,v:hand?(n===top?.55:.3):.26}))});
-  add(P.rh,1);add(P.lh,0);ev.sort((a,b)=>a.t-b.t);mus.queue=ev;mus.next=at+P.len*B+5;
+  const add=(list,hand)=>list.forEach(([b,d,ns])=>{const top=Math.max(...ns);ns.forEach(n=>ev.push({t:at+b*B,d:d*B,n,v:shade*(hand?(n===top?.55:.3):.26)}))});
+  add(P.rh,1);add(P.lh,0);ev.sort((a,b)=>a.t-b.t);mus.queue=ev;mus.next=at+P.len*B+3+Math.random()*6;
 }
 function musTick(){
   if(!actx||!mOn())return;if(actx.state!=='running'){if(actx.state!=='closed'&&!document.hidden){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}return}
+  if(!smpReady)return;
   const now=actx.currentTime;
   if(!mus.queue.length&&now>=mus.next-.5)musLoad(Math.max(now+.3,mus.next));
   while(mus.queue.length&&mus.queue[0].t<now+.4){const e=mus.queue.shift();if(e.t>=now-.05)piano(e.n,e.t+(Math.random()-.5)*.01,e.d,e.v*(.92+Math.random()*.16),bus.music)}
 }
-// café room: delicate cups, saucers, spoons, the machine, and distant voices
-function ceramic(t,v,base){const parts=[1,2.32,3.86,5.41];parts.forEach((r,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=base*r*(1+(Math.random()-.5)*.01);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/(1+i*1.4),t+.002);g.gain.exponentialRampToValueAtTime(.00005,t+.25+.35/(i+1));o.connect(g).connect(bus.amb);o.start(t);o.stop(t+.7)})}
-function cupDown(){const t=actx.currentTime+.02,b=1500+Math.random()*900;ceramic(t,.03,b);if(Math.random()<.6)ceramic(t+.06+Math.random()*.05,.014,b*1.04)}
-function spoon(){const t=actx.currentTime+.02,b=3200+Math.random()*900,n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++)ceramic(t+i*(.16+Math.random()*.06),.009+Math.random()*.006,b*(1+(Math.random()-.5)*.03))}
-function dishes(){const t=actx.currentTime+.02,n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)ceramic(t+i*(.05+Math.random()*.12),.012+Math.random()*.01,900+Math.random()*1400)}
-function machine(){const t=actx.currentTime+.05,s=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();s.buffer=bus.noise;s.loop=true;bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=1.2;const d=2.5+Math.random()*2.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.006,t+.4);g.gain.setValueAtTime(.006,t+d);g.gain.linearRampToValueAtTime(0,t+d+.6);s.connect(bp).connect(g).connect(bus.amb);s.start(t);s.stop(t+d+.7)}
-// a distant voice: a soft buzz shaped by two vowel formants, rising and falling in syllables, heavily muffled
-function voice(){
-  const t=actx.currentTime+.05,dur=1.2+Math.random()*2.8,f0=(Math.random()<.5?105:190)*(1+(Math.random()-.5)*.25);
-  const o=actx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0,t);
-  for(let k=0;k<dur;k+=.25)o.frequency.linearRampToValueAtTime(f0*(1+(Math.random()-.5)*.22),t+k);
-  const V=[[700,1200],[400,2000],[300,870],[550,1700],[600,1000]];
-  const mix=actx.createGain();mix.gain.value=1;
-  [0,1].forEach(j=>{const bp=actx.createBiquadFilter();bp.type='bandpass';bp.Q.value=6;const v0=rnd(V);bp.frequency.setValueAtTime(v0[j],t);for(let k=.2;k<dur;k+=.2){const v=rnd(V);bp.frequency.linearRampToValueAtTime(v[j],t+k)}o.connect(bp).connect(mix)});
-  const env=actx.createGain(),lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;
-  env.gain.setValueAtTime(0,t);for(let k=0;k<dur;k+=.18+Math.random()*.1){env.gain.linearRampToValueAtTime(.0035+Math.random()*.003,t+k+.05);env.gain.linearRampToValueAtTime(.0006,t+k+.15)}
-  env.gain.linearRampToValueAtTime(0,t+dur+.1);
-  const pan=actx.createStereoPanner?actx.createStereoPanner():null;
-  mix.connect(lp).connect(env);if(pan){pan.pan.value=(Math.random()-.5)*1.4;env.connect(pan).connect(bus.amb)}else env.connect(bus.amb);
-  env.connect(bus.rev);o.start(t);o.stop(t+dur+.2);
-}
+// café room: a real restaurant recording (public domain, "Restaurant Ambiance" by stephan, SoundBible), looped
+let ambSrc=null;
 function ambStart(){
-  // a very faint room tone so the café never feels empty
-  const s=actx.createBufferSource();s.buffer=bus.noise;s.loop=true;
-  const bp=actx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=600;bp.Q.value=.5;
-  const g=actx.createGain();g.gain.value=.008;s.connect(bp).connect(g).connect(bus.amb);s.start();
-  const sched=(fn,min,max)=>{const go=()=>{if(actx.state==='running'&&fxOn())try{fn()}catch(e){}setTimeout(go,min+Math.random()*(max-min))};setTimeout(go,min*Math.random()+800)};
-  sched(voice,1800,5000);sched(voice,2600,7000);sched(cupDown,4000,11000);sched(spoon,9000,20000);sched(dishes,12000,26000);sched(machine,25000,55000);
+  if(ambSrc||!cafeBuf)return;
+  // trim the low rumble and soften the top so voices sound like distant, wordless chatter
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+  hp.connect(lp).connect(bus.amb);lp.connect(bus.rev);
+  // two copies from random points, panned apart, drifting in level: a new mix of voices and dishes every visit
+  const D=cafeBuf.duration,t0=actx.currentTime;ambSrc=[];
+  [-.6,.6].forEach((pan,i)=>{
+    const src=actx.createBufferSource();src.buffer=cafeBuf;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
+    const g=actx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(i?.18:.22,t0+3);
+    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=.02+Math.random()*.05;lg.gain.value=.08;lfo.connect(lg).connect(g.gain);lfo.start(t0+3);
+    let node=g;if(actx.createStereoPanner){const pn=actx.createStereoPanner();pn.pan.value=pan;g.connect(pn);node=pn}
+    src.connect(g);node.connect(hp);src.start(t0,Math.random()*D);ambSrc.push(src);
+  });
 }
 // game effects: soft piano plinks in place of beeps
 function tone(f,d=.08,type='sine',v=.08){
   audioInit();if(!actx||!bus||!fxOn())return;
   try{const m=Math.round(69+12*Math.log2(f/440)),t=actx.currentTime+.01;
-    if(type==='sine')piano(Math.max(55,Math.min(96,m)),t,d+.3,.35+v*2,bus.fx);
-    else{const o=actx.createOscillator(),g=actx.createGain(),lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v*.6,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp).connect(g).connect(bus.fx);o.start(t);o.stop(t+d+.02)}
+    if(type==='sine')piano(Math.max(57,Math.min(93,m)),t,d+.25,.25+v*2,bus.fx);
+    else piano(Math.max(33,Math.min(57,m)),t,d+.2,.35,bus.fx);
   }catch(e){}
 }
 const chime=()=>{[65,69,72,76].forEach((m,i)=>setTimeout(()=>tone(mf(m),.4),i*70))};
@@ -810,7 +808,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.6</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.7</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
@@ -857,7 +855,7 @@ function how(){
   <p><b>New to coffee?</b> Barista school on the main menu teaches every drink step by step, with no clock.</p>
   <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book, or Menu to go back to the main menu. <b>Start over from shift 1</b> on the main menu resets everything after you confirm.</p>
   <p class="note">Progress is saved in this browser only.</p>
-  <p style="font-size:13px;opacity:.8"><b>Music:</b> Frédéric Chopin, Preludes Op. 28 No. 7 and No. 4 (public domain). Notes copied from Mutopia Project scores placed in the public domain (CC0) and played by the game's own piano. Café sounds are generated in the game too.</p>
+  <p style="font-size:13px;opacity:.8"><b>Music:</b> Frédéric Chopin, Preludes Op. 28 No. 7 and No. 4 (public domain). Notes copied from Mutopia Project scores placed in the public domain (CC0) and played on a recorded piano. Café sounds: \"Restaurant Ambiance\" by stephan (SoundBible, public domain). Piano: CC0 upright piano samples by Simon Dalzell (Ivy Audio), from the VSCO 2 Community Edition by Versilian Studios.</p>
   <button class="big back" data-a="home">Back</button>`,true);
 }
 $('menuCard').addEventListener('click',e=>{

@@ -30,4 +30,7 @@ One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no bui
 
 ## Sound
 
-The game plays Frédéric Chopin's Preludes Op. 28 No. 7 and No. 4 (public domain) on a soft piano generated with the Web Audio API. The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). Café sounds (cups, saucers, spoons, the espresso machine and distant voices) are generated in the game too. No recordings are used. Turn **Chopin piano** and **Café sounds** on or off on the main menu or the pause screen.
+- **Music:** Frédéric Chopin, Preludes Op. 28 No. 7 and No. 4 (public domain). The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). They are played on recorded piano samples: the Upright Piano by Simon Dalzell (Ivy Audio), from the VSCO 2 Community Edition by Versilian Studios (CC0), in `assets/piano/`.
+- **Café:** "Restaurant Ambiance" by stephan, SoundBible (public domain), in `assets/cafe/`. It is filtered so the voices sound distant.
+- Every visit starts with a random piece, with a slightly different tempo and touch, and the café recording plays from random points, so it never sounds quite the same twice.
+- Turn **Chopin piano** and **Café sounds** on or off on the main menu or the pause screen.
