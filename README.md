@@ -14,6 +14,7 @@ Two modes, chosen on the main menu:
 
 You run a small neighbourhood café. Customers queue at the counter, and you have 90 seconds per shift to serve them real café drinks.
 
+- **Barista school:** a lesson for each of the 10 drinks: how it is made in a real café (dose, ratio, milk steaming, cup size), then a guided step-by-step practice with no clock. The first completion of each lesson earns 5 beans.
 - **Choose who to serve:** the customer with the yellow "Serving" tag gets your next drink (the first to arrive by default). Tap any customer to switch.
 - **Build drinks** by tapping stations: espresso, hot water, steamed milk, foam, plus chocolate, ice and caramel later on.
 - **Barista skills:** espresso is pulled by weight, with 18 g of coffee in and about 36 g out (a 1:2 ratio, usually 25–30 s). Short shots taste sour and long ones bitter. Milk is steamed to 55–65 °C. Each uses a hold-and-release gauge. A perfect release pays more, and the gauges get faster every shift.

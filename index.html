@@ -123,6 +123,10 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 .modes button{border-radius:12px;padding:8px 6px;min-height:44px;background:transparent;color:var(--cream);font-family:Fredoka;font-weight:700;font-size:16px;line-height:1.1}
 .modes button small{display:block;font-family:Nunito;font-weight:600;font-size:12px;opacity:.85;margin-top:2px}
 .modes button.on{background:var(--cream);color:var(--ink)}
+#lessonBar{display:none;position:absolute;left:10px;right:10px;top:8px;z-index:4;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#lessonBar small{display:block;font-size:13px;opacity:.8}
+.st.next,#serve.next{outline:3px solid #f4b544;outline-offset:2px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:transparent}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 @media (max-height:760px){
   #hud{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;gap:5px}
@@ -228,6 +232,7 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
       </g>
     </svg>
     <div id="queue"></div>
+    <div id="lessonBar" role="status"></div>
   </section>
 
   <section id="bar">
@@ -352,10 +357,12 @@ const ARR=[9,8.5,7.5,6.5,5.5,4.5,4];
 const arrFor=l=>l<=ARR.length?ARR[l-1]:3.5;
 
 function stationsRender(){
-  $('stations').innerHTML=ST_ORDER.map(k=>`<button class="st" data-k="${k}" ${ST_UNLOCK[k]>S.level?'disabled aria-label="Locked"':''}>${icon(k)}<span>${ST_UNLOCK[k]>S.level?'Shift '+ST_UNLOCK[k]:esc(ING[k].n)}</span></button>`).join('');
+  $('stations').innerHTML=ST_ORDER.map(k=>`<button class="st" data-k="${k}" ${ST_UNLOCK[k]>S.level&&!(G&&G.lesson)?'disabled aria-label="Locked"':''}>${icon(k)}<span>${ST_UNLOCK[k]>S.level&&!(G&&G.lesson)?'Shift '+ST_UNLOCK[k]:esc(ING[k].n)}</span></button>`).join('');
+  lessonBar();
 }
 
 function cupRender(){
+  setTimeout(lessonBar,0);
   let y=104,layers='';
   const iceN=cup.filter(x=>x.k==='ice').length;
   const tot=cup.reduce((a,x)=>a+ING[x.k].h,0),sc=Math.min(1,70/(tot||1));
@@ -409,22 +416,23 @@ $('queue').addEventListener('click',e=>{const el=e.target.closest('.cust');if(!e
 function floatTxt(t,color){const d=document.createElement('div');d.className='float';d.textContent=t;if(color)d.style.color=color;$('scene').appendChild(d);setTimeout(()=>d.remove(),1200)}
 
 // ---------- loop ----------
-function startShift(){
-  paused=false;G={relax:relax(),goalN:ordersFor(S.level),t:SHIFT_LEN,q:[],spawnIn:1,earned:0,served:0,perfect:0,lost:0,wrong:0,combo:1,lastQ:'',failed:false};
+function startShift(les){
+  paused=false;G={lesson:les||null,relax:les?true:relax(),goalN:les?1:ordersFor(S.level),t:SHIFT_LEN,q:[],spawnIn:1,earned:0,served:0,perfect:0,lost:0,wrong:0,combo:1,lastQ:'',failed:false};
   cup=[];spawn();
+  if(les){G.q[0].r=les;G.sel=G.q[0].id;G.spawnIn=1e9}
   $('menu').classList.remove('on');
-  $('shiftLbl').textContent='Shift '+S.level;
+  $('shiftLbl').textContent=les?'Lesson':'Shift '+S.level;
   stationsRender();cupRender();queueRender();hud();
   last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function hud(){$('pauseBtn').lastChild.textContent=paused&&G?'Resume':'Pause';$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?(G.relax?G.served/G.goalN:G.t/SHIFT_LEN)*100:100)+'%';$('strikes').style.display=G&&G.relax?'none':'';if(G)$('shiftLbl').textContent='Shift '+S.level+(G.relax?' · '+G.served+'/'+G.goalN:'')}
+function hud(){$('pauseBtn').lastChild.textContent=paused&&G?'Resume':'Pause';$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?(G.relax?G.served/G.goalN:G.t/SHIFT_LEN)*100:100)+'%';$('strikes').style.display=G&&G.relax?'none':'';if(G)$('shiftLbl').textContent=G.lesson?'Lesson: '+G.lesson.n:'Shift '+S.level+(G.relax?' · '+G.served+'/'+G.goalN:'')}
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!paused){
     if(!G.relax)G.t-=dt;G.spawnIn-=dt;
     const more=G.relax?G.served+G.q.length<G.goalN:G.t>8;
     if(G.spawnIn<=0&&more){if(G.q.length<maxQ(S.level))spawn();G.spawnIn=arrFor(S.level)+Math.random()*2}
-    G.q.forEach(c=>c.left=G.relax?Math.max(0,c.left-dt):c.left-dt);
+    G.q.forEach(c=>c.left=G.lesson?c.pat:G.relax?Math.max(0,c.left-dt):c.left-dt);
     const gone=G.relax?[]:G.q.filter(c=>c.left<=0);
     if(gone.length){G.lost+=gone.length;G.combo=1;floatTxt('Left unhappy','#e8553d');tone(180,.25,'triangle');G.q=G.q.filter(c=>c.left>0);if(G.lost>=STRIKES){G.failed=true;hud();return endShift()}}
     if(!G.q.length&&(G.relax?G.served<G.goalN:G.t>3))spawn();
@@ -434,6 +442,7 @@ function loop(now){
       document.querySelectorAll('.cust').forEach(el=>{const c=G.q.find(x=>x.id===el.dataset.id);if(!c)return;const m=c.left/c.pat;const i=el.querySelector('.pat i');i.style.width=m*100+'%';i.style.background=m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d';const mood=m>.5?2:m>.2?1:0;if(el.dataset.m!=mood){el.dataset.m=mood;el.querySelector('svg.body').outerHTML=custSVG(c,m)}});
     }
     hud();
+    if(G.lesson&&G.served>=1)return lessonDone();
     if(G.relax?G.served>=G.goalN:G.t<=0)return endShift();
   }
   raf=requestAnimationFrame(loop);
@@ -443,6 +452,7 @@ function loop(now){
 $('stations').addEventListener('click',e=>{
   const b=e.target.closest('.st');if(!b||b.disabled||!G)return;
   const k=b.dataset.k;
+  if(G.lesson){const L=LESSONS[G.lesson.n];if(cup.length>=L.order.length){floatTxt('Tap Serve','#fff4e6');return}if(k!==L.order[cup.length]){floatTxt('Next: '+ING[L.order[cup.length]].n,'#f4b544');tone(200,.08,'triangle');return}}
   if(cup.length>=5){floatTxt('Cup is full','#fff4e6');return}
   tone(440+ST_ORDER.indexOf(k)*60,.07);
   if(ING[k].mini)return mini(k);
@@ -496,6 +506,60 @@ function mini(k){
   h.oncontextmenu=e=>e.preventDefault();h.addEventListener('pointerdown',down);h.addEventListener('pointerup',up);h.addEventListener('pointerleave',up);h.addEventListener('pointercancel',up);
 }
 
+
+// ---------- barista school (own wording; numbers from Clive Coffee, Origin Coffee/SCA, Seattle Coffee Gear, Wikipedia) ----------
+const STEAM=['Purge the steam wand, then put the tip just under the milk surface.','Stretch: a gentle hiss pulls in air and builds foam.','Texture: sink the tip a little so the milk spins in a whirlpool, and heat to 55–65 °C.'];
+const LESSONS={
+ 'Espresso':{order:['esp'],real:['Dose about 18 g of finely ground coffee into the basket.','Level the grounds and tamp evenly so water flows through them evenly.','Brew and stop at about 36 g of espresso: a 1:2 ratio, usually in 25–30 seconds.','Taste it. Sour and thin means it ran too fast: grind finer. Bitter and dry means too slow: grind coarser.'],tip:'Release the gauge at about 36 g.'},
+ 'Americano':{order:['esp','water'],real:['Pull a double shot (about 36 g from 18 g of coffee).','Add hot water, roughly four times the espresso (about 120 ml).','Add more water to taste if you like it longer.'],tip:'A shot plus water.'},
+ 'Macchiato':{order:['esp','milk'],real:['Pull a shot into a small cup.','Steam a little milk.','"Mark" the espresso with just a spoonful or two of steamed milk and foam. It stays strong and small.'],steam:true,tip:'Only one splash of milk.'},
+ 'Cappuccino':{order:['esp','milk','foam'],real:['Pull a double shot into a 150–180 ml cup.','Steam the milk with a longer stretch (up to about 10 seconds of hissing) for thick foam.','Pour for roughly equal thirds: espresso, steamed milk and foam.'],steam:true,tip:'Shot, milk, then a foam cap.'},
+ 'Latte':{order:['esp','milk','milk','milk'],real:['Pull a shot (about 30 g of espresso) into a large cup, about 300 ml.','Steam around 240 ml of milk with only a short stretch, for a thin layer of silky microfoam.','Pour the milk in steadily; the drink is mostly milk with a thin foam top.'],steam:true,tip:'One shot, lots of milk.'},
+ 'Cortado':{order:['esp','esp','milk','milk'],real:['Pull a double shot into a small glass, about 120–130 ml.','Steam a small amount of milk with very little foam.','Add about as much milk as espresso, so it is roughly half and half.'],steam:true,tip:'Equal espresso and milk.'},
+ 'Flat white':{order:['esp','esp','milk','milk','milk'],real:['Pull a double shot into a 150–180 ml cup.','Steam 90–120 ml of milk and stretch only briefly, so the foam is thin and glossy.','Pour so the milk blends with the crema. More milk than a cortado, less than a latte.'],steam:true,tip:'Double shot, a bit more milk.'},
+ 'Mocha':{order:['choc','esp','milk','milk'],real:['Put chocolate sauce in the cup.','Pull the espresso on top and stir until the chocolate dissolves.','Top up with steamed milk, like a latte.'],steam:true,tip:'Chocolate goes in first.'},
+ 'Iced americano':{order:['ice','water','esp'],real:['Fill a glass with ice.','Add cold water.','Pull a fresh shot and pour it over the top.'],tip:'Ice, water, then espresso.'},
+ 'Caramel latte':{order:['syrup','esp','milk','milk','milk'],real:['Put caramel syrup in the cup.','Pull the espresso onto it and stir to blend.','Add steamed milk with a thin layer of microfoam, as for a latte.'],steam:true,tip:'Syrup first, then a latte.'}
+};
+function school(){
+  S.learned=S.learned||{};
+  const n=RECIPES.filter(r=>S.learned[r.n]).length;
+  show(`<h2>Barista school</h2><p>Learn how each drink is made in a real café, then practise it step by step. No clock, no queue. First completion of each lesson earns 5 beans.</p><p><b>${n}/${RECIPES.length}</b> lessons completed</p>
+  <div class="list">${RECIPES.map((r,i)=>`<div class="row"><div class="flag" style="background:${S.learned[r.n]?'#7bc96f':'#4a2a17'}">${S.learned[r.n]?'✓':i+1}</div><div class="grow"><b>${esc(r.n)}</b><small>${esc(fmtR(r.r))}</small></div><button data-a="lesson" data-i="${i}">Lesson</button></div>`).join('')}</div>
+  <button class="big back" data-a="home">Back</button>`,true);
+}
+function lesson(i){
+  const r=RECIPES[i],L=LESSONS[r.n];
+  show(`<h2>${esc(r.n)}</h2><p>${esc(r.d)}</p>
+  <h3 style="margin-top:10px;font-family:Fredoka">In a real café</h3><ol style="text-align:left;padding-left:20px;margin:6px 0">${L.real.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${L.steam?`<h3 style="font-family:Fredoka">Steaming the milk</h3><ol style="text-align:left;padding-left:20px;margin:6px 0">${STEAM.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+  <h3 style="font-family:Fredoka">In the game</h3><p>${esc(L.order.map(k=>ING[k].n).join(' → '))}, then Serve.</p>
+  <button class="big mbtn primary" data-a="practice" data-i="${i}">Practise it</button>
+  <button class="big mbtn" data-a="school">Back to Barista school</button>`,true);
+}
+function practice(i){
+  startShift(RECIPES[i]);
+}
+function lessonBar(){
+  const el=$('lessonBar');if(!G||!G.lesson){el.style.display='none';return}
+  const L=LESSONS[G.lesson.n],step=cup.length;
+  el.style.display='block';
+  el.innerHTML=step<L.order.length?`<b>Step ${step+1} of ${L.order.length}:</b> tap ${esc(ING[L.order[step]].n)}${ING[L.order[step]].mini?(L.order[step]==='esp'?' and release at about 36\u00a0g':' and release at 55–65\u00a0°C'):''}<small>${esc(L.tip)}</small>`:`<b>Done!</b> Tap Serve.<small>Made a mistake? Pour away starts again.</small>`;
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('next',step<L.order.length&&b.dataset.k===L.order[step]));
+  $('serve').classList.toggle('next',step>=L.order.length);
+}
+function lessonDone(){
+  cancelAnimationFrame(raf);
+  const r=G.lesson,first=!(S.learned=S.learned||{})[r.n];
+  const pf=G.perfect>0;
+  S.learned[r.n]=1;if(first)S.beans+=5;save();
+  const i=RECIPES.indexOf(r);G=null;lessonBar();hud();stationsRender();
+  show(`<h2>Lesson complete</h2><p>You made a <b>${esc(r.n)}</b>.</p>${pf?'<p>Every gauge was perfect. Nicely done.</p>':'<p>The drink is right, but a gauge was off. Practise again for a Perfect.</p>'}${first?`<div class="toast">+5 beans for your first ${esc(r.n)}</div>`:''}
+  ${i<RECIPES.length-1?`<button class="big mbtn primary" data-a="lesson" data-i="${i+1}">Next lesson: ${esc(RECIPES[i+1].n)}</button>`:''}
+  <button class="big mbtn" data-a="practice" data-i="${i}">Practise again</button>
+  <button class="big mbtn" data-a="school">Barista school</button>`,true);
+}
+
 // ---------- pause ----------
 function pause(){
   if(!G||paused)return;
@@ -508,7 +572,7 @@ function pause(){
   <p class="note">Leaving to the main menu ends this shift without keeping its beans.</p>`,true);
 }
 function resume(){if(!G)return;$('menu').classList.remove('on');paused=false;last=performance.now()}
-function quit(){cancelAnimationFrame(raf);G=null;paused=false;cup=[];cupRender();$('mini').classList.remove('on');hud();home()}
+function quit(){cancelAnimationFrame(raf);G=null;setTimeout(()=>{lessonBar();stationsRender()},0);paused=false;cup=[];cupRender();$('mini').classList.remove('on');hud();home()}
 const tapBind=(el,fn)=>{let t=0;el.addEventListener('touchend',e=>{e.preventDefault();t=Date.now();fn()},{passive:false});el.addEventListener('click',()=>{if(Date.now()-t>600)fn()})};
 tapBind($('pauseBtn'),()=>{if(paused&&G)resume();else pause()});
 tapBind($('bookBtn'),()=>{if(G&&!paused){paused=true}book()});
@@ -560,12 +624,13 @@ function home(){
   <div class="modes" role="group" aria-label="Game mode"><button class="${relax()?'on':''}" data-a="mode" data-m="relaxed">Relaxed<small>No clock, nobody leaves</small></button><button class="${relax()?'':'on'}" data-a="mode" data-m="rush">Rush<small>90 s clock, walk-outs</small></button></div>
   ${daily}
   <button class="big mbtn primary" data-a="play">Open shift ${S.level}</button>
+  <button class="big mbtn" data-a="school" style="background:#f4b544">Barista school: learn every drink</button>
   <div class="grid2"><button class="big mbtn" data-a="book">Recipe book</button>
   <button class="big mbtn" data-a="ups">Upgrades</button>
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.2</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.3</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
@@ -609,6 +674,7 @@ function how(){
   <p><b>Espresso</b> is pulled by weight, as specialty baristas do: 18 g of ground coffee in, stop at about 36 g of espresso out (a 1:2 ratio, usually 25 to 30 seconds). Too little and the shot tastes sour; too much and it tastes bitter.</p>
   <p><b>Milk</b> is steamed to 55 to 65 °C. Hotter milk scalds and loses its foam.</p>
   <p>Tap Serve when the drink is right. A wrong drink costs ${WRONG_FINE} beans and breaks your combo. Perfect drinks build a combo of up to x3.</p>
+  <p><b>New to coffee?</b> Barista school on the main menu teaches every drink step by step, with no clock.</p>
   <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book, or Menu to go back to the main menu. <b>Start over from shift 1</b> on the main menu resets everything after you confirm.</p>
   <p class="note">Progress is saved in this browser only.</p>
   <button class="big back" data-a="home">Back</button>`,true);
@@ -616,7 +682,7 @@ function how(){
 $('menuCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;tone(520,.06);
   const a=b.dataset.a;
-  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();else if(a==='mode'){S.mode=b.dataset.m;save();home()}else if(a==='resetAsk')resetAsk();else if(a==='reset')resetAll();
+  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();else if(a==='mode'){S.mode=b.dataset.m;save();home()}else if(a==='resetAsk')resetAsk();else if(a==='school')school();else if(a==='lesson')lesson(+b.dataset.i);else if(a==='practice')practice(+b.dataset.i);else if(a==='reset')resetAll();
   else if(a==='buy'){const u=UPS.find(x=>x.k===b.dataset.k);const c=cost(u);if(S.beans>=c&&S.up[u.k]<4){S.beans-=c;S.up[u.k]++;save();chime();ups()}}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('mini').classList.contains('on'))pause()});
