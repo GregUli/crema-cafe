@@ -105,7 +105,7 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
 .snd .sndtest{background:rgba(244,181,68,.22)}
 .snd .sndtest b{color:#f4b544}
 .snd .sndStat{grid-column:1/-1;font-size:12px;opacity:.85}
-.snd .sndStat:empty{display:none}
+.snd .sndStat:empty{display:none}.sndPlain{display:none;grid-column:1/-1;font-size:12px;opacity:.85;text-align:left}.snd.tested .sndPlain{display:block}.sndPlain summary{cursor:pointer}.sndPlain audio{width:100%;margin:6px 0}.sndPlain small{display:block}
 .card[style*="cream"] .snd button{background:#f3e5d2;border-color:#e0ccb2}
 .card[style*="cream"] .snd button.on b{color:#c2410c}
 .lampglow{animation:breathe 7s ease-in-out infinite}
@@ -397,6 +397,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- sound: café jazz piano, room ambience and soft effects (all generated live, no recordings) ----------
 let actx=null,bus=null;
+const VER='1.9.1';
 const mOn=()=>S.music!==false,fxOn=()=>S.sfx!==false;
 let silentEl=null;
 // iPhone: Web Audio is muted by the ring/silent switch unless the page asks for a "playback" audio session.
@@ -413,6 +414,7 @@ function sessionOn(){
 }
 function unlock(){try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(e){}}
 function audioInit(){
+  if(!musStarted&&mOn()){musStarted=true;try{musNext()}catch(e){}}
   if(actx){if(actx.state!=='running'&&!document.hidden){sessionOn();const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}if(mOn()&&mus.el&&mus.el.paused&&mus.state!=='gap')musPlay();return}
   try{
     sessionOn();
@@ -429,13 +431,12 @@ function audioInit(){
     let lb=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;lb=(lb+.02*w)/1.02;nd[i]=lb*3.5}
     bus.noise=nb;
     loadAudio();
-    if(mOn())musNext();
-    setInterval(musTick,500);
-  }catch(e){actx=null}
+  }catch(e){actx=null;sndErr='Web Audio: '+((e&&e.name)||e)}
 }
+let musStarted=false;setInterval(musTick,500);
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){actx.suspend();if(silentEl)silentEl.pause();if(mus.el&&!mus.el.paused){mus.el.pause();mus.state='paused'}}else{actx.resume();sessionOn();if(mus.state==='paused')musPlay()}});
-function sndApply(){sessionOn();if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.7:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn()){if(mus.el)mus.el.pause();if(mus.state==='playing')mus.state='paused'}else if(!mus.el||mus.state==='idle')musNext();else musPlay()}
+function sndApply(){sessionOn();if(!mOn()&&mus.el)mus.el.pause();if(mOn()&&!musStarted){musStarted=true;musNext()}if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.7:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn()){if(mus.el)mus.el.pause();if(mus.state==='playing')mus.state='paused'}else if(!mus.el||mus.state==='idle')musNext();else musPlay()}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 // recorded piano: CC0 upright piano samples (Simon Dalzell / Ivy Audio, VSCO 2 Community Edition by Versilian Studios)
 const PK=[];for(let k=25;k<=93;k+=4)PK.push(k);
@@ -462,12 +463,12 @@ const TRACKS=[{f:'assets/music/prelude-06.mp3',t:'Prelude in B minor, Op. 28 No.
 let mus={el:null,order:[],idx:-1,title:'',wait:0,state:'idle'};
 function shuffle(){const o=TRACKS.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(mus.order.length&&o[0]===mus.order[mus.order.length-1])o.push(o.shift());return o}
 function musEl(){
-  if(mus.el||!actx)return mus.el;
-  const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');el.crossOrigin='anonymous';
-  try{actx.createMediaElementSource(el).connect(bus.music)}catch(e){}
+  if(mus.el)return mus.el;
+  // played straight from the <audio> element (not through Web Audio): on iPhone this is the most reliable path and ignores the silent switch
+  const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');el.volume=.8;
   el.addEventListener('ended',()=>{mus.state='gap';mus.wait=Date.now()+3000+Math.random()*4000});
-  el.addEventListener('playing',()=>{mus.state='playing'});
-  el.addEventListener('error',()=>{mus.state='gap';mus.wait=Date.now()+2000});
+  el.addEventListener('playing',()=>{mus.state='playing';mus.err=''});
+  el.addEventListener('error',()=>{mus.err='file did not load';mus.state='gap';mus.wait=Date.now()+2000});
   mus.el=el;return el;
 }
 function musNext(){
@@ -475,10 +476,11 @@ function musNext(){
   if(!mus.order.length||mus.idx>=mus.order.length-1){mus.order=shuffle();mus.idx=-1}
   mus.idx++;const T=TRACKS[mus.order[mus.idx]];mus.title=T.t;el.src=T.f;mus.state='loading';musPlay();
 }
-function musPlay(){const el=mus.el;if(!el||!mOn()||document.hidden)return;const r=el.play();if(r&&r.catch)r.catch(()=>{mus.state='blocked'})}
+function musPlay(){const el=mus.el;if(!el||!mOn()||document.hidden)return;const r=el.play();if(r&&r.catch)r.catch(e=>{mus.state='blocked';mus.err=(e&&e.name)||'blocked'})}
 // called from every tap (audioInit) and on a timer: start, resume or move to the next piece
 function musTick(){
-  if(!actx)return;if(actx.state!=='running'){if(actx.state!=='closed'&&!document.hidden){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}}
+  if(!musStarted)return;
+  if(actx&&actx.state!=='running'){if(actx.state!=='closed'&&!document.hidden){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}}
   if(!mOn()){if(mus.el&&!mus.el.paused)mus.el.pause();return}
   if(!mus.el||mus.state==='idle')return musNext();
   if(mus.state==='gap'&&Date.now()>=mus.wait)return musNext();
@@ -511,10 +513,10 @@ function tone(f,d=.08,type='sine',v=.08){
   }catch(e){}
 }
 const chime=()=>{[65,69,72,76].forEach((m,i)=>setTimeout(()=>tone(mf(m),.4),i*70))};
-const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Piano <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small></div>`;
-function sndStat(){if(!actx)return 'Sound starts after your first tap.';return 'Sound: '+(actx.state==='running'?'on':actx.state)+' · music '+(mOn()?({playing:'playing',loading:'loading…',gap:'between pieces',blocked:'tap to start',paused:'paused',idle:'starting…'}[mus.state]||mus.state):'off')+' · piano '+(smpReady?'ready':'loading…')+' · café '+(cafeBuf?'ready':'loading…')+(sndErr?' · problem: '+sndErr:'')+(mOn()||fxOn()?'':' · both switched off')}
+const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Piano <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small><details class="sndPlain"><summary>Still silent? Try this plain player</summary><audio controls preload="none" playsinline src="assets/music/prelude-15.mp3"></audio><small>If this plays, the files are fine and the problem is in the game's sound start. If it is silent too, check the volume buttons and Bluetooth.</small></details></div>`;
+function sndStat(){if(!actx&&!musStarted)return 'Sound starts after your first tap.';return 'v'+VER+' · Sound: '+(actx?(actx.state==='running'?'on':actx.state):'no Web Audio')+' · music '+(mOn()?({playing:'playing',loading:'loading…',gap:'between pieces',blocked:'tap to start',paused:'paused',idle:'starting…'}[mus.state]||mus.state):'off')+(mus.err&&mOn()?' ('+mus.err+')':'')+' · piano '+(smpReady?'ready':'loading…')+' · café '+(cafeBuf?'ready':'loading…')+(sndErr?' · problem: '+sndErr:'')+(mOn()||fxOn()?'':' · both switched off')}
 setInterval(()=>{const el=document.getElementById('sndStat');if(el&&el.textContent)el.textContent=sndStat()},1000);
-function sndTest(){audioInit();sessionOn();if(actx){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}
+function sndTest(){document.querySelectorAll('.snd').forEach(e=>e.classList.add('tested'));audioInit();sessionOn();if(actx){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}
   const go=()=>{if(!actx)return;const t=actx.currentTime+.05;if(smpReady){[60,64,67,72].forEach((m,i)=>piano(m,t+i*.12,1.2,.6,actx.destination))}else{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=523;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.7)}};
   go();if(!mOn()){S.music=true;save();sndApply()}}
 const icon=k=>{
@@ -831,7 +833,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.9</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.9.1</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
