@@ -30,4 +30,4 @@ One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no bui
 
 ## Sound
 
-A relaxed jazz-piano soundtrack is generated live in the browser with the Web Audio API (no recordings), with a soft café murmur and the odd cup clink. Turn **Piano music** and **Café sounds** on or off on the main menu or the pause screen. On iPhone, sound follows the ring/silent switch.
+A relaxed jazz-piano soundtrack is generated live in the browser with the Web Audio API (no recordings), with a soft café murmur and the odd cup clink. Turn **Piano music** and **Café sounds** on or off on the main menu or the pause screen.

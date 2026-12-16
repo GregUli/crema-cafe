@@ -394,11 +394,26 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---------- sound: café jazz piano, room ambience and soft effects (all generated live, no recordings) ----------
 let actx=null,bus=null;
 const mOn=()=>S.music!==false,fxOn=()=>S.sfx!==false;
-function audioInit(){
-  if(actx){if(actx.state!=='running'&&!document.hidden)actx.resume();return}
+let silentEl=null;
+// iPhone: Web Audio is muted by the ring/silent switch unless the page asks for a "playback" audio session.
+// Newer Safari: navigator.audioSession. Older Safari: a looping silent <audio> element started in a tap does the same.
+function sessionOn(){
+  const want=mOn()||fxOn();
+  try{if(navigator.audioSession)navigator.audioSession.type=want?'playback':'auto'}catch(e){}
   try{
-    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    if(!silentEl){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+      silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.setAttribute('x-webkit-airplay','deny')}
+    if(want&&!navigator.audioSession){const pr=silentEl.play();if(pr&&pr.catch)pr.catch(()=>{})}else silentEl.pause();
+  }catch(e){}
+}
+function unlock(){try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(e){}}
+function audioInit(){
+  if(actx){if(actx.state!=='running'&&!document.hidden){sessionOn();const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}return}
+  try{
+    sessionOn();
     actx=new (window.AudioContext||window.webkitAudioContext)();
+    const r0=actx.resume();if(r0&&r0.catch)r0.catch(()=>{});unlock();
     const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(actx.destination);
     const rev=actx.createConvolver(),len=actx.sampleRate*2.2,ir=actx.createBuffer(2,len,actx.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
@@ -413,9 +428,9 @@ function audioInit(){
     setInterval(musTick,90);
   }catch(e){actx=null}
 }
-['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden)actx.suspend();else actx.resume()});
-function sndApply(){if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.55:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(mOn())mus.next=Math.max(mus.next,t+.1)}
+['touchstart','touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){actx.suspend();if(silentEl)silentEl.pause()}else{actx.resume();sessionOn()}});
+function sndApply(){sessionOn();if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.55:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(mOn())mus.next=Math.max(mus.next,t+.1)}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 // soft piano: a few partials through a closing low-pass filter
 function piano(m,t,dur,vel,out){
@@ -473,7 +488,7 @@ function planBar(bi){
 }
 function slotLen(s){return s%2===0?BEAT*.62:BEAT*.38}
 function musTick(){
-  if(!actx||actx.state!=='running'||!mOn())return;
+  if(!actx||!mOn())return;if(actx.state!=='running'){if(actx.state!=='closed'&&!document.hidden){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}return}
   if(mus.next<actx.currentTime)mus.next=actx.currentTime+.05;
   while(mus.next<actx.currentTime+.35){
     const s=mus.step,t=mus.next;
@@ -820,7 +835,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 1.5</p>`);
+  <p class="note">Created by Greg Ulicki · Version 1.5.1</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
