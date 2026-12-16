@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="author" content="Greg Ulicki">
+<meta name="description" content="Crema Café: a cozy barista game for your laptop. Pull espresso shots, steam milk, learn 10 real café recipes and keep the queue happy.">
+<meta property="og:title" content="Crema Café: a barista game for coffee lovers">
+<meta property="og:description" content="Pull perfect shots, steam silky milk and learn real café recipes before your customers walk out.">
+<meta name="theme-color" content="#1d4f4b">
+<link rel="manifest" href="desktop/manifest.webmanifest">
+<link rel="icon" href="desktop/icon-192.png">
+<title>Crema Café</title>
+<meta name="claude:search" content="Crema Café is a cozy but demanding mobile coffee-shop game for iPhone. Players take orders from customers, pull espresso shots and steam milk with timing gauges, and build drinks like cappuccino, flat white and mocha. Between shifts they spend beans on upgrades and collect coffee origin cards with real facts. A barista or café management time-pressure game in a teal-and-espresso illustrated style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wall:#1d4f4b;--wall2:#245f5a;--wood:#8a5230;--wood2:#6b3c22;--esp:#2a1810;--cream:#fff4e6;--red:#e8553d;--gold:#f4b544;--ok:#7bc96f;--ink:#2a1810}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--esp);color:var(--cream);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
+#app{position:relative;height:100dvh;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,46fr) minmax(0,24fr) auto;padding-bottom:env(safe-area-inset-bottom);background:var(--esp)}
+/* HUD */
+#hud{display:grid;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:var(--esp);font-weight:800;font-size:15px}
+.pill{background:#3d2519;border-radius:99px;padding:6px 12px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+#combo{color:var(--gold)}
+.hrow{display:flex;gap:6px;align-items:center}
+.hrow:first-child .pill:last-child{margin-left:auto}
+.hbtn{display:flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;background:var(--cream);color:var(--ink);font-weight:800;font-size:15px;box-shadow:0 3px 0 #170d08}
+.hbtn:active{transform:translateY(2px);box-shadow:none}
+.hbtn svg{width:16px;height:16px}
+@media(max-width:400px){.hbtn{padding:0 10px;font-size:14px;gap:4px}#hud .pill{padding:6px 9px}}
+#strikes{color:var(--red);letter-spacing:1px}
+#strikes .off{color:#5a4034}
+#hold{touch-action:none;-webkit-user-select:none}
+#timeBar{flex:1;height:10px;background:#3d2519;border-radius:99px;overflow:hidden}
+#timeFill{height:100%;background:var(--gold);width:100%;transition:width .2s linear}
+/* scene */
+#scene{position:relative;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#queue{position:absolute;left:0;right:0;bottom:18%;height:72%;display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 3% 0 30%}
+.cust{position:relative;width:25%;display:flex;flex-direction:column;align-items:center;transition:transform .35s,opacity .35s;animation:walkin .5s ease-out}
+.cust{cursor:pointer}
+#queue.crowd .cust:not(.front) .bubble{font-size:10px;padding:4px 5px;max-width:64px;white-space:normal}
+#queue.crowd .cust:not(.front) .tagS{font-size:10px;padding:1px 6px}
+#queue.crowd{gap:1%;padding-left:27%}
+#queue.crowd .cust:not(.front) .bubble{max-width:58px}
+#queue.crowd .cust:nth-child(even):not(.front) .bubble{margin-bottom:34px}
+#queue.crowd .cust:nth-child(even):not(.front) .tagS{order:0}
+.cust.front{width:30%;transform:scale(1.04)}
+.cust.front svg.body{filter:drop-shadow(0 0 0 #f4b544) drop-shadow(0 0 6px #f4b544)}
+.cust.front .bubble{outline:3px solid #f4b544}
+.tagS{white-space:nowrap;font-family:Fredoka;font-weight:700;font-size:12px;background:#f4b544;color:#2a1810;border-radius:99px;padding:2px 10px;margin-bottom:4px}
+.cust:not(.front) .tagS{background:rgba(42,24,16,.7);color:#fff4e6;font-weight:500}
+.cust svg.body{width:100%;height:auto;display:block}
+.bubble{background:var(--cream);color:var(--ink);border-radius:14px;padding:6px 8px;font-size:13px;font-weight:800;text-align:center;margin-bottom:6px;box-shadow:0 3px 0 rgba(0,0,0,.2);position:relative;width:max-content;max-width:130px}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--cream);border-bottom:0}
+.bubble .chips{display:flex;gap:2px;justify-content:center;margin-top:3px;flex-wrap:wrap}
+.chip{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,.25)}
+.cust:not(.front) .bubble{font-size:11px;opacity:.85}
+.cust:not(.front) .chips{display:none}
+.pat{width:70%;height:6px;background:rgba(0,0,0,.35);border-radius:9px;margin-top:4px;overflow:hidden}
+.pat i{display:block;height:100%;background:var(--ok)}
+@keyframes walkin{from{transform:translateX(120%);opacity:0}}
+.float{position:absolute;font-family:Fredoka;font-weight:700;font-size:22px;color:var(--gold);text-shadow:0 2px 0 var(--esp);pointer-events:none;animation:up 1.1s ease-out forwards;left:50%;top:30%;transform:translateX(-50%);white-space:nowrap;z-index:5}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+/* bar */
+#bar{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:8px;padding:6px 14px;background:linear-gradient(var(--wood),var(--wood2))}
+#mid{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0}
+#cupWrap{flex:1;min-height:0;width:100%;max-width:190px;position:relative}
+#cup{position:absolute;inset:0;height:100%;width:100%}
+.big{min-height:56px;border-radius:16px;font-family:Fredoka;font-weight:700;font-size:18px;padding:8px 12px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+#serve{background:var(--red);color:#fff}
+#bin{background:#3d2519}
+#cupName{font-size:13px;text-align:center;opacity:.85;min-height:18px}
+/* stations */
+#stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px 12px;background:var(--esp)}
+.st{background:#3d2519;border-radius:16px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;box-shadow:0 4px 0 #170d08}
+.st:active{transform:translateY(3px);box-shadow:0 1px 0 #170d08}
+.st svg{width:30px;height:30px}
+.st[disabled]{opacity:.3}
+/* overlays */
+.ov{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(60,32,18,.55),rgba(14,8,5,.82));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.ov.on{display:flex}
+.card{background:var(--cream);color:var(--ink);border-radius:24px;padding:20px;width:100%;max-width:420px;max-height:90%;overflow:auto;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+.card h2{font-size:30px;margin-bottom:6px}
+.card p{margin:6px 0}
+/* minigame */
+#gauge{position:relative;height:44px;background:#e9d6bd;border-radius:22px;overflow:hidden;margin:16px 0 8px;border:3px solid var(--ink)}
+#zone{position:absolute;top:0;bottom:0;background:var(--ok)}
+#needle{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:var(--red);border-radius:3px}
+#gVal{font-family:Fredoka;font-size:40px;text-align:center;font-weight:700}
+#hold{width:100%;margin-top:12px;background:var(--red);color:#fff;min-height:72px;font-size:22px}
+#hold.down{background:#b83a26}
+/* menu */
+#menu .card{text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(255,200,120,.16),transparent 60%),linear-gradient(170deg,#24433f,#16302d 55%,#1e1410);color:var(--cream);border:1px solid rgba(255,220,170,.18);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,220,.12)}
+.title{text-shadow:0 0 18px rgba(255,190,110,.35),0 3px 0 rgba(0,0,0,.35)}
+.snd{display:grid;grid-template-columns:1fr 1fr .8fr;gap:6px;margin:6px 0}
+.snd button{border-radius:12px;min-height:44px;padding:6px;background:rgba(0,0,0,.22);color:inherit;font-weight:800;font-size:13px;border:1px solid rgba(255,230,200,.25)}
+.snd button b{font-family:Fredoka;font-size:15px;color:#9a8a7a}
+.snd button.on b{color:#f4b544}
+.snd .sndtest{background:rgba(244,181,68,.22)}
+.snd .sndtest b{color:#f4b544}
+.snd .sndStat{grid-column:1/-1;font-size:12px;opacity:.85}
+.snd .sndStat:empty{display:none}.sndPlain{display:none;grid-column:1/-1;font-size:12px;opacity:.85;text-align:left}.snd.tested .sndPlain{display:block}.sndPlain summary{cursor:pointer}.sndPlain audio{width:100%;margin:6px 0}.sndPlain small{display:block}
+.card[style*="cream"] .snd button{background:#f3e5d2;border-color:#e0ccb2}
+.card[style*="cream"] .snd button.on b{color:#c2410c}
+.lampglow{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.75}}
+#logo{width:70%;max-width:220px;margin:0 auto 4px;display:block}
+.title{font-size:46px;color:var(--cream)}
+.sub{opacity:.85;margin-bottom:12px}
+.mbtn{display:block;width:100%;margin-top:10px;background:var(--cream);color:var(--ink)}
+.mbtn.primary{background:var(--red);color:#fff;font-size:22px;min-height:64px}
+.stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stats .pill{background:rgba(0,0,0,.25)}
+.list{display:grid;gap:8px;text-align:left;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px}
+.row.locked{opacity:.45}
+.row b{display:block;font-family:Fredoka;font-size:17px}
+.row small{display:block;font-size:13px;opacity:.85}
+.row .grow{flex:1}
+.row button{background:var(--red);color:#fff;border-radius:12px;padding:8px 12px;min-height:44px;font-weight:800}
+.row button[disabled]{background:#aaa}
+.flag{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;font-family:Fredoka;font-weight:700;color:#fff}
+.back{background:var(--ink);color:var(--cream);width:100%;margin-top:14px}
+.stars{font-size:44px;letter-spacing:6px;color:var(--gold);margin:6px 0}
+.stars .off{color:#d8c6ad}
+.toast{background:var(--gold);color:var(--ink);border-radius:14px;padding:10px;margin-top:10px;font-weight:800}
+.note{font-size:13px;opacity:.7;margin-top:12px}
+/* compact layout for shorter Safari viewports */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.25);border-radius:16px;padding:4px;margin:8px 0}
+.modes button{border-radius:12px;padding:8px 6px;min-height:44px;background:transparent;color:var(--cream);font-family:Fredoka;font-weight:700;font-size:16px;line-height:1.1}
+.modes button small{display:block;font-family:Nunito;font-weight:600;font-size:12px;opacity:.85;margin-top:2px}
+.modes button.on{background:var(--cream);color:var(--ink)}
+#lessonBar{display:none;position:absolute;left:10px;right:10px;top:8px;z-index:4;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#lessonBar small{display:block;font-size:13px;opacity:.8}
+.st.next,#serve.next{outline:3px solid #f4b544;outline-offset:2px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media (max-height:760px){
+  #hud{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px;gap:5px}
+  .hbtn{min-height:40px;font-size:14px}
+  #hud .pill{padding:4px 9px}
+  .st{min-height:50px;border-radius:12px;font-size:11px}
+  .st svg{width:22px;height:22px}
+  #stations{gap:6px;padding:8px 10px 8px}
+  .big{min-height:46px;font-size:16px}
+  #bar{padding:4px 10px}
+  #cupName{min-height:14px;font-size:12px}
+  #logo{width:90px}
+  .title{font-size:34px}
+  .sub{font-size:14px;margin-bottom:6px}
+  .card{padding:16px}
+  .card h2{font-size:24px}
+  .mbtn{margin-top:8px}
+  .mbtn.primary{min-height:54px;font-size:20px}
+  .toast{padding:8px;margin-top:8px;font-size:14px}
+  .stats{margin:4px 0}
+  #hold{min-height:64px}
+  #gauge{margin:10px 0 6px}
+}
+@media (max-height:720px){#logo{display:none}.stats .pill{padding:4px 9px;font-size:13px}}
+@media (max-height:600px){
+  #logo{display:none}
+  .sub{display:none}
+  .st{min-height:44px}
+  .st span{font-size:10px}
+}
+.steam path{animation:rise 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.steam path:nth-child(2){animation-delay:.9s}.steam path:nth-child(3){animation-delay:1.7s}
+@keyframes rise{0%{opacity:0;transform:translateY(4px) scaleY(.7)}35%{opacity:.6}100%{opacity:0;transform:translateY(-10px) scaleY(1.15)}}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.cust:nth-child(2) .bob{animation-delay:-1.1s}.cust:nth-child(3) .bob{animation-delay:-2.2s}.cust:nth-child(4) .bob{animation-delay:-.6s}
+@keyframes bob{50%{transform:translateY(-1.5px) scaleY(1.01)}}
+
+/* laptop and desktop: warm café backdrop, side panels with shortcuts and now playing */
+.desk{display:none}
+@media (min-width:900px) and (hover:hover){
+  html,body{background:radial-gradient(ellipse at 50% 30%,#4a2f1f 0%,#2a1a10 55%,#140c07 100%)}
+  #app{max-width:max(520px,min(760px,70vh));box-shadow:0 0 60px #0009;border-left:1px solid #fff1;border-right:1px solid #fff1}
+}
+@media (min-width:1150px) and (hover:hover){
+  .desk{display:block;position:fixed;top:50%;transform:translateY(-50%);width:min(300px,calc(50vw - max(260px,min(380px,35vh)) - 40px));background:#1d4f4bcc;border:1px solid #fff2;border-radius:18px;padding:18px 20px;color:var(--cream);font-size:15px;box-shadow:0 10px 30px #0006}
+  #deskL{right:calc(50% + max(260px,min(380px,35vh)) + 20px)}#deskR{left:calc(50% + max(260px,min(380px,35vh)) + 20px)}
+  .desk h3{font-family:Fredoka,sans-serif;margin:0 0 10px;font-size:20px}
+  .desk kbd{display:inline-block;min-width:22px;text-align:center;background:#fff4e6;color:#2a1a0e;border-radius:6px;padding:1px 6px;font:700 13px Nunito,sans-serif;box-shadow:0 2px 0 #0006;margin-right:6px}
+  .desk li{list-style:none;margin:6px 0}.desk ul{padding:0;margin:0}
+  #stations{counter-reset:stn}#stations .st{position:relative}#stations .st:not([disabled])::before{counter-increment:stn;content:counter(stn);position:absolute;top:5px;left:7px;font:800 11px Nunito,sans-serif;opacity:.6}
+  .desk a{color:#f4b544}.desk .np{font-weight:800;margin:4px 0 12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="fshade" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+<linearGradient id="bshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<linearGradient id="glassL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".12" stop-color="#fff" stop-opacity=".45"/><stop offset=".2" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<radialGradient id="crema" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#d9a066"/><stop offset=".7" stop-color="#b9783f"/><stop offset="1" stop-color="#7a4422"/></radialGradient>
+<radialGradient id="saucer" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#d9ccbb"/></radialGradient>
+</defs></svg>
+<aside class="desk" id="deskL" aria-label="Keyboard shortcuts"><h3>Keyboard</h3><ul>
+<li><kbd>1</kbd>–<kbd>9</kbd> add from a station (left to right)</li>
+<li><kbd>Space</kbd> hold to pull a shot or steam milk</li>
+<li><kbd>Enter</kbd> serve the drink</li>
+<li><kbd>Backspace</kbd> pour away</li>
+<li><kbd>Tab</kbd> serve the next customer</li>
+<li><kbd>P</kbd> or <kbd>Esc</kbd> pause or resume</li>
+<li><kbd>R</kbd> recipe book</li>
+<li><kbd>M</kbd> music on or off</li></ul></aside>
+<aside class="desk" id="deskR" aria-label="Now playing"><h3>Now playing</h3><div class="np" id="deskNP">Music starts after your first click.</div><p>Café jazz and blues by Kevin MacLeod, and Chopin from Musopen. <a href="music.html" target="_blank" rel="noopener">All tracks</a></p><p style="opacity:.8;font-size:13px">Created by Greg Ulicki</p></aside>
+<div id="app">
+  <header id="hud">
+    <div class="hrow">
+      <button class="hbtn" id="pauseBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1" fill="currentColor"/></svg>Pause</button>
+      <button class="hbtn" id="menuBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10l7-6 7 6v7h-5v-4H8v4H3z" fill="currentColor"/></svg>Menu</button>
+      <button class="hbtn" id="bookBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4q4-2 7 1 3-3 7-1v12q-4-2-7 1-3-3-7-1z" fill="currentColor"/></svg>Recipes</button>
+      <span class="pill"><svg viewBox="0 0 20 20"><ellipse cx="10" cy="10" rx="6.5" ry="9" fill="#a0612f" transform="rotate(30 10 10)"/><path d="M6 15 C10 11 10 9 14 5" stroke="#5a2f15" stroke-width="1.8" fill="none"/></svg><span id="beanTxt">0</span></span>
+    </div>
+    <div class="hrow">
+      <span class="pill" id="shiftLbl">Shift 1</span>
+      <div id="timeBar"><div id="timeFill"></div></div>
+      <span class="pill" id="strikes" aria-label="Walk-outs left"></span>
+      <span class="pill" id="combo">x1</span>
+    </div>
+  </header>
+
+  <section id="scene">
+    <svg id="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <pattern id="tile" width="20" height="10" patternUnits="userSpaceOnUse">
+          <rect width="20" height="10" fill="#163f3c"/>
+          <rect x=".8" y=".8" width="18.4" height="8.4" rx="1.6" fill="#22605a"/>
+          <rect x="1.6" y="1.4" width="16" height="2.2" rx="1.1" fill="#3a807a" opacity=".55"/>
+        </pattern>
+        <pattern id="tile2" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="url(#tile)"/><rect y="10" width="20" height="10" fill="url(#tile)" transform="translate(10 0)"/></pattern>
+        <radialGradient id="vign" cx=".45" cy=".35" r=".8"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b0604" stop-opacity=".55"/></radialGradient>
+        <radialGradient id="glow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".32"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcfe0"/><stop offset=".6" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ffb877"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5230"/><stop offset="1" stop-color="#5a3019"/></linearGradient>
+        <linearGradient id="woodH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4527"/><stop offset=".5" stop-color="#9a5f38"/><stop offset="1" stop-color="#6b3c22"/></linearGradient>
+        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ebe1"/><stop offset="1" stop-color="#c9b8a6"/></linearGradient>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e959c"/><stop offset=".25" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#b9c0c6"/><stop offset=".8" stop-color="#eef1f3"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
+        <linearGradient id="redp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f26a4f"/><stop offset="1" stop-color="#b8361f"/></linearGradient>
+        <linearGradient id="board" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34403b"/><stop offset="1" stop-color="#1c2320"/></linearGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c9" stop-opacity=".2"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></linearGradient>
+        <radialGradient id="pot" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#e9845a"/><stop offset="1" stop-color="#a8462a"/></radialGradient>
+        <radialGradient id="jarg" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></radialGradient>
+        <pattern id="beans" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="5" fill="#4a2a17"/><ellipse cx="2" cy="2" rx="1.8" ry="1.2" fill="#6b3c22"/><ellipse cx="5" cy="4" rx="1.6" ry="1.1" fill="#5a3019"/></pattern>
+      </defs>
+      <rect width="400" height="300" fill="url(#tile2)"/>
+      <!-- window with soft light -->
+      <path d="M18 150V88a48 48 0 0 1 96 0v62z" fill="url(#sky)"/>
+      <circle cx="88" cy="78" r="13" fill="#fff4d6"/><circle cx="88" cy="78" r="22" fill="#fff4d6" opacity=".25"/>
+      <path d="M18 150v-26l10-4v-10h8v8l8-6v-14h10v18l8 4v-8h10v12l10-2v-6h8v10l8 2v22z" fill="#c98a6a" opacity=".55"/>
+      <path d="M18 150V88a48 48 0 0 1 96 0v62z" fill="none" stroke="url(#woodH)" stroke-width="7"/>
+      <path d="M66 42V150M20 100H112" stroke="#6b3c22" stroke-width="4"/>
+      <rect x="10" y="148" width="112" height="7" rx="2" fill="url(#woodH)"/>
+      <path d="M114 60L230 246H170L66 150z" fill="url(#beam)"/>
+      <!-- chalkboard -->
+      <rect x="246" y="28" width="140" height="100" rx="8" fill="url(#woodH)"/>
+      <rect x="252" y="34" width="128" height="88" rx="4" fill="url(#board)"/>
+      <path d="M262 44c30 6 70 2 110 6" stroke="#fff" stroke-width="10" opacity=".04"/>
+      <text x="316" y="57" text-anchor="middle" font-family="Fredoka" font-size="16" fill="#fff4e6">Today</text>
+      <text x="262" y="78" font-family="Nunito" font-size="11" fill="#e9d6bd">Cappuccino ......</text>
+      <text x="262" y="95" font-family="Nunito" font-size="11" fill="#e9d6bd">Flat white ......</text>
+      <text x="262" y="112" font-family="Nunito" font-size="11" fill="#e9d6bd">Mocha ...........</text>
+      <path d="M352 104c6-8 14-8 18 0M354 104h14l-2 8h-10z" stroke="#f4b544" stroke-width="1.6" fill="none"/>
+      <!-- shelf with jars and cups -->
+      <rect x="132" y="97" width="104" height="5" fill="url(#woodH)"/><rect x="132" y="102" width="104" height="4" fill="#000" opacity=".18"/>
+      <g><rect x="140" y="70" width="20" height="27" rx="4" fill="url(#beans)"/><rect x="140" y="70" width="20" height="27" rx="4" fill="url(#jarg)"/><rect x="141" y="65" width="18" height="6" rx="2" fill="#2a1810"/></g>
+      <g><rect x="164" y="62" width="22" height="35" rx="5" fill="url(#beans)"/><rect x="164" y="62" width="22" height="35" rx="5" fill="url(#jarg)"/><rect x="165" y="57" width="20" height="6" rx="2" fill="#e8553d"/></g>
+      <g fill="#fff4e6"><path d="M192 97l2-14h14l2 14z"/><path d="M193 83l2-12h12l2 12z" fill="#efe4d6"/></g>
+      <g><rect x="214" y="72" width="18" height="25" rx="4" fill="url(#beans)"/><rect x="214" y="72" width="18" height="25" rx="4" fill="url(#jarg)"/><rect x="215" y="67" width="16" height="6" rx="2" fill="#f4b544"/></g>
+      <!-- pendant lamps -->
+      <path d="M180 0V18M336 0V6" stroke="#170d08" stroke-width="1.6"/>
+      <path d="M163 32a17 14 0 0 1 34 0z" fill="url(#redp)"/><ellipse cx="180" cy="32" rx="17" ry="2.5" fill="#7a2414"/><circle cx="180" cy="33" r="4.5" fill="#fff6d8"/>
+      <ellipse class="lampglow" cx="180" cy="125" rx="85" ry="115" fill="url(#glow)"/>
+      <!-- plant -->
+      <path d="M126 202h28l-3 26h-22z" fill="url(#pot)"/><rect x="124" y="198" width="32" height="6" rx="2" fill="#c45a36"/>
+      <path d="M140 199c-14-20-6-34 0-42 6 8 14 22 0 42z" fill="#5fae55"/>
+      <path d="M140 199c-20-8-25-21-23-30 11 0 21 10 23 30z" fill="#7bc96f"/>
+      <path d="M140 199c20-8 25-21 23-30-11 0-21 10-23 30z" fill="#4f9a48"/>
+      <path d="M140 199V165" stroke="#3f7d39" stroke-width="1.2"/>
+      <!-- barista -->
+      <g id="barista" transform="translate(100 168)"><g class="bob">
+        <ellipse cy="80" rx="34" ry="4" fill="#000" opacity=".15"/>
+        <path d="M-31 80v-26a31 25 0 0 1 62 0v26z" fill="#fbf3e8"/>
+        <path d="M-31 80v-26a31 25 0 0 1 10-18v44z" fill="#000" opacity=".06"/>
+        <path d="M-16 80v-38h32v38z" fill="url(#redp)"/><path d="M-16 42l-8-12M16 42l8-12" stroke="#c23f28" stroke-width="3"/>
+        <rect x="-9" y="52" width="18" height="10" rx="2" fill="#000" opacity=".12"/>
+        <rect x="-6" y="26" width="12" height="10" fill="#efcdb4"/>
+        <ellipse cx="-20" cy="11" rx="4" ry="5" fill="#efcdb4"/><ellipse cx="20" cy="11" rx="4" ry="5" fill="#efcdb4"/>
+        <circle cy="10" r="20" fill="#f6dcc8"/><circle cy="10" r="20" fill="url(#fshade)"/>
+        <path d="M-21 6a21 21 0 0 1 42 0q-8-12-21-10t-21 10z" fill="#c9893f"/>
+        <path d="M-22 0h44v-6a22 9 0 0 0-44 0z" fill="#2a1810"/><rect x="-6" y="-14" width="30" height="5" rx="2" fill="#2a1810"/>
+        <path d="M-11 3h7M4 3h7" stroke="#8a5a2a" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="-7" cy="10" r="2.6" fill="#2a1810"/><circle cx="7" cy="10" r="2.6" fill="#2a1810"/>
+        <circle cx="-6.2" cy="9.2" r=".9" fill="#fff"/><circle cx="7.8" cy="9.2" r=".9" fill="#fff"/>
+        <circle cx="-12" cy="16" r="3.5" fill="#ff8fa3" opacity=".45"/><circle cx="12" cy="16" r="3.5" fill="#ff8fa3" opacity=".45"/>
+        <path d="M-5 18q5 5 10 0" stroke="#2a1810" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g></g>
+      <!-- counter -->
+      <rect x="0" y="244" width="400" height="5" fill="#fff" opacity=".5"/>
+      <rect x="0" y="246" width="400" height="12" fill="url(#top)"/>
+      <rect x="0" y="258" width="400" height="4" fill="#000" opacity=".25"/>
+      <rect x="0" y="262" width="400" height="38" fill="url(#wood)"/>
+      <g stroke="#4a2716" stroke-width="1.5" opacity=".6"><path d="M50 262v38M110 262v38M170 262v38M230 262v38M290 262v38M350 262v38"/></g>
+      <g stroke="#a8673d" stroke-width="1" opacity=".35"><path d="M8 270c20 2 30-2 40 1M60 282c18 2 30-1 44 2M120 274c20 2 30-2 44 0M184 286c18-2 30 1 40-1M244 272c20 2 30-1 40 1M304 284c18 2 30-1 40 1M362 276c14 2 24-1 34 1"/></g>
+      <!-- espresso machine -->
+      <g transform="translate(296 170)">
+        <ellipse cx="44" cy="77" rx="48" ry="4" fill="#000" opacity=".2"/>
+        <rect x="0" y="4" width="88" height="72" rx="10" fill="url(#chrome)"/>
+        <rect x="5" y="9" width="78" height="22" rx="6" fill="url(#redp)"/>
+        <text x="44" y="25" text-anchor="middle" font-family="Fredoka" font-size="11" fill="#fff">CREMA</text>
+        <circle cx="44" cy="40" r="6" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M44 40l3-3" stroke="#e8553d" stroke-width="1.4"/>
+        <rect x="14" y="34" width="16" height="8" rx="2" fill="#3a3f44"/><rect x="58" y="34" width="16" height="8" rx="2" fill="#3a3f44"/>
+        <rect x="16" y="42" width="12" height="5" rx="1.5" fill="#6b7178"/><rect x="60" y="42" width="12" height="5" rx="1.5" fill="#6b7178"/>
+        <rect x="2" y="43" width="16" height="4" rx="2" fill="#1d1f21"/><rect x="70" y="43" width="16" height="4" rx="2" fill="#1d1f21"/>
+        <path d="M86 30c6 4 6 18 2 30" stroke="#9aa1a8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="6" y="66" width="76" height="6" rx="2" fill="#4a4f54"/><path d="M10 69h68" stroke="#8a9096" stroke-dasharray="2 2"/>
+        <path d="M17 54h14l-1 11h-12z" fill="#fff4e6"/><ellipse cx="24" cy="54" rx="7" ry="1.6" fill="#4a2a17"/>
+        <path d="M61 54h14l-1 11h-12z" fill="#fff4e6"/><ellipse cx="68" cy="54" rx="7" ry="1.6" fill="#4a2a17"/>
+        <rect x="10" y="-2" width="14" height="7" rx="1" fill="#fff4e6"/><rect x="26" y="-2" width="14" height="7" rx="1" fill="#efe4d6"/><rect x="18" y="-9" width="14" height="7" rx="1" fill="#fff4e6"/>
+        <g class="steam" stroke="#fff" stroke-width="2" fill="none" opacity=".7"><path d="M24 50c-4-6 4-8 0-14"/><path d="M68 50c-4-6 4-8 0-14"/></g>
+      </g>
+      <rect width="400" height="300" fill="url(#vign)" pointer-events="none"/>
+    </svg>
+    <div id="queue"></div>
+    <div id="lessonBar" role="status"></div>
+  </section>
+
+  <section id="bar">
+    <button class="big" id="bin" aria-label="Pour away">Pour away</button>
+    <div id="mid">
+      <div id="cupWrap"><svg id="cup" viewBox="0 0 120 120" aria-label="Your cup"></svg></div>
+      <div id="cupName">Empty cup</div>
+    </div>
+    <button class="big" id="serve">Serve</button>
+  </section>
+
+  <section id="stations"></section>
+
+  <!-- minigame -->
+  <div class="ov" id="mini"><div class="card">
+    <h2 id="mTitle">Pull the shot</h2>
+    <p id="mHint">Hold, then let go in the green zone.</p>
+    <div id="gauge"><div id="zone"></div><div id="needle"></div></div>
+    <div id="gVal">0</div>
+    <button class="big" id="hold">Hold</button>
+  </div></div>
+
+  <!-- menus -->
+  <div class="ov on" id="menu"><div class="card" id="menuCard"></div></div>
+</div>
+
+<script>
+{
+// ---------- data ----------
+const ING={
+  esp:{n:'Espresso',c:'#4a2a17',h:20,mini:'esp'},
+  water:{n:'Water',c:'#8a5a3a',h:22},
+  milk:{n:'Steamed milk',c:'#ead7bd',h:22,mini:'milk'},
+  foam:{n:'Foam',c:'#fbf4ea',h:16},
+  choc:{n:'Chocolate',c:'#5b2c1c',h:14},
+  ice:{n:'Ice',c:'#bfe6f0',h:18},
+  syrup:{n:'Caramel',c:'#d4913c',h:10}
+};
+const ST_ORDER=['esp','water','milk','foam','choc','ice','syrup'];
+const ST_UNLOCK={esp:1,water:1,milk:1,foam:1,choc:4,ice:5,syrup:6};
+const RECIPES=[
+  {n:'Espresso',r:['esp'],p:3,l:1,d:'A single concentrated shot.'},
+  {n:'Americano',r:['esp','water'],p:4,l:1,d:'Espresso lengthened with hot water.'},
+  {n:'Macchiato',r:['esp','milk'],p:4,l:1,d:'A single shot "marked" with a small splash of steamed milk.'},
+  {n:'Cappuccino',r:['esp','milk','foam'],p:5,l:2,d:'Equal thirds: espresso, steamed milk and a thick foam cap.'},
+  {n:'Latte',r:['esp','milk','milk','milk'],p:5.5,l:2,d:'A single shot with plenty of steamed milk and a thin layer of foam.'},
+  {n:'Cortado',r:['esp','esp','milk','milk'],p:5.5,l:3,d:'A double shot cut with an equal amount of warm milk, little foam.'},
+  {n:'Flat white',r:['esp','esp','milk','milk','milk'],p:6.5,l:3,d:'A double shot with more silky steamed milk than a cortado, less than a latte.'},
+  {n:'Mocha',r:['choc','esp','milk','milk'],p:6.5,l:4,d:'A latte with chocolate: chocolate, espresso and steamed milk.'},
+  {n:'Iced americano',r:['ice','esp','water'],p:5,l:5,d:'Espresso and cold water poured over ice.'},
+  {n:'Caramel latte',r:['syrup','esp','milk','milk','milk'],p:7,l:6,d:'A latte sweetened with caramel syrup.'}
+];
+const ORIGINS=[
+  {n:'Ethiopia',c:'#3f8f4e',f:'Widely regarded as the birthplace of Arabica coffee. Yirgacheffe coffees are known for floral and citrus notes.'},
+  {n:'Brazil',c:'#2f8f5b',f:'The world\'s largest coffee producer, a position it has held for over 150 years.'},
+  {n:'Vietnam',c:'#d0453a',f:'The world\'s second-largest producer, growing mostly Robusta.'},
+  {n:'Colombia',c:'#e0a826',f:'Coffee grows along the Andes; Colombia is a leading producer of washed Arabica.'},
+  {n:'Kenya',c:'#1f6f3f',f:'Known for bright acidity and the SL28 and SL34 varieties.'},
+  {n:'Yemen',c:'#a8332e',f:'The port of Mocha was a major coffee trading hub from the 15th to the 18th century.'},
+  {n:'Indonesia',c:'#c23b3b',f:'Sumatran coffees are often wet-hulled (giling basah), giving an earthy, heavy body.'},
+  {n:'Guatemala',c:'#3a7fc0',f:'Antigua coffees grow in valleys ringed by volcanoes, on mineral-rich volcanic soil.'},
+  {n:'Costa Rica',c:'#2c5aa0',f:'Famous for "honey" processing, where some fruit mucilage is left on the bean as it dries.'},
+  {n:'Jamaica',c:'#e0b020',f:'Blue Mountain coffee comes from a protected growing region in the island\'s Blue Mountains.'},
+  {n:'Panama',c:'#c0392b',f:'Geisha variety lots from Panama have set repeated world records at specialty coffee auctions.'},
+  {n:'India',c:'#e07b26',f:'Monsooned Malabar beans are exposed to monsoon winds, giving a low-acid, mellow cup.'}
+];
+const UPS=[
+  {k:'grind',n:'Burr grinder',d:'Wider perfect zone for espresso.',base:30},
+  {k:'steam',n:'Steam wand',d:'Wider perfect zone for milk.',base:30},
+  {k:'chair',n:'Comfy chairs',d:'Customers wait 15% longer.',base:40},
+  {k:'tip',n:'Tip jar',d:'+20% tips on every drink.',base:50}
+];
+const NAMES=['Ana','Ben','Chloe','Dev','Eli','Fay','Gus','Hana','Ivo','Jun','Kai','Lea','Milo','Nia','Omar','Pia','Rui','Sam','Tess','Uma','Vic','Wen','Yara','Zed'];
+const SKIN=['#f2d0b1','#e0ac85','#c68a5e','#9c6644','#6e4a33'];
+const SHIRT=['#e8553d','#f4b544','#7bc96f','#4c8fd6','#b46bd6','#ff8fa3','#3d2519'];
+const HAIR=['#2a1810','#6b3c22','#d9a05b','#111','#b5462f','#e7e1d6'];
+
+// ---------- save ----------
+const KEY='crema-cafe-v1';
+const fresh=()=>({mode:'relaxed',music:true,sfx:true,beans:0,level:1,best:0,cards:[],up:{grind:0,steam:0,chair:0,tip:0},streak:0,lastDay:'',shifts:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s,{up:Object.assign(S.up,s.up||{})})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- sound: café jazz piano, room ambience and soft effects (all generated live, no recordings) ----------
+let actx=null,bus=null;
+const VER='2.3 laptop';
+const mOn=()=>S.music!==false,fxOn=()=>S.sfx!==false;
+let silentEl=null;
+// iPhone: Web Audio is muted by the ring/silent switch unless the page asks for a "playback" audio session.
+// Newer Safari: navigator.audioSession. Older Safari: a looping silent <audio> element started in a tap does the same.
+function sessionOn(){
+  const want=mOn()||fxOn();
+  try{if(navigator.audioSession)navigator.audioSession.type=want?'playback':'auto'}catch(e){}
+  try{
+    if(!silentEl){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+      silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.setAttribute('x-webkit-airplay','deny')}
+    if(want&&!navigator.audioSession){const pr=silentEl.play();if(pr&&pr.catch)pr.catch(()=>{})}else silentEl.pause();
+  }catch(e){}
+}
+function unlock(){try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(e){}}
+function audioInit(){
+  if(!musStarted&&mOn()){musStarted=true;try{musNext()}catch(e){}}
+  if(actx){if(actx.state!=='running'&&!document.hidden){sessionOn();const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}if(mOn()&&mus.el&&mus.el.paused&&mus.state!=='gap')musPlay();return}
+  try{
+    sessionOn();
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const r0=actx.resume();if(r0&&r0.catch)r0.catch(()=>{});unlock();
+    const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(actx.destination);
+    const rev=actx.createConvolver(),len=actx.sampleRate*2.2,ir=actx.createBuffer(2,len,actx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+    rev.buffer=ir;const revG=actx.createGain();revG.gain.value=.12;rev.connect(revG).connect(comp);
+    const mk=v=>{const g=actx.createGain();g.gain.value=v;g.connect(comp);return g};
+    bus={music:mk(mOn()?.7:0),fx:mk(fxOn()?1:0),amb:mk(fxOn()?1:0),rev};
+    bus.music.connect(rev);
+    const nb=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate),nd=nb.getChannelData(0);
+    let lb=0;for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;lb=(lb+.02*w)/1.02;nd[i]=lb*3.5}
+    bus.noise=nb;
+    loadAudio();
+  }catch(e){actx=null;sndErr='Web Audio: '+((e&&e.name)||e)}
+}
+let musStarted=false;setInterval(musTick,500);
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){actx.suspend();if(silentEl)silentEl.pause();if(mus.el&&!mus.el.paused){mus.el.pause();mus.state='paused'}}else{actx.resume();sessionOn();if(mus.state==='paused')musPlay()}});
+function sndApply(){sessionOn();if(!mOn()&&mus.el)mus.el.pause();if(mOn()&&!musStarted){musStarted=true;musNext()}if(!bus)return;const t=actx.currentTime;bus.music.gain.setTargetAtTime(mOn()?.7:0,t,.4);bus.fx.gain.setTargetAtTime(fxOn()?1:0,t,.1);bus.amb.gain.setTargetAtTime(fxOn()?1:0,t,.6);if(!mOn()){if(mus.el)mus.el.pause();if(mus.state==='playing')mus.state='paused'}else if(!mus.el||mus.state==='idle')musNext();else musPlay()}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+// recorded piano: CC0 upright piano samples (Simon Dalzell / Ivy Audio, VSCO 2 Community Edition by Versilian Studios)
+const PK=[];for(let k=25;k<=93;k+=4)PK.push(k);
+const SMP={};let smpReady=false,smpLoading=false,cafeBuf=null,sndErr='';
+function decode(ab){return new Promise((res,rej)=>{try{const r=actx.decodeAudioData(ab,res,rej);if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}})}
+function loadAudio(){
+  if(smpLoading||!actx)return;smpLoading=true;
+  // load each note on its own; play as soon as a few are in, using the nearest loaded note
+  let got=0,bad=0;
+  PK.forEach((k,i)=>setTimeout(()=>fetch('assets/piano/p'+k+'.mp3',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{SMP[k]=b;got++;if(got>=6)smpReady=true}).catch(e=>{bad++;sndErr='piano '+bad+' file(s): '+(e&&e.message||e)}),i*40));
+  fetch('assets/cafe/cafe.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(decode).then(b=>{cafeBuf=b;ambStart()}).catch(e=>{sndErr+=' café: '+(e&&e.message||e)});
+}
+function piano(m,t,dur,vel,out){
+  if(!smpReady)return;
+  let k=-1;PK.forEach(x=>{if(SMP[x]&&(k<0||Math.abs(x-m)<Math.abs(k-m)))k=x});if(k<0)return;
+  const src=actx.createBufferSource(),g=actx.createGain();src.buffer=SMP[k];src.playbackRate.value=Math.pow(2,(m-k)/12);
+  const off=t+Math.max(.15,dur);
+  g.gain.setValueAtTime(Math.min(.9,vel*.75),t);g.gain.setTargetAtTime(0,off,.28);
+  src.connect(g).connect(out);src.start(t);src.stop(off+1.6);
+}
+// music: modern café jazz and blues by Kevin MacLeod (CC BY 4.0) and Chopin recordings from Musopen (CC0), mixed and streamed one at a time in random order
+const TRACKS=[{"f": "assets/lib/km-backbay.mp3", "t": "Kevin MacLeod, “Backbay Lounge” (jazz)"}, {"f": "assets/lib/km-brunch.mp3", "t": "Kevin MacLeod, “Jazz Brunch” (jazz)"}, {"f": "assets/lib/km-smooth.mp3", "t": "Kevin MacLeod, “Smooth Lovin’” (jazz)"}, {"f": "assets/lib/km-lobby.mp3", "t": "Kevin MacLeod, “Lobby Time” (jazz)"}, {"f": "assets/lib/km-coolvibes.mp3", "t": "Kevin MacLeod, “Cool Vibes” (jazz)"}, {"f": "assets/lib/km-slowburn.mp3", "t": "Kevin MacLeod, “Slow Burn” (blues)"}, {"f": "assets/lib/km-whiskey.mp3", "t": "Kevin MacLeod, “Whiskey on the Mississippi” (blues)"}, {"f": "assets/lib/km-niles.mp3", "t": "Kevin MacLeod, “Nile’s Blues” (blues)"}, {"f": "assets/lib/km-matts.mp3", "t": "Kevin MacLeod, “Matt’s Blues” (blues)"}, {"f": "assets/lib/km-porch.mp3", "t": "Kevin MacLeod, “Porch Blues” (blues)"}, {"f": "assets/lib/km-dirt.mp3", "t": "Kevin MacLeod, “Dirt Rhodes” (blues)"}, {"f": "assets/lib/ch-noc9-2a.mp3", "t": "Chopin, Nocturne in E-flat major, Op. 9 No. 2"}, {"f": "assets/lib/ch-noc27-2.mp3", "t": "Chopin, Nocturne in D-flat major, Op. 27 No. 2"}, {"f": "assets/lib/ch-noc32-1.mp3", "t": "Chopin, Nocturne in B major, Op. 32 No. 1"}, {"f": "assets/lib/ch-noc72-1.mp3", "t": "Chopin, Nocturne in E minor, Op. 72 No. 1"}, {"f": "assets/lib/ch-w64-2.mp3", "t": "Chopin, Waltz in C-sharp minor, Op. 64 No. 2"}, {"f": "assets/lib/ch-w69-1.mp3", "t": "Chopin, Waltz in A-flat major, Op. 69 No. 1"}, {"f": "assets/lib/ch-w69-2.mp3", "t": "Chopin, Waltz in B minor, Op. 69 No. 2"}, {"f": "assets/lib/ch-w19.mp3", "t": "Chopin, Waltz in A minor, B. 150"}, {"f": "assets/music/prelude-15.mp3", "t": "Chopin, Prelude in D-flat major, Op. 28 No. 15 “Raindrop”"}];
+let mus={el:null,order:[],idx:-1,title:'',wait:0,state:'idle'};
+function shuffle(){const o=TRACKS.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(mus.order.length&&o[0]===mus.order[mus.order.length-1])o.push(o.shift());return o}
+function musEl(){
+  if(mus.el)return mus.el;
+  // played straight from the <audio> element (not through Web Audio): on iPhone this is the most reliable path and ignores the silent switch
+  const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');el.volume=.8;
+  el.addEventListener('ended',()=>{mus.state='gap';mus.wait=Date.now()+3000+Math.random()*4000});
+  el.addEventListener('playing',()=>{mus.state='playing';mus.err=''});
+  el.addEventListener('error',()=>{mus.err='file did not load';mus.state='gap';mus.wait=Date.now()+2000});
+  mus.el=el;return el;
+}
+function musNext(){
+  const el=musEl();if(!el)return;
+  if(!mus.order.length||mus.idx>=mus.order.length-1){mus.order=shuffle();mus.idx=-1}
+  mus.idx++;const T=TRACKS[mus.order[mus.idx]];mus.title=T.t;el.src=T.f;mus.state='loading';musPlay();
+}
+function musPlay(){const el=mus.el;if(!el||!mOn()||document.hidden)return;const r=el.play();if(r&&r.catch)r.catch(e=>{mus.state='blocked';mus.err=(e&&e.name)||'blocked'})}
+// called from every tap (audioInit) and on a timer: start, resume or move to the next piece
+function musTick(){
+  if(!musStarted)return;
+  if(actx&&actx.state!=='running'){if(actx.state!=='closed'&&!document.hidden){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}}
+  if(!mOn()){if(mus.el&&!mus.el.paused)mus.el.pause();return}
+  if(!mus.el||mus.state==='idle')return musNext();
+  if(mus.state==='gap'&&Date.now()>=mus.wait)return musNext();
+  if((mus.state==='blocked'||mus.state==='paused')&&mus.el.paused)musPlay();
+}
+// café room: a real restaurant recording (public domain, "Restaurant Ambiance" by stephan, SoundBible), looped
+let ambSrc=null;
+function ambStart(){
+  if(ambSrc||!cafeBuf)return;
+  // trim the low rumble and soften the top so voices sound like distant, wordless chatter
+  const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+  hp.connect(lp).connect(bus.amb);lp.connect(bus.rev);
+  // two copies from random points, panned apart, drifting in level: a new mix of voices and dishes every visit
+  const D=cafeBuf.duration,t0=actx.currentTime;ambSrc=[];
+  [-.6,.6].forEach((pan,i)=>{
+    const src=actx.createBufferSource();src.buffer=cafeBuf;src.loop=true;src.playbackRate.value=.97+Math.random()*.06;
+    const g=actx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(i?.06:.075,t0+3);
+    const lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=.02+Math.random()*.05;lg.gain.value=.025;lfo.connect(lg).connect(g.gain);lfo.start(t0+3);
+    let node=g;if(actx.createStereoPanner){const pn=actx.createStereoPanner();pn.pan.value=pan;g.connect(pn);node=pn}
+    src.connect(g);node.connect(hp);src.start(t0,Math.random()*D);ambSrc.push(src);
+  });
+}
+// game effects: soft piano plinks in place of beeps
+function tone(f,d=.08,type='sine',v=.08){
+  audioInit();if(!actx||!bus||!fxOn())return;
+  try{const m=Math.round(69+12*Math.log2(f/440)),t=actx.currentTime+.01;
+    if(type==='sine')piano(Math.max(57,Math.min(93,m)),t,d+.25,.25+v*2,bus.fx);
+    else piano(Math.max(33,Math.min(57,m)),t,d+.2,.35,bus.fx);
+  }catch(e){}
+}
+const chime=()=>{[65,69,72,76].forEach((m,i)=>setTimeout(()=>tone(mf(m),.4),i*70))};
+const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Music <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small><details class="sndPlain"><summary>Still silent? Try this plain player</summary><audio controls preload="none" playsinline src="assets/lib/km-backbay.mp3"></audio><small>If this plays, the files are fine and the problem is in the game's sound start. If it is silent too, check the volume buttons and Bluetooth.</small></details></div>`;
+function sndStat(){if(!actx&&!musStarted)return 'Sound starts after your first tap.';return 'v'+VER+' · Sound: '+(actx?(actx.state==='running'?'on':actx.state):'no Web Audio')+' · music '+(mOn()?({playing:'playing',loading:'loading…',gap:'between pieces',blocked:'tap to start',paused:'paused',idle:'starting…'}[mus.state]||mus.state):'off')+(mus.err&&mOn()?' ('+mus.err+')':'')+' · piano '+(smpReady?'ready':'loading…')+' · café '+(cafeBuf?'ready':'loading…')+(sndErr?' · problem: '+sndErr:'')+(mOn()||fxOn()?'':' · both switched off')}
+setInterval(()=>{const el=document.getElementById('sndStat');if(el&&el.textContent)el.textContent=sndStat()},1000);
+function sndTest(){document.querySelectorAll('.snd').forEach(e=>e.classList.add('tested'));audioInit();sessionOn();if(actx){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}
+  const go=()=>{if(!actx)return;const t=actx.currentTime+.05;if(smpReady){[60,64,67,72].forEach((m,i)=>piano(m,t+i*.12,1.2,.6,actx.destination))}else{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=523;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.7)}};
+  go();if(!mOn()){S.music=true;save();sndApply()}}
+const icon=k=>{
+  const c=ING[k].c;
+  const m={
+    esp:`<path d="M6 10h16v8a8 8 0 0 1-16 0z" fill="#fff4e6"/><path d="M22 12h3a3 3 0 0 1 0 6h-3" stroke="#fff4e6" stroke-width="2" fill="none"/><ellipse cx="14" cy="11" rx="7" ry="2" fill="${c}"/>`,
+    water:`<path d="M15 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#8fd0e8"/>`,
+    milk:`<path d="M10 4h10v4l3 5v14H7V13l3-5z" fill="#fff4e6"/><rect x="7" y="15" width="16" height="6" fill="#4c8fd6"/>`,
+    foam:`<circle cx="10" cy="18" r="6" fill="#fbf4ea"/><circle cx="19" cy="16" r="7" fill="#fff"/><circle cx="15" cy="11" r="5" fill="#fbf4ea"/>`,
+    choc:`<rect x="7" y="6" width="16" height="20" rx="2" fill="${c}"/><path d="M7 13h16M7 20h16M15 6v20" stroke="#3d1a10" stroke-width="1.5"/>`,
+    ice:`<rect x="5" y="9" width="11" height="11" rx="3" fill="${c}" transform="rotate(-10 10 14)"/><rect x="14" y="12" width="11" height="11" rx="3" fill="#e5f6fb" transform="rotate(12 19 17)"/>`,
+    syrup:`<rect x="10" y="3" width="10" height="5" fill="#3d2519"/><path d="M9 8h12l2 6v12H7V14z" fill="${c}"/><rect x="9" y="15" width="12" height="6" fill="#fff4e6"/>`
+  };
+  return `<svg viewBox="0 0 30 30">${m[k]}</svg>`;
+};
+const bean=`<svg viewBox="0 0 20 20" style="width:16px;height:16px;vertical-align:-3px"><ellipse cx="10" cy="10" rx="6.5" ry="9" fill="#a0612f" transform="rotate(30 10 10)"/><path d="M6 15 C10 11 10 9 14 5" stroke="#5a2f15" stroke-width="1.8" fill="none"/></svg>`;
+
+// ---------- game state ----------
+let G=null,raf=0,last=0,cup=[],paused=false;
+const recipesFor=l=>RECIPES.filter(r=>r.l<=l);
+const SHIFT_LEN=90;
+const GOALS=[50,70,95,120,145,170];
+function target(l){return l<=GOALS.length?GOALS[l-1]:170+25*(l-GOALS.length)}
+const STRIKES=3,HINT_LEVELS=2,WRONG_FINE=3;
+const hints=()=>S.level<=HINT_LEVELS;
+const relax=()=>S.mode!=='rush';
+const ordersFor=l=>Math.min(14,5+l);
+const maxQ=l=>l<=2?3:l<=5?4:5;
+const PAT=[35,32,28,24,21,18,16,14];
+const patFor=l=>l<=PAT.length?PAT[l-1]:12;
+const ARR=[9,8.5,7.5,6.5,5.5,4.5,4];
+const arrFor=l=>l<=ARR.length?ARR[l-1]:3.5;
+
+function stationsRender(){
+  $('stations').innerHTML=ST_ORDER.map(k=>`<button class="st" data-k="${k}" ${ST_UNLOCK[k]>S.level&&!(G&&G.lesson)?'disabled aria-label="Locked"':''}>${icon(k)}<span>${ST_UNLOCK[k]>S.level&&!(G&&G.lesson)?'Shift '+ST_UNLOCK[k]:esc(ING[k].n)}</span></button>`).join('');
+  lessonBar();
+}
+
+function cupRender(){
+  setTimeout(lessonBar,0);
+  let y=104,layers='';
+  const iceN=cup.filter(x=>x.k==='ice').length;
+  const tot=cup.reduce((a,x)=>a+ING[x.k].h,0),sc=Math.min(1,70/(tot||1));
+  cup.forEach((x,i)=>{
+    const h=ING[x.k].h*sc;y-=h;
+    if(x.k==='ice')return;
+    layers+=`<rect x="10" y="${y}" width="100" height="${h+1}" fill="${ING[x.k].c}"/>`;
+    if(x.k==='foam')layers+=`<g fill="#fff">${[20,38,56,74,92].map(cx=>`<circle cx="${cx}" cy="${y+2}" r="7"/>`).join('')}</g>`;
+    if(x.k==='esp')layers+=`<rect x="10" y="${y}" width="100" height="4" fill="#c8874a" opacity=".8"/>`;
+  });
+  let ice='';for(let i=0;i<iceN*3;i++)ice+=`<rect x="${24+i*24%72}" y="${90-Math.floor(i/3)*16-(i%2)*6}" width="18" height="16" rx="4" fill="#e5f6fb" opacity=".85" transform="rotate(${i*17%30-15} ${33+i*24%72} 90)"/>`;
+  const art=cup.length&&cup[cup.length-1].k==='milk'&&cup.some(x=>x.k==='esp')?`<g transform="translate(60 ${y}) scale(1 .3)"><circle r="40" fill="#b9783f"/><circle r="40" fill="url(#crema)" opacity=".7"/><path d="M0 26c-16-2-22-12-20-20 4 4 10 4 14 1-8-2-14-10-10-18 4 6 10 7 13 4-6-4-6-12 3-18 9 6 9 14 3 18 3 3 9 2 13-4 4 8-2 16-10 18 4 3 10 3 14-1 2 8-4 18-20 20z" fill="#fbf4ea"/><path d="M0 26V-26" stroke="#c38a55" stroke-width="2"/></g>`:'';
+  const steam=cup.some(x=>x.k==='esp'||x.k==='milk'||x.k==='water')&&!iceN?`<g class="steam" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M42 ${y-8}c-6-8 6-11 0-20"/><path d="M60 ${y-10}c-6-8 6-11 0-20"/><path d="M78 ${y-8}c-6-8 6-11 0-20"/></g>`:'';
+  const surf=cup.length?`<ellipse cx="60" cy="${y}" rx="${50-(104-y)*.075}" ry="5" fill="${cup[cup.length-1].k==='foam'||art?'#f7eee2':cup[cup.length-1].k==='esp'?'url(#crema)':ING[cup[cup.length-1].k].c}"/>`+(cup[cup.length-1].k==='esp'?`<ellipse cx="54" cy="${y-1}" rx="14" ry="1.6" fill="#f0c48e" opacity=".55"/>`:''):'';
+  $('cup').innerHTML=`<defs><clipPath id="cc"><path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z"/></clipPath>
+  <linearGradient id="lshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
+  <ellipse cx="60" cy="116" rx="56" ry="6" fill="rgba(0,0,0,.28)"/>
+  <ellipse cx="60" cy="113" rx="54" ry="6.5" fill="url(#saucer)"/><ellipse cx="60" cy="112" rx="34" ry="3.5" fill="#000" opacity=".08"/>
+  <path d="M104 44h5a13 13 0 0 1 0 26h-8" stroke="rgba(255,255,255,.75)" stroke-width="5" fill="none"/>
+  <path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z" fill="rgba(230,240,245,.28)"/>
+  <g clip-path="url(#cc)">${layers}${ice}<rect x="0" y="0" width="120" height="120" fill="url(#lshade)"/>${surf}${art}</g>
+  <path d="M12 28h96l-7 76a10 10 0 0 1-10 9H29a10 10 0 0 1-10-9z" fill="url(#glassL)" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/>
+  <path d="M20 34l5 66" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+  <ellipse cx="60" cy="28" rx="48" ry="4.5" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/>
+  ${steam}`;
+  const m=matchRecipe();
+  $('cupName').textContent=cup.length?(m?m.n:cup.map(x=>ING[x.k].n).join(' + ')):'Empty cup';
+}
+function key(a){return a.slice().sort().join(',')}
+function matchRecipe(){const k=key(cup.map(x=>x.k));return RECIPES.find(r=>key(r.r)===k)}
+
+// ---------- customers ----------
+function custSVG(c,mood){
+  const mouth=mood>.5?'M-6 4q6 6 12 0':mood>.2?'M-6 5h12':'M-6 7q6-6 12 0';
+  const hair=c.hs===0?`<path d="M-22-4a22 22 0 0 1 44 0q-10-10-22-8t-22 8z" fill="${c.hair}"/>`:c.hs===1?`<path d="M-24 0a24 24 0 0 1 48 0v10h-6v-12q-18-6-36 0v12h-6z" fill="${c.hair}"/>`:`<path d="M-20-12h40v-6a20 8 0 0 0-40 0z" fill="${c.hair}"/><rect x="-24" y="-14" width="48" height="5" rx="2" fill="${c.hair}"/>`;
+  const lid=mood<=.2?`<path d="M-11-5h6M5-5h6" stroke="#2a1810" stroke-width="2" stroke-linecap="round"/>`:'';
+  return `<svg class="body" viewBox="-50 -50 100 110"><ellipse cy="58" rx="34" ry="3" fill="#000" opacity=".18"/><g class="bob"><path d="M-36 60v-18a36 26 0 0 1 72 0v18z" fill="${c.shirt}"/><path d="M-36 60v-18a36 26 0 0 1 72 0v18z" fill="url(#bshade)"/><path d="M-12 18l12 10 12-10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="14" width="14" height="10" rx="3" fill="${c.skin}"/><rect x="-7" y="14" width="14" height="5" fill="#000" opacity=".15"/><ellipse cx="-23" cy="2" rx="4" ry="5.5" fill="${c.skin}"/><ellipse cx="23" cy="2" rx="4" ry="5.5" fill="${c.skin}"/><circle r="24" fill="${c.skin}"/><circle r="24" fill="url(#fshade)"/>${hair}<path d="M-12-9q4-3 8-1M4-10q4-2 8 1" stroke="#2a1810" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="-8" cy="-2" r="3" fill="#2a1810"/><circle cx="8" cy="-2" r="3" fill="#2a1810"/><circle cx="-7" cy="-3" r="1" fill="#fff"/><circle cx="9" cy="-3" r="1" fill="#fff"/>${lid}<path d="M0 0q-2 4 1 5" stroke="#000" stroke-width="1.2" fill="none" opacity=".2"/><circle cx="-14" cy="6" r="4" fill="#ff8fa3" opacity=".4"/><circle cx="14" cy="6" r="4" fill="#ff8fa3" opacity=".4"/><path d="${mouth}" stroke="#2a1810" stroke-width="2.5" fill="none" stroke-linecap="round"/></g></svg>`;
+}
+function spawn(){
+  const rs=recipesFor(S.level);
+  // favour newest recipes a little
+  const r=Math.random()<.35?rnd(rs.filter(x=>x.l===Math.max(...rs.map(y=>y.l)))):rnd(rs);
+  const pat=patFor(S.level)*(1+.15*S.up.chair);
+  G.q.push({id:Math.random().toString(36).slice(2),name:rnd(NAMES),r,pat,left:pat,skin:rnd(SKIN),shirt:rnd(SHIRT),hair:rnd(HAIR),hs:Math.floor(Math.random()*3)});
+}
+function queueRender(){
+  if(!G.q.find(c=>c.id===G.sel))G.sel=G.q[0]?G.q[0].id:'';
+  const n=Math.max(3,G.q.length),w=Math.floor(92/n);
+  $('queue').className=n>3?'crowd':'';
+  $('queue').innerHTML=G.q.map((c,i)=>{
+    const m=c.left/c.pat,on=c.id===G.sel;
+    return `<div class="cust ${on?'front':''}" style="width:${on?Math.round(w*1.2):w}%" data-id="${c.id}"><div class="tagS">${on?'Serving':'Tap'}</div><div class="bubble">${esc(c.r.n)}${on&&hints()?`<div class="chips">${c.r.r.map(k=>`<span class="chip" title="${esc(ING[k].n)}" style="background:${ING[k].c}"></span>`).join('')}</div>`:''}</div>${custSVG(c,m)}<div class="pat"><i style="width:${m*100}%;background:${m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d'}"></i></div></div>`;
+  }).join('');
+}
+$('queue').addEventListener('click',e=>{const el=e.target.closest('.cust');if(!el||!G||paused)return;if(G.sel!==el.dataset.id){G.sel=el.dataset.id;tone(600,.06);queueRender()}});
+function floatTxt(t,color){const d=document.createElement('div');d.className='float';d.textContent=t;if(color)d.style.color=color;$('scene').appendChild(d);setTimeout(()=>d.remove(),1200)}
+
+// ---------- loop ----------
+function startShift(les){
+  paused=false;G={lesson:les||null,relax:les?true:relax(),goalN:les?1:ordersFor(S.level),t:SHIFT_LEN,q:[],spawnIn:1,earned:0,served:0,perfect:0,lost:0,wrong:0,combo:1,lastQ:'',failed:false};
+  cup=[];spawn();
+  if(les){G.q[0].r=les;G.sel=G.q[0].id;G.spawnIn=1e9}
+  $('menu').classList.remove('on');
+  $('shiftLbl').textContent=les?'Lesson':'Shift '+S.level;
+  stationsRender();cupRender();queueRender();hud();
+  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function hud(){$('pauseBtn').lastChild.textContent=paused&&G?'Resume':'Pause';$('strikes').innerHTML=[0,1,2].map(i=>`<span class="${G&&i<G.lost?'off':''}">♥</span>`).join('');$('beanTxt').textContent=Math.floor(S.beans+(G?G.earned:0));$('combo').textContent='x'+(G?G.combo:1).toFixed(2).replace(/\.?0+$/,'');$('timeFill').style.width=(G?(G.relax?G.served/G.goalN:G.t/SHIFT_LEN)*100:100)+'%';$('strikes').style.display=G&&G.relax?'none':'';if(G)$('shiftLbl').textContent=G.lesson?'Lesson: '+G.lesson.n:'Shift '+S.level+(G.relax?' · '+G.served+'/'+G.goalN:'')}
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(!paused){
+    if(!G.relax)G.t-=dt;G.spawnIn-=dt;
+    const more=G.relax?G.served+G.q.length<G.goalN:G.t>8;
+    if(G.spawnIn<=0&&more){if(G.q.length<maxQ(S.level))spawn();G.spawnIn=arrFor(S.level)+Math.random()*2}
+    G.q.forEach(c=>c.left=G.lesson?c.pat:G.relax?Math.max(0,c.left-dt):c.left-dt);
+    const gone=G.relax?[]:G.q.filter(c=>c.left<=0);
+    if(gone.length){G.lost+=gone.length;G.combo=1;floatTxt('Left unhappy','#e8553d');tone(180,.25,'triangle');G.q=G.q.filter(c=>c.left>0);if(G.lost>=STRIKES){G.failed=true;hud();return endShift()}}
+    if(!G.q.length&&(G.relax?G.served<G.goalN:G.t>3))spawn();
+    // light refresh of patience bars without rebuild
+    const sig=G.q.map(c=>c.id).join()+'|'+G.sel;
+    if(sig!==G.lastQ){G.lastQ=sig;queueRender()}else{
+      document.querySelectorAll('.cust').forEach(el=>{const c=G.q.find(x=>x.id===el.dataset.id);if(!c)return;const m=c.left/c.pat;const i=el.querySelector('.pat i');i.style.width=m*100+'%';i.style.background=m>.5?'#7bc96f':m>.2?'#f4b544':'#e8553d';const mood=m>.5?2:m>.2?1:0;if(el.dataset.m!=mood){el.dataset.m=mood;el.querySelector('svg.body').outerHTML=custSVG(c,m)}});
+    }
+    hud();
+    if(G.lesson&&G.served>=1)return lessonDone();
+    if(G.relax?G.served>=G.goalN:G.t<=0)return endShift();
+  }
+  raf=requestAnimationFrame(loop);
+}
+
+// ---------- actions ----------
+$('stations').addEventListener('click',e=>{
+  const b=e.target.closest('.st');if(!b||b.disabled||!G)return;
+  const k=b.dataset.k;
+  if(G.lesson){const L=LESSONS[G.lesson.n];if(cup.length>=L.order.length){floatTxt('Tap Serve','#fff4e6');return}if(k!==L.order[cup.length]){floatTxt('Next: '+ING[L.order[cup.length]].n,'#f4b544');tone(200,.08,'triangle');return}}
+  if(cup.length>=5){floatTxt('Cup is full','#fff4e6');return}
+  tone(440+ST_ORDER.indexOf(k)*60,.07);
+  if(ING[k].mini)return mini(k);
+  cup.push({k,q:1});cupRender();
+});
+$('bin').addEventListener('click',()=>{if(!G)return;cup=[];cupRender();tone(220,.1,'triangle')});
+$('serve').addEventListener('click',()=>{
+  if(!G||!cup.length)return;
+  const c=G.q.find(x=>x.id===G.sel)||G.q[0];if(!c)return;
+  const ok=key(cup.map(x=>x.k))===key(c.r.r);
+  if(!ok){G.wrong++;G.earned=Math.max(0,G.earned-WRONG_FINE);floatTxt('Wrong drink: -'+WRONG_FINE,'#e8553d');G.combo=1;tone(160,.3,'triangle');cup=[];cupRender();hud();return}
+  const skill=cup.filter(x=>ING[x.k].mini);
+  const perf=skill.length?skill.reduce((a,x)=>a+x.q,0)/skill.length:1;
+  const speed=c.left/c.pat;
+  const tip=(perf*2+speed*2)*(1+.2*S.up.tip);
+  const gain=Math.max(1,Math.round((c.r.p*(.4+.6*perf)+tip)*G.combo));
+  G.earned+=gain;G.served++;
+  if(perf>=.99){G.perfect++;G.combo=Math.min(3,G.combo+.25)}else G.combo=1;
+  floatTxt('+'+gain+(perf>=.99?' Perfect!':''));chime();
+  G.q=G.q.filter(x=>x!==c);G.sel='';cup=[];cupRender();queueRender();G.lastQ='';hud();
+});
+
+// ---------- minigame ----------
+function mini(k){
+  const sp=1+Math.min(.7,Math.max(0,(S.level-2)*.1));
+  const esp=k==='esp';
+  const cfg=esp?{min:0,max:60,lo:33-1.5*S.up.grind,hi:40+1.5*S.up.grind,dur:1.7/sp,unit:' g',title:'Pull the shot',hint:'18 g of coffee in. Hold, and let go at about 36 g of espresso out: a 1:2 ratio, usually 25–30 s.'}
+                :{min:20,max:80,lo:55-1.5*S.up.steam,hi:65+1.5*S.up.steam,dur:1.5/sp,unit:' °C',title:'Steam the milk',hint:'Hold to steam. Let go between '+(55-1.5*S.up.steam)+' and '+(65+1.5*S.up.steam)+' °C.'};
+  $('mTitle').textContent=cfg.title;$('mHint').textContent=cfg.hint;
+  const pct=v=>(v-cfg.min)/(cfg.max-cfg.min)*100;
+  $('zone').style.left=pct(cfg.lo)+'%';$('zone').style.width=(pct(cfg.hi)-pct(cfg.lo))+'%';
+  $('zone').style.background=esp?'#c8874a':'#7bc96f';
+  let v=cfg.min,holding=false,done=false,t0=0,id=0;
+  const lbl=()=>Math.round(v)+cfg.unit+(esp?' · '+Math.round(v*.78)+' s':'');
+  const show=()=>{$('needle').style.left=pct(v)+'%';$('gVal').textContent=lbl()};
+  show();$('mini').classList.add('on');
+  const h=$('hold');h.textContent='Hold';
+  const step=now=>{if(!holding||done)return;v=Math.min(cfg.max,cfg.min+(now-t0)/1000/cfg.dur*(cfg.max-cfg.min));show();if(v>=cfg.max)return finish();id=requestAnimationFrame(step)};
+  const down=e=>{e.preventDefault();if(holding||done)return;holding=true;h.classList.add('down');h.textContent='Release!';t0=performance.now();tone(esp?120:300,.3,'sawtooth',.03);id=requestAnimationFrame(step)};
+  const up=e=>{e.preventDefault();if(!holding||done)return;finish()};
+  function finish(){
+    done=true;holding=false;cancelAnimationFrame(id);h.classList.remove('down');
+    const dist=v<cfg.lo?cfg.lo-v:v>cfg.hi?v-cfg.hi:0;
+    const q=dist===0?1:Math.max(.2,1-dist/6);
+    $('gVal').textContent=lbl()+(q===1?' Perfect':'');
+    $('mHint').textContent=q===1?(esp?'Balanced shot at about 1:2.':'Milk in the 55–65 °C range.'):esp?(v<cfg.lo?'Too short: under-extracted, tastes sour and thin. Let it run longer.':'Too long: over-extracted, tastes bitter and dry. Stop sooner.'):(v<cfg.lo?'Too cool: aim for 55–65 °C.':'Too hot: above about 65 °C the milk scalds and the foam collapses.');
+    tone(q===1?880:220,.15);
+    h.removeEventListener('pointerdown',down);h.removeEventListener('pointerup',up);h.removeEventListener('pointerleave',up);h.removeEventListener('pointercancel',up);
+    setTimeout(()=>{$('mini').classList.remove('on');if(G){cup.push({k,q});cupRender()}},q===1?700:1400);
+  }
+  h.oncontextmenu=e=>e.preventDefault();h.addEventListener('pointerdown',down);h.addEventListener('pointerup',up);h.addEventListener('pointerleave',up);h.addEventListener('pointercancel',up);
+}
+
+
+// ---------- barista school (own wording; numbers from Clive Coffee, Origin Coffee/SCA, Seattle Coffee Gear, Wikipedia) ----------
+const STEAM=['Purge the steam wand, then put the tip just under the milk surface.','Stretch: a gentle hiss pulls in air and builds foam.','Texture: sink the tip a little so the milk spins in a whirlpool, and heat to 55–65 °C.'];
+const LESSONS={
+ 'Espresso':{order:['esp'],real:['Dose about 18 g of finely ground coffee into the basket.','Level the grounds and tamp evenly so water flows through them evenly.','Brew and stop at about 36 g of espresso: a 1:2 ratio, usually in 25–30 seconds.','Taste it. Sour and thin means it ran too fast: grind finer. Bitter and dry means too slow: grind coarser.'],tip:'Release the gauge at about 36 g.'},
+ 'Americano':{order:['esp','water'],real:['Pull a double shot (about 36 g from 18 g of coffee).','Add hot water, roughly four times the espresso (about 120 ml).','Add more water to taste if you like it longer.'],tip:'A shot plus water.'},
+ 'Macchiato':{order:['esp','milk'],real:['Pull a shot into a small cup.','Steam a little milk.','"Mark" the espresso with just a spoonful or two of steamed milk and foam. It stays strong and small.'],steam:true,tip:'Only one splash of milk.'},
+ 'Cappuccino':{order:['esp','milk','foam'],real:['Pull a double shot into a 150–180 ml cup.','Steam the milk with a longer stretch (up to about 10 seconds of hissing) for thick foam.','Pour for roughly equal thirds: espresso, steamed milk and foam.'],steam:true,tip:'Shot, milk, then a foam cap.'},
+ 'Latte':{order:['esp','milk','milk','milk'],real:['Pull a shot (about 30 g of espresso) into a large cup, about 300 ml.','Steam around 240 ml of milk with only a short stretch, for a thin layer of silky microfoam.','Pour the milk in steadily; the drink is mostly milk with a thin foam top.'],steam:true,tip:'One shot, lots of milk.'},
+ 'Cortado':{order:['esp','esp','milk','milk'],real:['Pull a double shot into a small glass, about 120–130 ml.','Steam a small amount of milk with very little foam.','Add about as much milk as espresso, so it is roughly half and half.'],steam:true,tip:'Equal espresso and milk.'},
+ 'Flat white':{order:['esp','esp','milk','milk','milk'],real:['Pull a double shot into a 150–180 ml cup.','Steam 90–120 ml of milk and stretch only briefly, so the foam is thin and glossy.','Pour so the milk blends with the crema. More milk than a cortado, less than a latte.'],steam:true,tip:'Double shot, a bit more milk.'},
+ 'Mocha':{order:['choc','esp','milk','milk'],real:['Put chocolate sauce in the cup.','Pull the espresso on top and stir until the chocolate dissolves.','Top up with steamed milk, like a latte.'],steam:true,tip:'Chocolate goes in first.'},
+ 'Iced americano':{order:['ice','water','esp'],real:['Fill a glass with ice.','Add cold water.','Pull a fresh shot and pour it over the top.'],tip:'Ice, water, then espresso.'},
+ 'Caramel latte':{order:['syrup','esp','milk','milk','milk'],real:['Put caramel syrup in the cup.','Pull the espresso onto it and stir to blend.','Add steamed milk with a thin layer of microfoam, as for a latte.'],steam:true,tip:'Syrup first, then a latte.'}
+};
+function school(){
+  S.learned=S.learned||{};
+  const n=RECIPES.filter(r=>S.learned[r.n]).length;
+  show(`<h2>Barista school</h2><p>Learn how each drink is made in a real café, then practise it step by step. No clock, no queue. First completion of each lesson earns 5 beans.</p><p><b>${n}/${RECIPES.length}</b> lessons completed</p>
+  <div class="list">${RECIPES.map((r,i)=>`<div class="row"><div class="flag" style="background:${S.learned[r.n]?'#7bc96f':'#4a2a17'}">${S.learned[r.n]?'✓':i+1}</div><div class="grow"><b>${esc(r.n)}</b><small>${esc(fmtR(r.r))}</small></div><button data-a="lesson" data-i="${i}">Lesson</button></div>`).join('')}</div>
+  <button class="big back" data-a="home">Back</button>`,true);
+}
+function lesson(i){
+  const r=RECIPES[i],L=LESSONS[r.n];
+  show(`<h2>${esc(r.n)}</h2><p>${esc(r.d)}</p>
+  <h3 style="margin-top:10px;font-family:Fredoka">In a real café</h3><ol style="text-align:left;padding-left:20px;margin:6px 0">${L.real.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${L.steam?`<h3 style="font-family:Fredoka">Steaming the milk</h3><ol style="text-align:left;padding-left:20px;margin:6px 0">${STEAM.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+  <h3 style="font-family:Fredoka">In the game</h3><p>${esc(L.order.map(k=>ING[k].n).join(' → '))}, then Serve.</p>
+  <button class="big mbtn primary" data-a="practice" data-i="${i}">Practise it</button>
+  <button class="big mbtn" data-a="school">Back to Barista school</button>`,true);
+}
+function practice(i){
+  startShift(RECIPES[i]);
+}
+function lessonBar(){
+  const el=$('lessonBar');if(!G||!G.lesson){el.style.display='none';return}
+  const L=LESSONS[G.lesson.n],step=cup.length;
+  el.style.display='block';
+  el.innerHTML=step<L.order.length?`<b>Step ${step+1} of ${L.order.length}:</b> tap ${esc(ING[L.order[step]].n)}${ING[L.order[step]].mini?(L.order[step]==='esp'?' and release at about 36\u00a0g':' and release at 55–65\u00a0°C'):''}<small>${esc(L.tip)}</small>`:`<b>Done!</b> Tap Serve.<small>Made a mistake? Pour away starts again.</small>`;
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('next',step<L.order.length&&b.dataset.k===L.order[step]));
+  $('serve').classList.toggle('next',step>=L.order.length);
+}
+function lessonDone(){
+  cancelAnimationFrame(raf);
+  const r=G.lesson,first=!(S.learned=S.learned||{})[r.n];
+  const pf=G.perfect>0;
+  S.learned[r.n]=1;if(first)S.beans+=5;save();
+  const i=RECIPES.indexOf(r);G=null;lessonBar();hud();stationsRender();
+  show(`<h2>Lesson complete</h2><p>You made a <b>${esc(r.n)}</b>.</p>${pf?'<p>Every gauge was perfect. Nicely done.</p>':'<p>The drink is right, but a gauge was off. Practise again for a Perfect.</p>'}${first?`<div class="toast">+5 beans for your first ${esc(r.n)}</div>`:''}
+  ${i<RECIPES.length-1?`<button class="big mbtn primary" data-a="lesson" data-i="${i+1}">Next lesson: ${esc(RECIPES[i+1].n)}</button>`:''}
+  <button class="big mbtn" data-a="practice" data-i="${i}">Practise again</button>
+  <button class="big mbtn" data-a="school">Barista school</button>`,true);
+}
+
+// ---------- pause ----------
+function pause(){
+  if(!G||paused)return;
+  paused=true;pauseCard();
+}
+function pauseCard(){
+  show(`<h2>Paused</h2><p>${G.lesson?'Lesson: '+esc(G.lesson.n):G.relax?`Shift ${S.level} · ${G.served} of ${G.goalN} orders · take your time`:`Shift ${S.level} · ${Math.ceil(G.t)} s left`} · ${bean} ${G.earned} earned</p>
+  <button class="big mbtn primary" data-a="resume">Resume</button>
+  <button class="big mbtn" data-a="book">Recipe book</button>
+  <button class="big mbtn" data-a="quit">Main menu</button>
+  <button class="big mbtn" data-a="play">Restart shift</button>
+  ${sndRow()}
+  <p class="note">Leaving to the main menu ends this shift without keeping its beans.</p>`,true);
+}
+function resume(){if(!G)return;$('menu').classList.remove('on');paused=false;last=performance.now()}
+function quit(){cancelAnimationFrame(raf);G=null;setTimeout(()=>{lessonBar();stationsRender()},0);paused=false;cup=[];cupRender();$('mini').classList.remove('on');hud();home()}
+const tapBind=(el,fn)=>{let t=0;el.addEventListener('touchend',e=>{e.preventDefault();t=Date.now();fn()},{passive:false});el.addEventListener('click',()=>{if(Date.now()-t>600)fn()})};
+tapBind($('pauseBtn'),()=>{if(paused&&G)resume();else pause()});
+tapBind($('bookBtn'),()=>{if(G&&!paused){paused=true}book()});
+tapBind($('menuBtn'),()=>{if(!G)return home();if(!paused)pause();leaveAsk()});
+function leaveAsk(){show(`<h2>Leave this shift?</h2><p>Going back to the main menu ends this shift. Beans from this shift are not kept.</p>
+  <button class="big mbtn primary" data-a="quit">Yes, main menu</button>
+  <button class="big mbtn" data-a="resume">Keep playing</button>`,true)}
+
+// ---------- end / menus ----------
+function endShift(){
+  cancelAnimationFrame(raf);$('mini').classList.remove('on');
+  const tgt=target(S.level);
+  const pr=G.served?G.perfect/G.served:0;
+  const stars=G.relax?(pr>=.8?3:pr>=.5?2:1):G.failed?0:G.earned>=tgt*1.6?3:G.earned>=tgt*1.25?2:G.earned>=tgt?1:0;
+  S.beans+=G.earned;S.shifts++;S.best=Math.max(S.best,G.earned);
+  let msg='';
+  if(stars){
+    const prev=S.level;S.level++;
+    const newR=RECIPES.filter(r=>r.l===S.level).map(r=>r.n);
+    const newS=ST_ORDER.filter(k=>ST_UNLOCK[k]===S.level).map(k=>ING[k].n);
+    if(newR.length||newS.length)msg+=`<div class="toast">Unlocked: ${esc([...newR,...newS].join(', '))}</div>`;
+    const left=ORIGINS.filter(o=>!S.cards.includes(o.n));
+    if(left.length){const o=rnd(left);S.cards.push(o.n);msg+=`<div class="toast">New origin card: ${esc(o.n)}</div>`}
+  }
+  save();
+  const r=G;G=null;
+  show(`<h2>Shift over</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</div>
+  <p>Earned ${bean} <b>${r.earned}</b>${r.relax?' · Relaxed mode':' &nbsp;·&nbsp; goal '+tgt}</p>${r.relax?'<p>Stars come from perfect drinks: 3 stars for 80% perfect, 2 for 50%.</p>':''}
+  <p>Served ${r.served} · Perfect ${r.perfect} · Wrong ${r.wrong} · Walked out ${r.lost}</p>
+  ${r.failed?'<p><b>Three customers walked out, so the café closed early.</b></p>':stars?'':'<p>Reach the goal to open the next shift.</p>'}
+  ${S.level===HINT_LEVELS+1&&stars?'<div class="toast">From now on orders no longer show ingredient dots. Learn the recipe book!</div>':''}${msg}
+  <button class="big mbtn primary" data-a="play">${stars?'Next shift':'Try again'}</button>
+  <button class="big mbtn" data-a="home">Main menu</button>`,true);
+}
+function show(html,light){const c=$('menuCard');c.innerHTML=html;c.style.background=light?'var(--cream)':'';c.style.color=light?'var(--ink)':'';$('menu').classList.add('on');c.scrollTop=0}
+function home(){
+  if(!S.seenIntro){S.seenIntro=1;save();return intro()}
+  let daily='';
+  const t=today();
+  if(S.lastDay!==t){
+    const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    S.streak=S.lastDay===yd?S.streak+1:1;S.lastDay=t;
+    const b=10+5*Math.min(S.streak,7);S.beans+=b;save();
+    daily=`<div class="toast">Daily beans: +${b} (day ${S.streak} streak)</div>`;
+  }
+  show(`<svg id="logo" viewBox="0 0 120 90" aria-hidden="true"><g class="steam" stroke="#fff4e6" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"><path d="M45 22c-6-8 6-10 0-18"/><path d="M62 22c-6-8 6-10 0-18"/><path d="M79 22c-6-8 6-10 0-18"/></g><path d="M100 40h4a12 12 0 0 1 0 24h-8" stroke="#fff4e6" stroke-width="7" fill="none"/><path d="M24 30h78l-6 44a10 10 0 0 1-10 8H40a10 10 0 0 1-10-8z" fill="#e8553d"/><ellipse cx="63" cy="30" rx="39" ry="6" fill="#4a2a17"/><path d="M63 27c-6 0-8 4-4 6 3 1 4 1 4 3 0-2 1-2 4-3 4-2 2-6-4-6z" fill="#fbf4ea"/></svg>
+  <h1 class="title">Crema Café</h1><p class="sub">Your own little neighbourhood coffee bar. Jazz, blues and Chopin, warm light, and time to pull a fine espresso for every guest.</p>
+  <div class="stats"><span class="pill">${bean} ${Math.floor(S.beans)}</span><span class="pill">Shift ${S.level}</span><span class="pill">Cards ${S.cards.length}/${ORIGINS.length}</span><span class="pill">Streak ${S.streak}</span></div>
+  <div class="modes" role="group" aria-label="Game mode"><button class="${relax()?'on':''}" data-a="mode" data-m="relaxed">Relaxed<small>No clock, nobody leaves</small></button><button class="${relax()?'':'on'}" data-a="mode" data-m="rush">Rush<small>90 s clock, walk-outs</small></button></div>
+  ${sndRow()}
+  ${daily}
+  <button class="big mbtn primary" data-a="play">Open shift ${S.level}</button>
+  <button class="big mbtn" data-a="school" style="background:#f4b544">Barista school: learn every drink</button>
+  <div class="grid2"><button class="big mbtn" data-a="book">Recipe book</button>
+  <button class="big mbtn" data-a="ups">Upgrades</button>
+  <button class="big mbtn" data-a="cards">Origin cards</button>
+  <button class="big mbtn" data-a="how">How to play</button></div>
+  <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
+  <p class="note">Created by Greg Ulicki · Version 2.3 (laptop)</p>`);
+}
+function resetAsk(){
+  show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
+  <button class="big mbtn primary" data-a="reset">Yes, start over</button>
+  <button class="big mbtn" data-a="home">Cancel</button>`,true);
+}
+function resetAll(){
+  cancelAnimationFrame(raf);G=null;paused=false;cup=[];
+  S=fresh();try{localStorage.removeItem(KEY)}catch(e){}
+  cupRender();stationsRender();hud();home();
+}
+function intro(){
+  show(`<h2>Welcome to Crema Café</h2>
+  <p>Your café has one machine, one counter and a steady queue. Pick <b>Relaxed</b> (no clock, nobody walks out) or <b>Rush</b> (90-second shifts with walk-outs) on the main menu.</p>
+  <p><b>Serve:</b> the customer with the yellow <b>Serving</b> tag gets your drink. Tap any customer to switch. Build their order by tapping stations, then tap Serve. Wrong drinks cost beans.</p>
+  <p><b>Skill:</b> pull espresso by weight, like a real barista: 18 g of coffee in, about 36 g out (1:2). Steam milk to 55–65 °C. Let go in the zone for a Perfect. The gauges speed up from shift 3.</p>
+  <p><b>Rush mode:</b> later shifts bring more customers at once (up to five) with shorter patience. If three customers walk out, the café closes early. Ingredient hints disappear after shift ${HINT_LEVELS}, so learn the recipe book.</p>
+  <p><b>Reward:</b> reach the bean goal to unlock drinks, upgrades and coffee origin cards with real facts.</p>
+  <button class="big mbtn primary" data-a="home">Let's brew</button>
+  <p class="note">A game by Greg Ulicki</p>`,true);
+}
+function fmtR(r){const c={};r.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>(c[k]>1?c[k]+' × ':'')+ING[k].n).join(' + ')}
+function book(){
+  const inShift=!!G;
+  show(`${inShift?'<button class="big mbtn primary" data-a="resume">Back to my shift</button>':''}<h2 style="margin-top:12px">Recipe book</h2><div class="list">${RECIPES.map(r=>`<div class="row ${r.l>S.level?'locked':''}"><div class="flag" style="background:#4a2a17">${r.r.length}</div><div class="grow"><b>${esc(r.n)}</b><small>${r.l>S.level?'Unlocks at shift '+r.l:esc(fmtR(r.r))}</small><small>${esc(r.d)}</small></div></div>`).join('')}</div><button class="big back" data-a="${inShift?'resume':'home'}">${inShift?'Back to my shift':'Back'}</button>`,true);
+}
+function cost(u){return Math.round(u.base*Math.pow(1.8,S.up[u.k]))}
+function ups(){
+  show(`<h2>Upgrades</h2><p>You have ${bean} <b>${Math.floor(S.beans)}</b></p><div class="list">${UPS.map(u=>{const lv=S.up[u.k],mx=lv>=4,c=cost(u);return `<div class="row"><div class="grow"><b>${esc(u.n)} · lvl ${lv}</b><small>${esc(u.d)}</small></div><button data-a="buy" data-k="${u.k}" ${mx||S.beans<c?'disabled':''}>${mx?'Max':c}</button></div>`}).join('')}</div><button class="big back" data-a="home">Back</button>`,true);
+}
+function cards(){
+  show(`<h2>Origin cards</h2><p>Earn one each time you pass a shift.</p><div class="list">${ORIGINS.map(o=>{const has=S.cards.includes(o.n);return `<div class="row ${has?'':'locked'}"><div class="flag" style="background:${has?o.c:'#999'}">${esc(o.n.slice(0,2))}</div><div class="grow"><b>${has?esc(o.n):'Locked'}</b><small>${has?esc(o.f):'Pass a shift to discover.'}</small></div></div>`}).join('')}</div><button class="big back" data-a="home">Back</button>`,true);
+}
+function how(){
+  show(`<h2>How to play</h2>
+  <p><b>Two modes</b> (choose on the main menu):</p>
+  <p><b>Relaxed:</b> no clock and nobody walks out. A shift ends when you have served its orders (6 in shift 1, one more each shift, up to 14). Waiting longer only lowers the tip. Stars come from how many drinks were perfect.</p>
+  <p><b>Rush:</b> 90-second shifts. Reach the bean goal to pass. Customers walk out when their patience runs out, and three walk-outs (the hearts at the top) close the café early. Later shifts bring more customers with less patience.</p>
+  <p>Up to three customers wait at the counter in shifts 1 and 2, four from shift 3 and five from shift 6. The one with the yellow <b>Serving</b> tag gets your next drink. Tap any customer to serve them instead.</p>
+  <p>In the first ${HINT_LEVELS} shifts coloured dots under the order show the ingredients; after that you need to know the recipes.</p>
+  <p><b>Espresso</b> is pulled by weight, as specialty baristas do: 18 g of ground coffee in, stop at about 36 g of espresso out (a 1:2 ratio, usually 25 to 30 seconds). Too little and the shot tastes sour; too much and it tastes bitter.</p>
+  <p><b>Milk</b> is steamed to 55 to 65 °C. Hotter milk scalds and loses its foam.</p>
+  <p>Tap Serve when the drink is right. A wrong drink costs ${WRONG_FINE} beans and breaks your combo. Perfect drinks build a combo of up to x3.</p>
+  <p><b>New to coffee?</b> Barista school on the main menu teaches every drink step by step, with no clock.</p>
+  <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book, or Menu to go back to the main menu. <b>Start over from shift 1</b> on the main menu resets everything after you confirm.</p>
+  <p class="note">Progress is saved in this browser only.</p>
+  <p style="font-size:13px;opacity:.8"><b>Music</b> (shuffled): \"Backbay Lounge\", \"Jazz Brunch\", \"Smooth Lovin’\", \"Lobby Time\", \"Cool Vibes\", \"Slow Burn\", \"Whiskey on the Mississippi\", \"Nile’s Blues\", \"Matt’s Blues\", \"Porch Blues\", \"Dirt Rhodes\" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0/). Chopin nocturnes Op. 9 No. 2, Op. 27 No. 2, Op. 32 No. 1, Op. 72 No. 1, waltzes Op. 64 No. 2, Op. 69 Nos. 1 and 2, A minor B. 150, and Prelude Op. 28 No. 15, recordings from Musopen\'s Complete Chopin Collection (CC0 1.0). Tap sounds: upright piano samples by Simon Dalzell (Ivy Audio), VSCO 2 Community Edition, Versilian Studios (CC0). Café: \"Restaurant Ambiance\" by stephan, SoundBible (public domain).</p>
+  <button class="big back" data-a="home">Back</button>`,true);
+}
+$('menuCard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;tone(520,.06);
+  const a=b.dataset.a;
+  if(a==='play'){paused=false;startShift()}else if(a==='resume')resume();else if(a==='quit')quit();else if(a==='home')home();else if(a==='book')book();else if(a==='ups')ups();else if(a==='cards')cards();else if(a==='how')how();else if(a==='mode'){S.mode=b.dataset.m;save();home()}else if(a==='sndtest'){sndTest();const el=document.getElementById('sndStat');if(el)setTimeout(()=>el.textContent=sndStat(),400)}else if(a==='music'||a==='sfx'){S[a]=!(S[a]!==false);save();audioInit();sndApply();if(G&&paused)pauseCard();else home()}else if(a==='resetAsk')resetAsk();else if(a==='school')school();else if(a==='lesson')lesson(+b.dataset.i);else if(a==='practice')practice(+b.dataset.i);else if(a==='reset')resetAll();
+  else if(a==='buy'){const u=UPS.find(x=>x.k===b.dataset.k);const c=cost(u);if(S.beans>=c&&S.up[u.k]<4){S.beans-=c;S.up[u.k]++;save();chime();ups()}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!$('mini').classList.contains('on'))pause()});
+
+// ---------- laptop keyboard ----------
+let kbHold=false;
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key, mini=$('mini').classList.contains('on');
+  if(mini&&(k===' '||k==='Enter')){e.preventDefault();if(!e.repeat&&!kbHold){kbHold=true;$('hold').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))}return}
+  if(k==='Escape'||k==='p'||k==='P'){if(!G)return;e.preventDefault();if(paused)resume();else pause();return}
+  if(!G||paused||e.repeat)return;
+  if(/^[1-9]$/.test(k)){const b=[...document.querySelectorAll('#stations .st')].filter(x=>!x.disabled)[+k-1];if(b){e.preventDefault();b.click()}return}
+  if(k==='Enter'){e.preventDefault();$('serve').click();return}
+  if(k==='Backspace'||k==='Delete'){e.preventDefault();$('bin').click();return}
+  if(k==='Tab'){e.preventDefault();const q=G.q;if(q&&q.length>1){const i=q.findIndex(x=>x.id===G.sel);G.sel=q[(i+1)%q.length].id;tone(600,.06);queueRender()}return}
+  if(k==='r'||k==='R'){$('bookBtn').click();return}
+  if(k==='m'||k==='M'){S.music=!(S.music!==false);save();audioInit();sndApply();return}
+});
+document.addEventListener('keyup',e=>{if(kbHold&&(e.key===' '||e.key==='Enter')){kbHold=false;$('hold').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true}))}});
+setInterval(()=>{const el=$('deskNP');if(!el||!musStarted)return;el.textContent=!mOn()?'Music is off (press M)':mus.state==='playing'?mus.title:mus.state==='gap'?'Next piece in a moment…':mus.title||'Loading…'},1000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('desktop/sw.js',{scope:'desktop/'}).catch(()=>{});
+stationsRender();cupRender();hud();home();
+}
+</script>
+</body>
+</html>
