@@ -15,7 +15,7 @@ You run a small neighbourhood café. Customers queue at the counter, and you hav
 - **Progress:** reach each shift's bean goal to unlock new drinks (10 in total) and coffee origin cards with real facts. Spend beans on upgrades (grinder, steam wand, comfy chairs, tip jar). Coming back each day earns a bonus and builds a streak.
 - **During a shift:** Pause (resume, restart or recipe book), Recipes (peek at the recipe book with the clock stopped, then return to your shift), and Menu (back to the main menu).
 
-Progress is stored only in the browser you play in.
+Progress is stored only in the browser you play in. **Start over from shift 1** on the main menu resets everything (after a confirmation).
 
 ## Tech
 
