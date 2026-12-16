@@ -30,7 +30,7 @@ One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no bui
 
 ## Sound
 
-- **Music:** Frédéric Chopin, Preludes Op. 28 No. 7 and No. 4 (public domain). The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). They are played on recorded piano samples: the Upright Piano by Simon Dalzell (Ivy Audio), from the VSCO 2 Community Edition by Versilian Studios (CC0), in `assets/piano/`.
+- **Music:** Frédéric Chopin, Preludes Op. 28 Nos. 4, 6, 7 and 15 (No. 15 shortened to its opening bars 1–4 and closing bars 76–89; public domain). The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). They are played on recorded piano samples: the Upright Piano by Simon Dalzell (Ivy Audio), from the VSCO 2 Community Edition by Versilian Studios (CC0), in `assets/piano/`.
 - **Café:** "Restaurant Ambiance" by stephan, SoundBible (public domain), in `assets/cafe/`. It is filtered so the voices sound distant.
 - Every visit starts with a random piece, with a slightly different tempo and touch, and the café recording plays from random points, so it never sounds quite the same twice.
 - Turn **Chopin piano** and **Café sounds** on or off on the main menu or the pause screen.
