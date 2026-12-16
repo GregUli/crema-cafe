@@ -29,7 +29,7 @@ Progress is stored only in the browser you play in. **Start over from shift 1** 
 One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no build step, served by GitHub Pages from `main`.
 
 ## Sound
-- Music: real piano recordings of Frédéric Chopin's Preludes Op. 28 Nos. 6, 13, 15 ("Raindrop") and 17, from Musopen's Complete Chopin Collection on archive.org (https://archive.org/details/musopen-chopin), released under CC0 1.0. Each visit shuffles the order and leaves a short, random pause between pieces.
+- Music: original 1920s jazz and blues records, public domain in the US (recordings published before 1926, compositions before 1931) and in the EU (recordings published before 1963; composers died before 1956): Fats Waller "Muscle Shoals Blues" (1922), Fletcher Henderson "Unknown Blues" (1921), King Oliver & Jelly Roll Morton "King Porter" (1924), Jelly Roll Morton "Shreveport Stomp" (1924), Original Memphis Five "The Jelly Roll Blues" (1923). Transfers from the Internet Archive (Great 78 Project, UCSB Edison collection). Each visit shuffles the order.
 - Café: "Restaurant Ambiance" by stephan, SoundBible, public domain. Played softly under the music from random starting points.
 - Tap sounds and the Test button: upright piano samples by Simon Dalzell (Ivy Audio), VSCO 2 Community Edition by Versilian Studios, CC0.
 - Piano and Café can be switched off on the main menu and pause screen.
