@@ -397,7 +397,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- sound: café jazz piano, room ambience and soft effects (all generated live, no recordings) ----------
 let actx=null,bus=null;
-const VER='2.0';
+const VER='2.1';
 const mOn=()=>S.music!==false,fxOn=()=>S.sfx!==false;
 let silentEl=null;
 // iPhone: Web Audio is muted by the ring/silent switch unless the page asks for a "playback" audio session.
@@ -457,12 +457,8 @@ function piano(m,t,dur,vel,out){
   g.gain.setValueAtTime(Math.min(.9,vel*.75),t);g.gain.setTargetAtTime(0,off,.28);
   src.connect(g).connect(out);src.start(t);src.stop(off+1.6);
 }
-// music: real recordings, 1920s jazz and blues records (public domain) and Chopin preludes (Musopen, CC0), mixed and streamed one at a time in random order
-const TRACKS=[{f:'assets/jazz/waller.mp3',t:'Fats Waller, "Muscle Shoals Blues" (1922)'},{f:'assets/jazz/henderson.mp3',t:'Fletcher Henderson, "Unknown Blues" (1921)'},
-  {f:'assets/jazz/kingporter.mp3',t:'King Oliver & Jelly Roll Morton, "King Porter" (1924)'},{f:'assets/jazz/shreveport.mp3',t:'Jelly Roll Morton, "Shreveport Stomp" (1924)'},
-  {f:'assets/jazz/jellyroll.mp3',t:'Original Memphis Five, "The Jelly Roll Blues" (1923)'},
-  {f:'assets/music/prelude-06.mp3',t:'Chopin, Prelude in B minor, Op. 28 No. 6'},{f:'assets/music/prelude-13.mp3',t:'Chopin, Prelude in F-sharp major, Op. 28 No. 13'},
-  {f:'assets/music/prelude-15.mp3',t:'Chopin, Prelude in D-flat major, Op. 28 No. 15 "Raindrop"'},{f:'assets/music/prelude-17.mp3',t:'Chopin, Prelude in A-flat major, Op. 28 No. 17'}];
+// music: modern café jazz and blues by Kevin MacLeod (CC BY 4.0) and Chopin recordings from Musopen (CC0), mixed and streamed one at a time in random order
+const TRACKS=[{"f": "assets/lib/km-backbay.mp3", "t": "Kevin MacLeod, “Backbay Lounge”"}, {"f": "assets/lib/km-brunch.mp3", "t": "Kevin MacLeod, “Jazz Brunch”"}, {"f": "assets/lib/km-smooth.mp3", "t": "Kevin MacLeod, “Smooth Lovin’”"}, {"f": "assets/lib/km-lobby.mp3", "t": "Kevin MacLeod, “Lobby Time”"}, {"f": "assets/lib/km-coolvibes.mp3", "t": "Kevin MacLeod, “Cool Vibes”"}, {"f": "assets/lib/km-slowburn.mp3", "t": "Kevin MacLeod, “Slow Burn”"}, {"f": "assets/lib/km-whiskey.mp3", "t": "Kevin MacLeod, “Whiskey on the Mississippi”"}, {"f": "assets/lib/km-niles.mp3", "t": "Kevin MacLeod, “Nile’s Blues”"}, {"f": "assets/lib/km-matts.mp3", "t": "Kevin MacLeod, “Matt’s Blues”"}, {"f": "assets/lib/ch-noc9-2a.mp3", "t": "Chopin, Nocturne in E-flat major, Op. 9 No. 2"}, {"f": "assets/lib/ch-noc27-2.mp3", "t": "Chopin, Nocturne in D-flat major, Op. 27 No. 2"}, {"f": "assets/lib/ch-noc32-1.mp3", "t": "Chopin, Nocturne in B major, Op. 32 No. 1"}, {"f": "assets/lib/ch-noc72-1.mp3", "t": "Chopin, Nocturne in E minor, Op. 72 No. 1"}, {"f": "assets/lib/ch-w64-2.mp3", "t": "Chopin, Waltz in C-sharp minor, Op. 64 No. 2"}, {"f": "assets/lib/ch-w69-1.mp3", "t": "Chopin, Waltz in A-flat major, Op. 69 No. 1"}, {"f": "assets/lib/ch-w69-2.mp3", "t": "Chopin, Waltz in B minor, Op. 69 No. 2"}, {"f": "assets/lib/ch-w19.mp3", "t": "Chopin, Waltz in A minor, B. 150"}, {"f": "assets/music/prelude-15.mp3", "t": "Chopin, Prelude in D-flat major, Op. 28 No. 15 “Raindrop”"}];
 let mus={el:null,order:[],idx:-1,title:'',wait:0,state:'idle'};
 function shuffle(){const o=TRACKS.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(mus.order.length&&o[0]===mus.order[mus.order.length-1])o.push(o.shift());return o}
 function musEl(){
@@ -516,7 +512,7 @@ function tone(f,d=.08,type='sine',v=.08){
   }catch(e){}
 }
 const chime=()=>{[65,69,72,76].forEach((m,i)=>setTimeout(()=>tone(mf(m),.4),i*70))};
-const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Music <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small><details class="sndPlain"><summary>Still silent? Try this plain player</summary><audio controls preload="none" playsinline src="assets/jazz/waller.mp3"></audio><small>If this plays, the files are fine and the problem is in the game's sound start. If it is silent too, check the volume buttons and Bluetooth.</small></details></div>`;
+const sndRow=()=>`<div class="snd" role="group" aria-label="Sound"><button data-a="music" class="${mOn()?'on':''}" aria-pressed="${mOn()}">♪ Music <b>${mOn()?'On':'Off'}</b></button><button data-a="sfx" class="${fxOn()?'on':''}" aria-pressed="${fxOn()}">☕ Café <b>${fxOn()?'On':'Off'}</b></button><button data-a="sndtest" class="sndtest">🔊 <b>Test</b></button><small class="sndStat" id="sndStat"></small><details class="sndPlain"><summary>Still silent? Try this plain player</summary><audio controls preload="none" playsinline src="assets/lib/km-backbay.mp3"></audio><small>If this plays, the files are fine and the problem is in the game's sound start. If it is silent too, check the volume buttons and Bluetooth.</small></details></div>`;
 function sndStat(){if(!actx&&!musStarted)return 'Sound starts after your first tap.';return 'v'+VER+' · Sound: '+(actx?(actx.state==='running'?'on':actx.state):'no Web Audio')+' · music '+(mOn()?({playing:'playing',loading:'loading…',gap:'between pieces',blocked:'tap to start',paused:'paused',idle:'starting…'}[mus.state]||mus.state):'off')+(mus.err&&mOn()?' ('+mus.err+')':'')+' · piano '+(smpReady?'ready':'loading…')+' · café '+(cafeBuf?'ready':'loading…')+(sndErr?' · problem: '+sndErr:'')+(mOn()||fxOn()?'':' · both switched off')}
 setInterval(()=>{const el=document.getElementById('sndStat');if(el&&el.textContent)el.textContent=sndStat()},1000);
 function sndTest(){document.querySelectorAll('.snd').forEach(e=>e.classList.add('tested'));audioInit();sessionOn();if(actx){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});unlock()}
@@ -836,7 +832,7 @@ function home(){
   <button class="big mbtn" data-a="cards">Origin cards</button>
   <button class="big mbtn" data-a="how">How to play</button></div>
   <button class="big mbtn" data-a="resetAsk" style="background:transparent;color:var(--cream);border:2px solid rgba(255,244,230,.5);box-shadow:none">Start over from shift 1</button>
-  <p class="note">Created by Greg Ulicki · Version 2.0</p>`);
+  <p class="note">Created by Greg Ulicki · Version 2.1</p>`);
 }
 function resetAsk(){
   show(`<h2>Start over?</h2><p>This takes you back to shift 1 and deletes all progress on this phone: beans, unlocked drinks, upgrades, origin cards and your daily streak.</p><p><b>This cannot be undone.</b></p>
@@ -883,7 +879,7 @@ function how(){
   <p><b>New to coffee?</b> Barista school on the main menu teaches every drink step by step, with no clock.</p>
   <p>During a shift, tap Pause to stop and resume, Recipes to peek at the recipe book, or Menu to go back to the main menu. <b>Start over from shift 1</b> on the main menu resets everything after you confirm.</p>
   <p class="note">Progress is saved in this browser only.</p>
-  <p style="font-size:13px;opacity:.8"><b>Music</b> (shuffled): original 1920s jazz and blues records, in the public domain: Fats Waller, \"Muscle Shoals Blues\" (1922); Fletcher Henderson, \"Unknown Blues\" (1921); King Oliver and Jelly Roll Morton, \"King Porter\" (1924); Jelly Roll Morton, \"Shreveport Stomp\" (1924); Original Memphis Five, \"The Jelly Roll Blues\" (1923). Transfers from the Internet Archive (Great 78 Project and UCSB Edison collection). Chopin, Preludes Op. 28 Nos. 6, 13, 15 and 17, recordings from Musopen\'s Complete Chopin Collection (CC0 1.0). Tap sounds: upright piano samples by Simon Dalzell (Ivy Audio), VSCO 2 Community Edition, Versilian Studios (CC0). Café: \"Restaurant Ambiance\" by stephan, SoundBible (public domain).</p>
+  <p style="font-size:13px;opacity:.8"><b>Music</b> (shuffled): \"Backbay Lounge\", \"Jazz Brunch\", \"Smooth Lovin’\", \"Lobby Time\", \"Cool Vibes\", \"Slow Burn\", \"Whiskey on the Mississippi\", \"Nile’s Blues\", \"Matt’s Blues\" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0/). Chopin nocturnes Op. 9 No. 2, Op. 27 No. 2, Op. 32 No. 1, Op. 72 No. 1, waltzes Op. 64 No. 2, Op. 69 Nos. 1 and 2, A minor B. 150, and Prelude Op. 28 No. 15, recordings from Musopen\'s Complete Chopin Collection (CC0 1.0). Tap sounds: upright piano samples by Simon Dalzell (Ivy Audio), VSCO 2 Community Edition, Versilian Studios (CC0). Café: \"Restaurant Ambiance\" by stephan, SoundBible (public domain).</p>
   <button class="big back" data-a="home">Back</button>`,true);
 }
 $('menuCard').addEventListener('click',e=>{
