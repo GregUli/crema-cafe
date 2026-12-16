@@ -6,11 +6,17 @@ A cozy but demanding barista game for iPhone, playable in Safari. Created by Gre
 
 ## The game
 
+Two modes, chosen on the main menu:
+
+- **Relaxed** (the default): no clock and nobody walks out. A shift ends after its orders are served (6 in shift 1, one more per shift, up to 14). Waiting longer only lowers the tip, and stars come from the share of perfect drinks.
+- **Rush:** 90-second shifts with a bean goal, walk-outs and rising pressure, as described below.
+
+
 You run a small neighbourhood café. Customers queue at the counter, and you have 90 seconds per shift to serve them real café drinks.
 
 - **Choose who to serve:** the customer with the yellow "Serving" tag gets your next drink (the first to arrive by default). Tap any customer to switch.
 - **Build drinks** by tapping stations: espresso, hot water, steamed milk, foam, plus chocolate, ice and caramel later on.
-- **Timing skills:** espresso (aim for 25–30 s of extraction) and milk (aim for 55–65 °C) each use a hold-and-release gauge. A perfect release pays more, and the gauges get faster every shift.
+- **Barista skills:** espresso is pulled by weight, with 18 g of coffee in and about 36 g out (a 1:2 ratio, usually 25–30 s). Short shots taste sour and long ones bitter. Milk is steamed to 55–65 °C. Each uses a hold-and-release gauge. A perfect release pays more, and the gauges get faster every shift.
 - **Pressure:** a wrong drink costs 3 beans and resets your combo. Three walk-outs close the café early. Later shifts get busier: up to 3 customers wait at once in shifts 1–2, 4 from shift 3 and 5 from shift 6. The early shifts are relaxed and later ones speed up: patience drops from 35 seconds in shift 1 to 12 seconds from shift 9, customers arrive faster (every 9–11 s in shift 1, every 3.5–5.5 s from shift 8), and the gauges speed up from shift 3. After shift 2, orders stop showing the ingredients, so you have to know the recipes.
 - **Progress:** reach each shift's bean goal to unlock new drinks (10 in total) and coffee origin cards with real facts. Spend beans on upgrades (grinder, steam wand, comfy chairs, tip jar). Coming back each day earns a bonus and builds a streak.
 - **During a shift:** Pause (resume, restart or recipe book), Recipes (peek at the recipe book with the clock stopped, then return to your shift), and Menu (back to the main menu).
