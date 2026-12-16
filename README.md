@@ -30,4 +30,4 @@ One self-contained `index.html` file (HTML, CSS, SVG and JavaScript) with no bui
 
 ## Sound
 
-A relaxed jazz-piano soundtrack is generated live in the browser with the Web Audio API (no recordings), with a soft café murmur and the odd cup clink. Turn **Piano music** and **Café sounds** on or off on the main menu or the pause screen.
+The game plays Frédéric Chopin's Preludes Op. 28 No. 7 and No. 4 (public domain) on a soft piano generated with the Web Audio API. The notes were copied by hand from Mutopia Project scores placed in the public domain (CC0). Café sounds (cups, saucers, spoons, the espresso machine and distant voices) are generated in the game too. No recordings are used. Turn **Chopin piano** and **Café sounds** on or off on the main menu or the pause screen.
