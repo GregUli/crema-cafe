@@ -2,6 +2,8 @@
 
 A cozy but demanding barista game for iPhone, playable in Safari. Created by Greg Ulicki.
 
+**Also here:** The Origin Files, a coffee investigation game by Greg Ulicki: https://greguli.github.io/crema-cafe/origin-files/ (© 2026 Greg Ulicki, all rights reserved; see origin-files/LICENSE.txt).
+
 **Play:** https://greguli.github.io/crema-cafe/ (in Safari, tap Share › Add to Home Screen to open it full screen like an app)
 
 ## The game

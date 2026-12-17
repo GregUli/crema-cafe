@@ -1,0 +1,10 @@
+The Origin Files
+Copyright (c) 2026 Greg Ulicki. All rights reserved.
+
+This applies to the files in this origin-files folder: the game's code, text, case
+scenarios, artwork and design. You may play the game at its published web address.
+No permission is granted to copy, modify, redistribute or republish these files,
+in whole or in part, without written permission from Greg Ulicki.
+
+Facts, figures and quotations from the published sources cited inside the game
+remain the work of their authors and are cited for reference.
