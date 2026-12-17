@@ -912,7 +912,7 @@ tripN();
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="share")shareOpen();else if(b.dataset.go==="mystery"){const t=todayStr();if(S.md&&S.md[t]!==undefined&&S.my&&S.my.daily){let i;do{i=Math.floor(Math.random()*MYST.length)}while(i===dayIdx());S.my={day:t,idx:i,rev:1,wo:[],w2:0,os:0,q2s:0,daily:0}}location.hash="mystery"}
 if(b.dataset.ex&&cur()){sfx("type");document.querySelectorAll(".pnote").forEach(n=>n.classList.toggle("cur",n.dataset.ex===b.dataset.ex))}});
 
-function start(d){try{const L=JSON.parse(localStorage.getItem(KEY)||"null");if(L&&L.p)S=Object.assign(S,L)}catch(e){}if(d&&d.p)S=Object.assign(S,d);for(const k of["t","bn","md"])S[k]=S[k]||{};render();sndUI();let seen=false;try{seen=!!sessionStorage.getItem("of-intro");sessionStorage.setItem("of-intro","1")}catch(e){}if(!seen&&!location.hash)intro(true)}
+function start(d){try{const L=JSON.parse(localStorage.getItem(KEY)||"null");if(L&&L.p)S=Object.assign(S,L)}catch(e){}if(d&&d.p)S=Object.assign(S,d);for(const k of["t","bn","md"])S[k]=S[k]||{};render();sndUI();intro(true)}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
