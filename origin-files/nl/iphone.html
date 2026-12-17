@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Origin Files">
+<meta name="theme-color" content="#24150d">
+<title>The Origin Files (Vlaams)</title>
+<meta name="claude:search" content="Vlaamse versie. A coffee investigation game of nineteen case files about brewing, French press, V60, AeroPress and Clever Dripper technique, gooseneck kettles, grinders, the best coffee shops of 2026 in Europe, Asia and Australia, water chemistry, roasting, processing, espresso, bean defects, storage, variety provenance and coffee history. Players read exhibits such as lab reports, roast curves, brew logs and archive records, calculate extraction and other figures, and file scored reports in Investigator or timed Expert mode, with a café soundscape, badges, a cork evidence board with red string, a noir intro and a daily mystery bean origin puzzle. It looks like a detective's case board on a dark espresso-brown desk with white paper documents and charts. A puzzle and deduction casebook game, created by Greg Ulicki for Coffee Investigators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Work+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2a1810,#170d08);--bg2:light-dark(#3a2317,#24150d);--ink:#f6efe7;--mute:#d2bfae;--paper:#fdfcfa;--pink:#1b1310;--red:#e2403f;--redd:#b72c2c;--ok:#8fd07a;--bad:#ff9a8a;--line:rgba(255,255,255,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--bg2);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.top>svg{width:58px;height:58px;flex:none}
+.brand{flex:1 1 240px}
+.brand h1{font-size:clamp(30px,5vw,46px)}
+.brand p{margin:4px 0 0;color:var(--mute)}
+.brand .credit{color:var(--ink);font-weight:600;font-size:14px}.fcred{margin:0 0 8px;color:var(--ink);font-weight:600}
+.score{flex:0 0 auto;text-align:right}
+.score b{font:700 32px/1 "Zilla Slab",serif;display:block}
+.score span{color:var(--mute);font-size:14px}
+.prog{height:6px;background:rgba(255,255,255,.08)}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .5s}
+.progl{font-size:13px;color:var(--mute);padding-top:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 0 8px}
+.hero h2{font-size:clamp(30px,4.4vw,48px)}
+.hero p{color:var(--mute);max-width:60ch}
+.herosvg{width:100%;height:auto;max-height:300px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin-top:16px}
+.mode button{background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;min-height:56px}
+.mode button b{display:block;font-size:17px}
+.mode button span{font-size:13px;color:var(--mute)}
+.mode button[aria-checked=true]{border-color:var(--red);background:rgba(226,64,63,.14)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:20px 0 24px}
+.card{background:var(--paper);color:var(--pink);border:0;border-radius:8px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:200px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s}
+@media(hover:hover){.card:hover{transform:translateY(-3px) rotate(-.4deg)}}
+.card:active{transform:scale(.98)}
+.ch{display:flex;align-items:center;gap:10px}
+.ic{width:46px;height:46px;flex:none;background:#2a1810;border-radius:50%;padding:4px}
+.card .t{font-size:13px;color:#7a5a46;font-weight:600}
+.card h3{font-size:26px}
+.card p{margin:0;font-size:15px;color:#4a3a31;flex:1}
+.card .st{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.card.closed{background:#f3efe9}
+.stamp{color:var(--redd);border:2px solid var(--redd);border-radius:4px;padding:0 6px;transform:rotate(-4deg);display:inline-block}
+.cups{display:inline-flex;gap:2px;vertical-align:middle;margin:0}
+.cup{width:20px;height:20px;fill:#cdbfb2;stroke:#cdbfb2}
+.cup.on{fill:#7a4a2a;stroke:#7a4a2a}
+.note{color:var(--mute);font-size:14px;padding:0 0 28px;max-width:80ch}
+.back{background:none;border:0;color:var(--mute);padding:12px 0;min-height:44px}
+.chead{display:flex;gap:18px;align-items:flex-start;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.big{width:84px;height:84px;flex:none;background:var(--bg2);border-radius:50%;padding:8px}
+.chead .t{color:var(--red);font-weight:600}
+.chead h2{font-size:clamp(32px,5vw,52px);margin:6px 0 10px}
+.chead p{max-width:70ch;margin:0;font-size:17px}
+.seg{display:none}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding:24px 0 48px;align-items:start}
+.exs{position:sticky;top:12px}
+.sect h3{font-size:24px;margin:0 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;font-size:15px;flex:none}
+.tab[aria-selected=true]{background:var(--paper);color:var(--pink);border-color:var(--paper);font-weight:600}
+.tab b{color:var(--red);margin-right:6px}
+.doc{background:var(--paper);color:var(--pink);border-radius:6px;padding:22px;font:15px/1.6 "Courier Prime",ui-monospace,Menlo,Consolas,monospace;box-shadow:0 8px 22px rgba(0,0,0,.35);max-height:calc(100vh - 160px);overflow:auto}
+.doc h4{font:700 18px/1.2 "Courier Prime",monospace;margin:0 0 4px}
+.doc .k{color:#7a5a46;font-size:13px;margin:0 0 12px}
+.doc table{border-collapse:collapse;width:100%;margin:8px 0}
+.doc td,.doc th{border-bottom:1px dashed #cbbcae;padding:5px 6px;text-align:left;vertical-align:top}
+.doc th{font-weight:700}
+.doc p{margin:8px 0}
+.doc .lit{border-left:3px solid var(--redd);padding-left:10px}
+.chart{width:100%;height:auto;display:block;font:11px "Work Sans",sans-serif;fill:#3a2a22}
+.chart .ax{stroke:#6b5546;stroke-width:1.2}.chart .gr{stroke:#e6ddd3}.chart .al{font-size:11px;fill:#7a5a46}
+.chart .box{fill:rgba(143,208,122,.35);stroke:#4f8a3c;stroke-width:1.5}.chart .bl{font-weight:600}
+.chart .pt{fill:#c8322b;stroke:#fff;stroke-width:2}
+.chart .ref{stroke:#b72c2c;stroke-dasharray:4 3}.chart .rl{fill:#b72c2c;font-size:10px}
+.chart .s1{fill:none;stroke:#3a2416;stroke-width:3}.chart .s2{fill:none;stroke:#e88a2a;stroke-width:3}
+.chart .d1{fill:#3a2416}.chart .d2{fill:#e88a2a}.chart .l1{fill:#3a2416;font-weight:600}.chart .l2{fill:#b86a1a;font-weight:600}
+.chart .band{fill:rgba(143,208,122,.3)}.chart .bar{fill:#7a5a46}.chart .bar.hot{fill:#c8322b}.chart .in{fill:#fff;font-weight:600}
+.q{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.q.solved{border-color:rgba(143,208,122,.45)}
+.q.xq{border-style:dashed}
+.xb{background:var(--red);color:#fff;font-size:12px;border-radius:3px;padding:1px 6px;vertical-align:2px}
+.q .qh{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.q .pts{color:var(--mute);font-size:14px;flex:none}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
+.opts{display:grid;gap:8px;margin:12px 0 4px}
+.opt{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left;min-height:44px;display:flex;gap:10px;align-items:center}
+@media(hover:hover){.opt:hover:not(:disabled){border-color:var(--mute)}}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.on{border-color:var(--ink);background:rgba(255,255,255,.08)}
+.opt.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opt.yes{border-color:var(--ok);background:rgba(143,208,122,.16);opacity:1}
+.tick{width:18px;height:18px;border:2px solid var(--mute);border-radius:4px;flex:none}
+.opt.on .tick{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 3px var(--bg2)}
+.opt.yes .tick{background:var(--ok);border-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:500}
+input[type=text]{font:16px "Courier Prime",monospace;background:var(--paper);color:var(--pink);border:0;border-radius:6px;padding:10px 12px;min-height:44px;width:10em}
+input:disabled{opacity:.85;-webkit-text-fill-color:var(--pink)}
+.fb{font-size:15px}.fb:not(:empty){margin-top:10px}
+.fb.bad{color:var(--bad)}
+.why{margin-top:10px;padding:10px 12px;border-left:3px solid var(--ok);background:rgba(143,208,122,.08);font-size:15px}
+.hint{margin-top:10px;color:var(--mute);font-size:15px;font-style:italic}
+.calc{background:var(--bg2);border:1px dashed var(--line);border-radius:8px;padding:14px;margin-bottom:18px}
+.calc label{font-weight:600;display:block;margin-bottom:6px}
+.calc input{width:100%}
+.calc output{display:block;margin-top:6px;min-height:1.4em;font:700 18px "Courier Prime",monospace}
+.debrief{background:var(--paper);color:var(--pink);border-radius:8px;padding:22px;margin-top:8px;position:relative;overflow:hidden}
+.bigstamp{font:700 28px/1 "Zilla Slab",serif;color:var(--redd);border:4px solid var(--redd);border-radius:6px;display:inline-block;padding:6px 14px;transform:rotate(-6deg);margin-bottom:10px}
+.debrief h3{font-size:26px;margin-bottom:8px}
+.debrief ul{padding-left:20px}
+.debrief a{color:var(--redd)}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--paper);color:var(--pink);font-weight:600;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .25s;z-index:9;pointer-events:none}
+.toast.show{transform:translate(-50%,0)}.toast.ok{border:3px solid #4f8a3c}.toast.no{border:3px solid var(--redd)}
+.shake{animation:sh .35s}.pop{animation:pp .35s}.fresh .bigstamp{animation:stp .5s ease-out}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pp{50%{transform:scale(1.02)}}
+@keyframes stp{0%{transform:rotate(-6deg) scale(2.4);opacity:0}100%{transform:rotate(-6deg) scale(1);opacity:1}}
+.foot{border-top:1px solid var(--line);padding-top:18px;padding-bottom:max(30px,env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;flex:0 1 auto}
+.tl{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;font-size:14px}
+.tl svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tl[aria-pressed=true]{background:var(--paper);color:var(--pink);border-color:var(--paper)}
+.tl:disabled{opacity:.45;cursor:default}
+.slide{animation:sl .35s ease-out}
+@keyframes sl{from{transform:translateY(14px) rotate(1.2deg);opacity:0}to{transform:none;opacity:1}}
+.pour .cup.on{animation:fillc .5s ease-out both}
+.pour .cup:nth-child(2){animation-delay:.35s}.pour .cup:nth-child(3){animation-delay:.7s}
+@keyframes fillc{from{fill:#cdbfb2;stroke:#cdbfb2;transform:translateY(-6px) scale(.7)}to{fill:#7a4a2a;stroke:#7a4a2a;transform:none}}
+.debrief .cups .cup{width:30px;height:30px}
+.debrief small,.card small{font-size:14px;color:#4f8a3c;font-family:"Work Sans",sans-serif;font-weight:600}
+.timer{display:inline-flex;align-items:center;gap:6px;margin-top:10px!important;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:600 15px "Courier Prime",monospace;color:var(--ink)}
+.cork{position:relative;display:flex;flex-wrap:wrap;gap:12px 10px;padding:16px 14px 30px;margin-bottom:16px;border-radius:8px;background:#b98a5a radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 2px,transparent 3px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 1.5px,transparent 2.5px) 0 0/11px 11px;box-shadow:inset 0 0 0 6px #6b4a2e,inset 0 0 22px rgba(0,0,0,.35)}
+.strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.strings path{fill:none;stroke:#d32626;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.pnote{position:relative;background:#fffbe9;color:#2a1e18;border:0;border-radius:2px;padding:14px 10px 8px;min-height:44px;font:13px/1.25 "Courier Prime",monospace;text-align:left;max-width:132px;transform:rotate(var(--r));box-shadow:0 3px 6px rgba(0,0,0,.3);transition:transform .15s}
+.pnote b{display:block;color:#b72c2c;font-size:15px}
+.pnote.cur{outline:3px solid var(--paper);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.25)}
+@media(hover:hover){.pnote:hover{transform:rotate(0) scale(1.05)}}
+.pin{position:absolute;top:3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#8c8c8c;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+.pnote.key .pin{background:#9a8f86}.pnote.linked .pin{background:#d32626}
+.corkl{position:absolute;left:14px;bottom:6px;margin:0;font-size:12px;color:#fff;font-weight:600;text-shadow:0 1px 2px #000}
+.mcta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--paper);color:var(--pink);border-radius:8px;padding:16px 18px;margin:20px 0 0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.mcta>div:nth-child(2){flex:1 1 260px}
+.mcta h3{font-size:26px}.mcta p{margin:4px 0 0;color:#4a3a31}
+.mbean .ic{width:58px;height:58px;background:#f1e2bf}
+.badges{padding:8px 0 20px}
+.bh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.bh h3{font-size:28px}.bh span{color:var(--mute);flex:1}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;opacity:.5;filter:grayscale(1)}
+.badge.got{opacity:1;filter:none;border-color:#f0c24a;background:linear-gradient(180deg,rgba(240,194,74,.16),transparent)}
+.badge .ic{width:52px;height:52px}
+.badge b{font-size:15px}.badge span{font-size:12px;color:var(--mute)}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:24px 0 48px;align-items:start}
+.tasting ol{padding-left:22px;margin:8px 0}.tasting li{margin-bottom:10px}
+.btn.dark{color:#4a3a31;border-color:#cbbcae;margin-top:6px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.intro{position:fixed;inset:0;z-index:20;align-items:start;background:radial-gradient(ellipse at 50% 30%,#2b1d2e 0%,#120a10 60%,#07040a 100%);display:grid;place-items:center;overflow:auto;padding:24px}
+.intro[hidden]{display:none}
+#rain{position:absolute;inset:0;width:100%;height:100%}
+.window{position:absolute;inset:8% 10%;border:10px solid rgba(60,40,30,.6);border-radius:6px;box-shadow:inset 0 0 80px rgba(255,80,90,.12);pointer-events:none}
+.window::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:8px solid rgba(60,40,30,.6)}
+.introc{position:relative;max-width:640px;text-align:center}
+.neon{font:700 clamp(40px,9vw,84px)/1 "Zilla Slab",serif;color:#ffe8ea;text-shadow:0 0 6px #ff4d5e,0 0 16px #ff4d5e,0 0 34px #e2403f,0 0 60px #b72c2c;animation:fl 4s infinite}
+@keyframes fl{0%,19%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.55}}
+.open{display:inline-block;font:700 14px "Work Sans",sans-serif;color:#9ff0ff;border:2px solid #9ff0ff;border-radius:6px;padding:2px 10px;text-shadow:0 0 8px #3fd6f0;box-shadow:0 0 12px rgba(63,214,240,.5);margin:0 0 18px;transform:rotate(-3deg)}
+.ty{min-height:7.5em;font:17px/1.6 "Courier Prime",monospace;color:#efe4da;margin:22px auto}
+.intro .row{justify-content:center}
+.icred{color:#bfa9b5;font-size:14px;margin-top:22px}
+.introc{max-width:760px;text-align:center;padding-bottom:8px}
+.ty{min-height:3.4em}
+.guide{text-align:left;display:grid;gap:12px;margin:8px 0 18px}
+.guide section{background:rgba(253,252,250,.95);color:#1b1310;border-radius:10px;padding:16px 18px}
+.guide h3{font-size:22px;margin:0 0 6px;color:#b72c2c}
+.guide p{margin:6px 0}.guide ul{margin:6px 0;padding-left:20px}.guide li{margin-bottom:6px}
+.steps{margin:6px 0;padding-left:22px}.steps li{margin-bottom:8px}
+.sc{width:100%;border-collapse:collapse;font-size:15px}.sc td{padding:5px 4px;border-bottom:1px dashed #cbbcae}.sc td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.ibtn{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent,#0b060c 40%)}
+@media all{.sc td:last-child{white-space:normal}}
+
+.modal{position:fixed;inset:0;z-index:15;background:rgba(10,5,3,.75);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal[hidden]{display:none}
+.mcred{margin:10px 0;font-size:13px;color:var(--mute)}.mcred summary{cursor:pointer;color:var(--ink);font-weight:600}
+
+.atlas{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.atlas li{display:flex;align-items:center;gap:10px;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}
+.atlas li span{min-width:0}.atlas small{display:block;opacity:.75}
+.tadd{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+.tadd.on{background:#c8322b;color:#fff;border-color:#c8322b}
+.tlist{list-style:none;padding:0;margin:10px 0;max-height:50vh;overflow:auto}.tlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.tlist button{min-height:40px}
+
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(440px,100%)}
+.sheet label{display:block;font-weight:600;margin:14px 0 6px}.sheet input{width:100%}
+.scard{background:var(--paper);color:var(--pink);border-radius:10px;padding:22px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.scard h3{font-size:30px;margin-top:6px}.sn{margin:4px 0;color:#7a5a46;font-weight:600}
+.sbig{font:700 68px/1 "Zilla Slab",serif;margin:10px 0 4px}.sbig small{font-size:22px;color:#7a5a46}
+.srank{color:var(--redd);font:700 22px "Zilla Slab",serif;margin:0 0 12px}
+.sstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:#7a5a46}.sstats b{display:block;font-size:18px;color:var(--pink)}
+.scred{font-size:12px;color:#4a3a31;margin:14px 0 0}
+@media all{.mgrid{grid-template-columns:minmax(0,1fr)}.tools{order:3;width:100%}.pnote{max-width:108px;font-size:12px}}
+@media all{.opts.two{grid-template-columns:minmax(0,1fr)}.tl span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tl{padding:6px 12px}}
+
+@media all{
+.hero{grid-template-columns:minmax(0,1fr)}.herosvg{max-height:190px}.score{text-align:left}
+.chead{gap:12px}.big{width:56px;height:56px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.seg button{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;min-height:44px;font-weight:600}
+.seg button[aria-selected=true]{background:var(--paper);color:var(--pink)}
+.cgrid{grid-template-columns:minmax(0,1fr);padding-top:8px}
+.cgrid[data-pane=ex] .rep,.cgrid[data-pane=rep] .exs{display:none}
+.exs{position:static}.doc{max-height:none;padding:16px}
+.sect h3{display:none}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;margin-left:-4px;padding-left:4px}
+.tab{scroll-snap-align:start}
+}
+@media all{.mode{grid-template-columns:1fr}.doc{font-size:14px}.doc td,.doc th{padding:4px 3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- iPhone edition ---- */
+html{scroll-padding-top:70px}
+.wrap{max-width:600px}
+header{padding-top:env(safe-area-inset-top)}
+.top{flex-wrap:nowrap;gap:10px;padding-top:10px;padding-bottom:10px}
+.top>svg{width:40px;height:40px}
+.brand{flex:1 1 0}
+.brand h1{font-size:22px}
+.brand p:not(.credit){display:none}
+.brand .credit{font-size:11px;font-weight:500;line-height:1.3;margin-top:3px;color:var(--mute)}
+.score{text-align:right}.score b{font-size:24px}.score span{font-size:11px;display:block;line-height:1.25;max-width:120px}
+#barl{display:none}
+.top{flex-wrap:wrap;row-gap:8px}
+.tools{order:3;width:100%;flex:1 1 100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:static}
+.tools .tl{flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:10px;min-height:54px;padding:4px 2px;gap:3px;font-size:11px;line-height:1.1}
+.tools .tl span{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;text-align:center;max-width:100%}
+.tools .tl svg{width:22px;height:22px}
+.tools .tl[aria-pressed=true]{background:rgba(255,255,255,.12);border-color:var(--mute)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.foot{padding-bottom:12px}
+.hero{gap:12px}.hero h2{font-size:27px}.herosvg{display:none}
+.seg{top:0;padding-top:calc(8px + env(safe-area-inset-top))}
+.doc{font-size:15px}
+.opt{min-height:48px}
+.pnote{max-width:31%}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="#c8322b"/><ellipse cx="21" cy="27" rx="6" ry="10" fill="#e8d3a8"/><ellipse cx="33" cy="27" rx="6" ry="10" fill="#e8d3a8"/><path d="M21 18q-2 9 0 18M33 18q2 9 0 18" stroke="#8a6a3c" stroke-width="1.6" fill="none"/><circle cx="27" cy="27" r="22" fill="none" stroke="#f6efe7" stroke-width="4"/><path d="M43 43l14 14" stroke="#f6efe7" stroke-width="7" stroke-linecap="round"/></svg>
+<div class="brand"><h1>The Origin Files</h1><p>Een dossierboek van koffieonderzoeken: zetten, bonen, herkomst</p><p class="credit">Gemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders</p></div>
+<div class="tools"><button class="tl" id="sndB" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Geluid uit</span></button><button class="tl" id="ambB" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2 2 0 0 1 0 4H16" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Café uit</span></button><button class="tl" id="musB" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg><span>Muziek uit</span></button><button class="tl" id="introB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Spelregels</span></button><button class="tl" id="tripB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.5 7-12a7 7 0 0 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="var(--bg)"/></svg><span>Reis <b id="tripN"></b></span></button><button class="tl" id="shareB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Delen</span></button></div>
+<div class="score"><b id="tot">0</b><span id="rank">punten</span><div class="progl" id="barl"></div></div>
+</div><div class="prog"><i id="bar"></i></div></header>
+<div id="intro" class="intro" hidden><canvas id="rain" aria-hidden="true"></canvas><div class="window" aria-hidden="true"></div><div class="introc"><p class="open" aria-hidden="true">Laat open</p><h2 class="neon">The Origin Files</h2><p class="ty" id="ty"></p>
+<div class="guide">
+<section><h3>Wat is dit?</h3><p>Een detectivespel over koffiewetenschap. Je bent koffiespeurder met negentien dossiers: zure koffie, vlakke espresso, besmette partijen, een vervalste stamboom, een verdwenen koffie-imperium, vier zaken over de gepubliceerde technieken van James Hoffmann voor de French press, V60, AeroPress en Clever Dripper, twee over materiaal (de zwanenhalswaterkoker en molens) en drie koffiereizen langs de best gerangschikte koffiebars van vandaag in Europa, Japan en Taiwan, en Australië. Elke zaak los je op met echte gegevens uit gepubliceerde normen en studies, met bronvermelding wanneer je ze afsluit. De verhalen zijn verzonnen, de wetenschap niet.</p></section>
+<section><h3>Zo speel je</h3><ol class="steps">
+<li><b>Kies een zaak</b> op het dossierbord. Lees de opdracht: daarin staat wat de klant wil weten.</li>
+<li><b>Bestudeer het bewijs.</b> Open de stukken op het prikbord: labo-uitdraaien, logboeken, grafieken, archiefstukken. Sommige zijn valse sporen.</li>
+<li><b>Dien je verslag in.</b> Beantwoord vijf vragen: kies een antwoord, duid de bewijsstukken aan die het aantonen, of reken een getal uit met de ingebouwde labocalculator. Vraag 5 is een Expertvraag.</li>
+<li><b>Sluit de zaak af.</b> Lees de nabespreking en de bronnen, verdien tot drie kopjes en ga naar het volgende dossier. Op een gsm wissel je bovenaan tussen Bewijs en Verslag.</li></ol></section>
+<section><h3>Puntentelling</h3><table class="sc"><tr><td>Meteen juist</td><td>25 punten</td></tr><tr><td>Elke foute poging</td><td>−8 (Expert −12)</td></tr><tr><td>Een hint gebruiken</td><td>−10 (geen hints in Expert)</td></tr><tr><td>Laagste score voor een opgeloste vraag</td><td>5 (Expert 0)</td></tr><tr><td>Antwoord tonen, na 3 fouten</td><td>0</td></tr><tr><td>Snelheidsbonus per zaak (Expert)</td><td>tot +50 (volledig binnen 2 min, 0 na ongeveer 9,5 min)</td></tr></table>
+<p>Elke zaak is 125 punten waard, het hele spel 2.375. Kopjes: 3 voor 90 %+ van de punten van een zaak, 2 voor 65 %+, anders 1. De rangen gaan van Barista-speurder in opleiding (0) naar Barista (475), Hoofdbrander (1.100), Q-grader (1.625) en Meesterspeurder (2.175).</p></section>
+<section><h3>Modi en extra's</h3><ul><li><b>Speurder:</b> ontspannen, met hints. <b>Expert:</b> met tijd, zonder hints, zwaardere straffen. Wissel op het dossierbord.</li><li><b>Mysterieboon van de dag:</b> vier aanwijzingen over een echte herkomst. Raad het land, daarna het proces of de variëteit. De eerste aanwijzing is gratis; extra aanwijzingen kosten 20, een foute herkomst 25, een fout tweede antwoord 15.</li><li><b>Badges</b> voor afgesloten zaken, perfecte kopjes, snelheid en mysteries. <b>Deel</b> je scorekaart via de kopbalk.</li><li><b>Reislijst:</b> tik in de cafézaken op <b>+ Reis</b> om een koffiebar te bewaren. Open <b>Reis</b> in de kopbalk om je lijst te kopiëren of te downloaden.</li><li><b>Muziek:</b> rustige late-avondjazz en nocturnes van Chopin, in willekeurige volgorde. Tik op <b>Muziek</b> in de kopbalk om ze aan of uit te zetten. Daarvoor heb je internet nodig.</li><li>Je voortgang wordt in deze browser bewaard. Geluid is optioneel en kan altijd uit.</li></ul></section>
+</div>
+<div class="row ibtn"><button class="btn" id="inSnd">Start met geluid</button><button class="btn alt" id="inQ">Start zonder geluid</button></div><p class="icred">Gemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders</p></div></div>
+<div id="share" class="modal" hidden></div>
+<div id="trip" class="modal" hidden></div>
+<div id="nojs" style="padding:24px;font:16px/1.5 system-ui,sans-serif;color:#f6efe7;background:#3a2317;margin:16px;border-radius:10px"><b>Het spel is niet gestart.</b> Deze viewer toont het bestand zonder het uit te voeren (voorvertoningen in Bestanden, Mail of sommige chatapps doen dat). Open het bestand in een webbrowser zoals Safari, Chrome of Edge om te spelen.</div><main id="app" class="wrap"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer class="wrap foot"><p><a href="index.html?laptop">Laptopversie</a> · <a href="../">English version</a></p><p class="fcred">The Origin Files · Gemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders</p><p class="fcred">© 2026 Greg Ulicki. Alle rechten voorbehouden.</p>Zaken, plaatsen, personen en labometingen in elk scenario zijn verzonnen. Referentiewaarden, normen en onderzoeksresultaten zijn echt en worden in de nabespreking van elke zaak vermeld. Je voortgang blijft enkel in deze browser bewaard. <details class="mcred"><summary>Muziek</summary><p>Rustige late-avondmuziek, in willekeurige volgorde: "Backbay Lounge", "Lobby Time", "Cool Vibes", "Slow Burn", "Smooth Lovin’", "Jazz Brunch", "Matt’s Blues", "Nile’s Blues", "Porch Blues" by Kevin MacLeod (incompetech.com), gelicentieerd onder Creative Commons Naamsvermelding 4.0 (creativecommons.org/licenses/by/4.0/). Chopin, Nocturnes Op. 9 No. 2, Op. 27 No. 2, Op. 32 No. 1 and Op. 72 No. 1: opnames uit Musopen's Complete Chopin Collection, CC0 1.0 (publiek domein).</p></details><button class="btn alt" id="reset" style="margin-left:8px">Voortgang wissen</button></footer>
+<script>
+document.getElementById("nojs")?.remove();
+{
+const CASES=[
+{id:"thin-cup",topic:"Zetten · extractie",title:"Het dunne kopje",place:"Café in de Havenstraat",
+brief:"Vaste klanten zeggen dat de batch brew van deze week zuur, dun en hol smaakt. De zaakvoerder houdt vol dat er niets veranderd is. Zoek uit wat het kopje je vertelt en benoem de oplossing.",
+ex:[
+["A","Zetlogboek",`<h4>Logboek batchbrewer, ma–wo</h4><p class="k">Bijgehouden door de openingsbarista</p><table><tr><th>Item</th><th>Woensdag</th><th>Vorige week</th></tr><tr><td>Dosis</td><td>30,0 g</td><td>30,0 g</td></tr><tr><td>Zetwater</td><td>500 g</td><td>500 g</td></tr><tr><td>Drank in de kan</td><td>440 g</td><td>438 g</td></tr><tr><td>Watertemperatuur</td><td>94 °C</td><td>94 °C</td></tr><tr><td>Totale zettijd</td><td>2:05</td><td>3:40</td></tr><tr><td>Maalstand</td><td>28</td><td>22</td></tr></table><p>Opmerking: molen opnieuw gekalibreerd na grote kuis op vrijdag. Hoger getal = grover.</p>`],
+["B","Refractometer",`<h4>Uitdraai refractometer</h4><p class="k">Staal: batch van woensdag, afgekoeld tot 22 °C</p><table><tr><td>Meting 1</td><td>1,09 % TDS</td></tr><tr><td>Meting 2</td><td>1,10 % TDS</td></tr><tr><td>Meting 3</td><td>1,11 % TDS</td></tr><tr><th>Gemiddelde</th><th>1,10 % TDS</th></tr></table>`],
+["C","Klantenkaartjes",`<h4>Commentaarkaartjes van klanten</h4><p>"Zuur, citroenig, en niet op een goeie manier."</p><p>"Waterig. Smaakt alsof hij halverwege opgegeven heeft."</p><p>"Korte, licht zoute afdronk."</p>`],
+["D","Receptkaart",`<h4>Receptkaart van het huis</h4><p>Doelverhouding: 60 g per liter water.</p><p>Doelextractie: 18–22 %. Doelsterkte: 1,15–1,35 % TDS (SCA Golden Cup-bereik voor filterkoffie).</p><p class="lit">Extractieopbrengst (%) = TDS (%) × massa drank (g) ÷ dosis (g)</p>`],
+["E","Waterrapport",`<h4>Maandelijks waterrapport</h4><table><tr><td>TDS</td><td>140 mg/L</td></tr><tr><td>Calciumhardheid</td><td>60 mg/L als CaCO₃</td></tr><tr><td>Totale alkaliteit</td><td>42 mg/L</td></tr><tr><td>pH</td><td>7,1</td></tr><tr><td>Chloor</td><td>0 mg/L</td></tr></table>`],
+["G","Zetkaart",ccChart],
+["F","Leveringsbon",`<h4>Leveringsbon van de brander</h4><p>Gewassen Colombia, licht-medium gebrand.</p><p>Gebrand 9 dagen voor de batch van woensdag. Verpakt in gesloten zakken met eenrichtingsventiel.</p>`]],
+qs:[
+{t:"num",q:"Bereken de extractieopbrengst van de batch van woensdag.",a:16.13,tol:.35,u:"%",hint:"Vermenigvuldig de gemiddelde TDS (als percentage) met het gewicht in de kan en deel door de dosis.",why:"1,10 × 440 ÷ 30 = 16,1 %, onder het venster van 18–22 %."},
+{t:"choice",q:"Zet het kopje op de zetkaart. Waar ligt het?",o:["Sterk en overgeëxtraheerd","Slap en ondergeëxtraheerd","Binnen het ideale vak","Sterk en ondergeëxtraheerd"],a:1,hint:"Vergelijk de TDS met 1,15–1,35 % en de extractie met 18–22 %.",why:"TDS 1,10 % ligt onder 1,15 % (slap) en 16,1 % ligt onder 18 % (ondergeëxtraheerd), wat past bij de zure, dunne beschrijvingen."},
+{t:"choice",q:"Wat moet het café eerst veranderen?",o:["Fijner malen, terug richting de oude stand","10 % meer koffie bij dezelfde maling","Het water verlagen naar 88 °C","Overschakelen op harder water"],a:0,hint:"Kijk in het logboek wat er tussen vorige week en deze week veranderd is.",why:"De maling werd op vrijdag grover en de zettijd daalde van 3:40 naar 2:05. Minder oppervlak en minder contacttijd betekent minder extractie. Meer koffie verhoogt de sterkte zonder de lage extractie op te lossen, en kouder water extraheert minder, niet meer."},
+{t:"ev",q:"Welke twee bewijsstukken bewijzen de diagnose?",a:["A","B"],hint:"Je hebt de massa's en de sterktemeting nodig.",why:"Het logboek (massa's, andere maling, kortere tijd) en de refractometermeting maken de zaak rond. Het water (E) valt binnen de SCA-norm en de bonen (F) zijn vers, dus beide zijn valse sporen."},
+{t:"num",x:1,q:"Expert: met dezelfde 30 g dosis en 440 g in de kan, welke TDS zou de koffie nodig hebben voor 20 % extractie?",a:1.364,tol:.01,u:"% TDS",hint:"Herschik de formule: TDS = EY × dosis ÷ massa drank.",why:"20 × 30 ÷ 440 = 1,36 % TDS. Dat ligt net boven de bovengrens van 1,35 % van het Golden Cup-sterktevenster, dus de extractie herstellen bij deze verhouding zou het kopje ook naar de sterke rand duwen. Een iets langere verhouding brengt beide getallen binnen het vak."}],
+debrief:"De SCA Golden Cup-bereiken (18–22 % extractie, 1,15–1,35 % TDS, ongeveer 55 g/L met een marge van 50–60 g/L) zijn een referentie voor filterkoffie, geen wet. De Europese bereiken verschillen licht, en veel koffiezetters gebruiken het vak als vertrekpunt om te proeven.",
+src:[["SCA Brewing Control Chart: bereiken en extractieformule (samenvatting)","https://open-exam-prep.com/study-guides/sca-q-grader/brewing-science-water-chemistry/brewing-control-chart"],["SCAE Gold Cup: Europese extractievoorkeuren (PDF)","https://static1.squarespace.com/static/584f6bbef5e23149e5522201/t/59a5e977c534a545652c48f8/1504045435759/SCAE_Gold_Cup_European_Extraction_Preferences.pdf"],["Coffee Chronicler: Is it time to retire the Golden Cup standard?","https://coffeechronicler.com/its-time-to-retire-the-golden-cup-standard/"]]},
+
+{id:"flat-espresso",topic:"Zetten · waterchemie",title:"De vlakke espresso",place:"Een branderijcafé na een verhuis naar de andere kant van de stad",
+brief:"Dezelfde bonen, dezelfde machine, dezelfde barista's. Sinds de verhuis smaakt de espresso vlak en kalkachtig, de aciditeit is weg, en de technieker vond na zes weken kalk in de boiler. Vergelijk het water.",
+ex:[
+["A","Water oude zaak",`<h4>Wateranalyse: oude zaak</h4><table><tr><td>TDS</td><td>145 mg/L</td></tr><tr><td>Calciumhardheid</td><td>62 mg/L als CaCO₃</td></tr><tr><td>Totale alkaliteit</td><td>38 mg/L</td></tr><tr><td>pH</td><td>7,0</td></tr><tr><td>Natrium</td><td>9 mg/L</td></tr><tr><td>Chloor</td><td>0 mg/L</td></tr></table>`],
+["B","Water nieuwe zaak",`<h4>Wateranalyse: nieuwe zaak</h4><table><tr><td>TDS</td><td>410 mg/L</td></tr><tr><td>Calciumhardheid</td><td>190 mg/L als CaCO₃</td></tr><tr><td>Totale alkaliteit</td><td>210 mg/L</td></tr><tr><td>pH</td><td>7,4</td></tr><tr><td>Natrium</td><td>11 mg/L</td></tr><tr><td>Chloor</td><td>0,4 mg/L</td></tr></table>`],
+["C","SCA-waternorm",`<h4>SCAA-norm voor zetwater (2009)</h4><table><tr><th>Parameter</th><th>Doel</th><th>Aanvaardbaar</th></tr><tr><td>TDS</td><td>150 mg/L</td><td>75–250 mg/L</td></tr><tr><td>Calciumhardheid</td><td>68 mg/L</td><td>17–85 mg/L</td></tr><tr><td>Totale alkaliteit</td><td>40 mg/L</td><td>op of rond 40</td></tr><tr><td>pH</td><td>7,0</td><td>6,5–7,5</td></tr><tr><td>Natrium</td><td>10 mg/L</td><td>op of rond 10</td></tr><tr><td>Chloor</td><td>0 mg/L</td><td>0</td></tr></table>`],
+["D","Nota technieker",`<h4>Onderhoudsrapport</h4><p>Witte korst op verwarmingselement en boilerwanden. Afzetting bruist in zure ontkalker. Typische carbonaatkalk. Waterbehandeling aanbevolen voor het volgende onderhoud.</p>`],
+["E","Proefnotities",`<h4>Proefnotities van de hoofdbarista</h4><p>Oude zaak: helder, rode appel, karamel, zuivere afdronk.</p><p>Nieuwe zaak: vlak, kalkachtig, dof, eendimensionaal. Aciditeit moeilijk te vinden.</p>`],
+["F","Offerte leverancier",`<h4>Mail van een waterleverancier</h4><p>"Onze ionenwisselaar lost dit op. Hij ruilt de hardheidsionen voor natrium, dus geen kalk meer."</p>`]],
+qs:[
+{t:"multi",q:"Welke waarden van de nieuwe zaak vallen buiten de SCA-zetnorm?",o:["TDS 410 mg/L","Calciumhardheid 190 mg/L","Totale alkaliteit 210 mg/L","pH 7,4","Natrium 11 mg/L","Chloor 0,4 mg/L"],a:[0,1,2,5],hint:"Toets elke regel van stuk B aan stuk C.",why:"TDS (75–250), calciumhardheid (17–85), alkaliteit (rond 40) en chloor (0) vallen er allemaal buiten. pH 7,4 ligt binnen 6,5–7,5 en natrium 11 ligt dicht bij het doel van 10."},
+{t:"choice",q:"Welke parameter verklaart het best de verdwenen aciditeit?",o:["Totale alkaliteit (bicarbonaatbuffer)","Natrium","Chloor","pH 7,4"],a:0,hint:"Welke waarde werkt zuren tegen?",why:"Bicarbonaat buffert en vangt de zuren van de koffie op. Een beetje maakt het kopje zachter; te veel maakt de aciditeit dof en laat het zwaar en eendimensionaal. 210 mg/L is ongeveer vijf keer het doel van 40 mg/L."},
+{t:"choice",q:"Waarom verkalkte de boiler zo snel?",o:["Calcium met veel bicarbonaat slaat neer als kalk bij verhitting","Chloor tast de boiler aan","Natrium kristalliseert op het element","Een lage pH lost het metaal op"],a:0,hint:"De technieker zegt dat de afzetting bruist in zuur.",why:"Calciumbicarbonaat blijft opgelost zolang er CO₂ aanwezig is. Wanneer CO₂ uit het hete water verdwijnt, zet calciumcarbonaat zich af als kalk. Carbonaat bruist in zure ontkalker."},
+{t:"choice",q:"Is de ontharder van de leverancier de juiste oplossing?",o:["Nee. Hij ruilt calcium voor natrium maar laat de alkaliteit staan, kan die verhogen en zoutigheid toevoegen","Ja. Hardheid verwijderen lost zowel smaak als kalk op","Ja, als het water ook gekookt wordt","Nee, onthardingstoestellen voegen chloor toe"],a:0,hint:"Een ontharder ruilt ionen. Verwijdert hij bicarbonaat?",why:"Ionenwisseling ruilt hardheidsionen voor natrium of kalium. Dat helpt tegen kalk, maar verhoogt meestal de bufferende alkaliteit en kan zoutigheid toevoegen, dus de vlakke smaak blijft. Omgekeerde osmose met remineralisatie richting de norm pakt beide aan."},
+{t:"num",x:1,q:"Expert: hoeveel keer het SCA-alkaliteitsdoel is het water van de nieuwe zaak?",a:5.25,tol:.03,u:"×",hint:"Deel de alkaliteit van de nieuwe zaak door het doel van 40 mg/L.",why:"210 ÷ 40 = 5,25 keer het doel."}],
+debrief:"Gezette koffie is grotendeels water, dus de chemie ervan bepaalt de smaak en de levensduur van het materiaal. Hardheid (calcium, magnesium) en alkaliteit (bicarbonaat) zijn aparte getallen en verdienen elk aparte aandacht.",
+src:[["SCA-waternormen voor zetten en cupping (samenvatting)","https://open-exam-prep.com/study-guides/sca-q-grader/brewing-science-water-chemistry/sca-water-standards"],["Daily Coffee News: A practical water guide for coffee professionals, part I","https://dailycoffeenews.com/2018/08/15/a-practical-water-guide-for-coffee-professionals-part-i/"],["Barista Magazine: How water chemistry affects the taste of coffee","https://www.baristamagazine.com/something-in-the-water-how-water-chemistry-affects-the-taste-of-coffee/"]]},
+{id:"potato-lot",topic:"Bonen behandelen · defecten",title:"De aardappelpartij",place:"Het cuppinglabo van een importeur, gewassen partij uit Rwanda",
+brief:"De partij scoorde prachtig bij het wasstation. Bij de importeur rook één kopje op vijf naar rauwe, pas geschilde aardappel. De koper wil weten wat het is, waar het vandaan kan komen en wat er eerlijk over de oorzaak gezegd kan worden.",
+ex:[
+["A","Cuppingblad",`<h4>Cupping bij aankomst, 5 kopjes</h4><table><tr><th>Kopje</th><th>Notities</th><th>Score</th></tr><tr><td>1</td><td>zwarte thee, rode bes</td><td>86,00</td></tr><tr><td>2</td><td>rode bes, honing</td><td>86,25</td></tr><tr><td>3</td><td>rauwe aardappel, aards, groene erwt</td><td>defect</td></tr><tr><td>4</td><td>zwarte thee, sinaasappel</td><td>85,75</td></tr><tr><td>5</td><td>rode bes, bloemig</td><td>86,00</td></tr></table>`],
+["B","Labo-analyse",`<h4>Analyse vluchtige stoffen (GC-MS)</h4><p>Bonen uit kopje 3 tonen een verhoogd gehalte 2-isopropyl-3-methoxypyrazine in vergelijking met kopjes 1, 2, 4 en 5.</p><p class="lit">Literatuur: Becker e.a. (1987) vonden deze stof ongeveer 30 keer hoger in aangetaste groene Rwandese bonen. Ook 3-isobutyl-2-methoxypyrazine werd ermee in verband gebracht.</p>`],
+["C","Plaaglogboek",`<h4>Plaagopvolging coöperatie</h4><table><tr><th>Sector</th><th>Antestia-wantsen per boom</th><th>Beheer</th></tr><tr><td>A</td><td>laag</td><td>gesnoeid, behandeld</td></tr><tr><td>B</td><td>hoog</td><td>snoei uitgesteld</td></tr></table><p>Partij mengde kersen uit beide sectoren.</p>`],
+["D","Sorteerverslag",`<h4>Sortering droge molen</h4><p>Gesorteerd op dichtheid en kleur. Met de hand uitgelezen. Geen zichtbare defecten gevonden in het exportstaal.</p>`],
+["E","Onderzoekssamenvatting",`<h4>Peer-reviewed studie, 2022</h4><p class="lit">Er is geen bevestigde oorzaak van het aardappeldefect. Kandidaten zijn schimmels, bacteriën, bepaalde chemische stoffen en de Antestia-wants, die kersen kan beschadigen en microben binnenlaten. De wants bestrijden (snoeien, pesticiden) vermindert zowel de wants als het defect. Het treft veel Oost-Afrikaanse landen, in nat verwerkte koffie (Rwanda, Burundi) en droog verwerkte koffie (Congo); geen enkel bewijs koppelt het aan de verwerkingsmethode. Kopers hebben geen doeltreffende manier om aangetaste bonen te herkennen. De wants draagt dezelfde oppervlakte-alkanen (tridecaan, dodecaan, tetradecaan) als aangetaste bonen.</p>`],
+["F","Verslag wasstation",`<h4>Verslag van het wasstation</h4><p>Gewassen. Droge fermentatie 14 uur. 18 dagen gedroogd op verhoogde bedden. Vochtgehalte bij verzending 10,8 %.</p>`]],
+qs:[
+{t:"choice",q:"Welke stof is de chemische merker van dit defect?",o:["2-isopropyl-3-methoxypyrazine","2,4,6-trichlooranisool","trans-2-nonenal","Cafeïne"],a:0,hint:"Ze wordt genoemd in de labo-analyse.",why:"Methoxypyrazines ruiken al bij piepkleine concentraties aards en plantaardig. 2-isopropyl-3-methoxypyrazine is de stof die het meest met het aardappeldefect geassocieerd wordt."},
+{t:"choice",q:"Wat kan de koper eerlijk zeggen over de oorzaak?",o:["De Antestia-wants is de bewezen oorzaak","De oorzaak is niet bevestigd; schade door Antestia en microben zijn de belangrijkste hypotheses, en de wants bestrijden vermindert het defect","Nat verwerken veroorzaakt het","Het ontstaat in de brander"],a:1,hint:"Lees de onderzoekssamenvatting aandachtig. Wat is aangetoond en wat wordt enkel vermoed?",why:"Onderzoek koppelt het defect aan Antestia en aan microben, en de wants bestrijden vermindert het, maar er is geen bevestigde oorzaak. Zowel nat als droog verwerkte koffie wordt getroffen."},
+{t:"choice",q:"Waarom toonde maar één kopje op vijf het defect?",o:["Een klein deel van de afzonderlijke bonen draagt het, dus het verschijnt ongelijk van kopje tot kopje","Het gehemelte van de cupper was moe","Kopje 3 werd heter gezet","De hele partij is even zwaar getroffen"],a:0,hint:"Het sorteerverslag vond niets zichtbaars.",why:"Het defect zit in afzonderlijke bonen die er normaal uitzien, dus het duikt in sommige kopjes op en in andere niet. Daarom ving de sortering (D) het niet op."},
+{t:"ev",q:"Welke drie bewijsstukken koppelen het defect aan zijn merker en aan de belangrijkste hypothese?",a:["B","C","E"],hint:"Eén voor de chemie, één voor het veld, één voor de literatuur.",why:"Het labo (B) noemt de merker, het plaaglogboek (C) toont hoge Antestia-druk in een deel van de aanvoer en de studie (E) schetst wat bekend is. Het verslag van het wasstation (F) is een vals spoor."},
+{t:"choice",x:1,q:"Expert: welke chemische aanwijzing in de studie van 2022 wijst op een verband tussen de Antestia-wants en aangetaste bonen?",o:["De wants draagt dezelfde oppervlakte-alkanen (tridecaan, dodecaan, tetradecaan) als aangetaste bonen","De wants maakt cafeïne aan","Aangetaste bonen bevatten altijd DNA van de wants","De wants leeft enkel op gewassen koffie"],a:0,hint:"Herlees de onderzoekssamenvatting op zoek naar andere stoffen dan pyrazines.",why:"De wants en aangetaste bonen delen oppervlakte-alkanen. Dat is een correlatie, geen bewijs, en daarom blijft de oorzaak officieel onbevestigd."}],
+debrief:"Dit is een lopende onderzoeksvraag. Een zorgvuldige speurder maakt onderscheid tussen wat gemeten is (de stof), wat gecorreleerd is (Antestia, bepaalde schimmels en gisten) en wat bewezen is (de oorzaak nog niet).",
+src:[["Botanical Studies (2022): schimmels gecorreleerd met het aardappeldefect in Rwandese koffie","https://link.springer.com/doi/10.1186/s40529-022-00346-9"],["Thesis Michigan State University: het aardappeldefect in Rwanda","https://d.lib.msu.edu/etd/50010"]]},
+
+{id:"medicinal",topic:"Bonen behandelen · smaakbederf",title:"De medicinale zending",place:"De QC-tafel van een brander, natuurlijk verwerkte partij",
+brief:"Een natuurlijk verwerkte partij ruikt vaag naar een ziekenhuisgang. Alle drie de cuppers noteren jodium, medicinaal, fenolisch. De brander vraagt of een donkerdere branding de partij kan redden.",
+ex:[
+["A","Cuppingnotities",`<h4>QC-cupping</h4><p>Cupper 1: jodium, medicinaal.</p><p>Cupper 2: fenolisch, gips, vlak.</p><p>Cupper 3: medicinaal in de afdronk, erger naarmate het afkoelt.</p>`],
+["B","Labo-analyse",`<h4>Screening op smaakbederf</h4><table><tr><td>Vrijkomend 2,4,6-trichlooranisool (TCA), gezet staal</td><td>12 ng/L</td></tr><tr><td>2,4,6-trichloorfenol (TCP), groene bonen</td><td>aangetroffen</td></tr></table>`],
+["C","Drogen en opslag",`<h4>Drooglogboek van de boerderij</h4><p>Kersen gedroogd op de blote grond. Zware regen op dag 4 tot 6. De zakken lagen daarna drie weken in een vochtige schuur met zichtbare schimmel op de muren voor het transport.</p>`],
+["D","Drempels",`<h4>Waarnemingsdrempels voor TCA in gezette koffie</h4><p class="lit">Orthonasaal (via de neus): ongeveer 8 ng/L. Retronasaal (in de mond): ongeveer 1–2 ng/L. (studie uit 2022)</p>`],
+["E","Notitie branden",`<h4>Notitie uit de literatuur</h4><p class="lit">Branden vermindert TCA met ongeveer 50 %, wat niet volstaat om het defect weg te werken.</p>`],
+["F","Zetwater",`<h4>Zetwater van het labo</h4><p>Koolstofgefilterd. Chloor 0 mg/L.</p>`]],
+qs:[
+{t:"choice",q:"Welke stof zit achter de medicinale toets?",o:["2,4,6-trichlooranisool (TCA)","2-isopropyl-3-methoxypyrazine","Chlorogeenzuur","Ethylacetaat"],a:0,hint:"Kijk naar de labo-screening.",why:"TCA is de meest waarschijnlijke merker van het Rio-defect, omschreven als medicinaal, fenolisch en jodiumachtig. Het is dezelfde stof die kurksmaak in wijn veroorzaakt."},
+{t:"choice",q:"Hoe is het waarschijnlijk ontstaan?",o:["Schimmels die 2,4,6-trichloorfenol omzetten in TCA","Chloor in het zetwater","Insectenbeten op de boom","Aanbranden in de brander"],a:0,hint:"Het labo vond een voorloper in de groene bonen, en de schuur was beschimmeld.",why:"TCA kan ontstaan wanneer draadvormige schimmels trichloorfenol methyleren. TCP samen met TCA wijst op een microbiële oorsprong. Het zetwater bevat geen chloor, dus dat valt af."},
+{t:"num",q:"Als een donkerdere branding TCA met ongeveer 50 % vermindert, welk gehalte zou de koffie dan hebben?",a:6,tol:.15,u:"ng/L",hint:"Halveer het labocijfer.",why:"12 ng/L × 0,5 = 6 ng/L."},
+{t:"choice",q:"Kan een donkerdere branding de partij dan redden?",o:["Nee. 6 ng/L ligt nog ruim boven de retronasale drempel van 1–2 ng/L","Ja. 6 ng/L ligt onder de orthonasale drempel van 8 ng/L","Ja. Branden vernietigt TCA volledig","Enkel met gechloreerd water"],a:0,hint:"Vergelijk je antwoord met beide drempels.",why:"Bij 6 ng/L kan het aroma nog meevallen, maar drinkers proeven TCA in de mond al bij 1–2 ng/L. De 50 % die branden wegneemt, is niet genoeg."},
+{t:"num",x:1,q:"Expert: welk deel van de TCA zou verwijderd moeten worden om 12 ng/L terug te brengen naar 1,5 ng/L, het midden van de retronasale drempel?",a:87.5,tol:.3,u:"%",hint:"(12 − 1,5) ÷ 12 × 100.",why:"(12 − 1,5) ÷ 12 = 87,5 %. Branden verwijdert ongeveer 50 %, lang niet genoeg."}],
+debrief:"Smaakbederf zoals TCA toont waarom de behandeling van groene koffie na de oogst even belangrijk is als de teelt. Drogen boven de grond en de zakken droog houden neemt de omstandigheden weg die de schimmels nodig hebben.",
+src:[["Wetenschappelijke studie (2022): screening op 2,4,6-trichlooranisool in groene Coffea arabica","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9479149/"],["J. Agric. Food Chem. (1990): het Rio-defect (PDF-archief)","https://pages.uoregon.edu/chendon/coffee_literature/old_literature/1990%20J.%20Agric.%20Food%20Chem.,%20Rio%20defect.pdf"]]},
+
+{id:"provenance",topic:"Herkomst · variëteiten",title:"De vervalste herkomst",place:"Een online veiling van groene koffie",
+brief:"Een partij staat te koop als Imperial Geisha. Je klant wil bieden, maar het verhaal klinkt te mooi. Toets elke bewering aan de archieven voor er geld van eigenaar wisselt.",
+ex:[
+["A","Veilingadvertentie",`<h4>Kavel 14: "Imperial Geisha"</h4><p>"Een Japans erfstuk, in 1890 naar Panama gebracht."</p><p>"Kampioen van Best of Panama, 1985."</p><p>"Afstamming geregistreerd via CATIE, Costa Rica."</p>`],
+["B","Verzamelnotitie",`<h4>Veldverzameling, 1936</h4><p>Zaden verzameld door een Britse consul in het Gesha-gebied in het zuidwesten van Ethiopië, bij het Gori Gesha-woud.</p>`],
+["C","Verslag proefstation",`<h4>Onderzoeksstation, Tanzania</h4><p>Materiaal gekweekt in Tengeru (nu Lyamungu) onder de code VC-496.</p>`],
+["D","CATIE-registratie",`<h4>CATIE, Costa Rica</h4><table><tr><td>Ontvangen</td><td>1953, uit Tanzania</td></tr><tr><td>Registratienummer</td><td>T2722</td></tr><tr><td>Gebruik</td><td>verspreid over Midden-Amerika</td></tr></table>`],
+["E","Geschiedenis Panama",`<h4>Panama</h4><p>Geteeld rond Boquete vanaf de jaren 1960. Hacienda La Esmeralda schreef ze in 2004 in voor de wedstrijd Best of Panama, waar ze voor $21/lb verkocht werd.</p>`],
+["F","Prijsarchief",`<h4>Opvallende prijzen, groene koffie</h4><table><tr><td>2004</td><td>$21/lb</td><td>Hacienda La Esmeralda</td></tr><tr><td>2017</td><td>$601/lb</td><td>Esmeralda natural Geisha</td></tr><tr><td>2019</td><td>$1.029/lb</td><td>Elida Natural Geisha, Lamastus Family Estates</td></tr></table>`],
+["G","Over de naam",`<h4>Over de naam</h4><p>De variëteit is genoemd naar het Gesha-gebied in Ethiopië. "Geisha" is een gangbare spelling zonder enig verband met Japan.</p>`]],
+qs:[
+{t:"choice",q:"Welke route klopt met de archieven?",o:["Gori Gesha-woud, Ethiopië → Tanzania → CATIE, Costa Rica → Panama","Japan → Panama → Costa Rica","Jemen → Java → Panama","Ethiopië → CATIE → Tanzania → Panama"],a:0,hint:"Volg de data: 1936, dan Tanzania, dan 1953, dan de jaren 1960.",why:"Verzameld in Ethiopië in 1936, gekweekt in Tanzania als VC-496, in 1953 naar CATIE gestuurd als T2722 en vanaf de jaren 1960 in Panama aangeplant."},
+{t:"multi",q:"Welke beweringen in de advertentie zijn vals?",o:["Een Japans erfstuk","In 1890 naar Panama gebracht","Kampioen Best of Panama in 1985","Afstamming loopt via CATIE"],a:[0,1,2],hint:"Maar één bewering wordt door een bewijsstuk gestaafd.",why:"De naam komt van Gesha in Ethiopië, de zaden werden pas in 1936 verzameld en het debuut op Best of Panama was in 2004. De afstamming via CATIE klopt."},
+{t:"num",q:"Met welke factor steeg de recordprijs van 2004 tot 2019?",a:49,tol:.6,u:"×",hint:"Deel de prijs van 2019 door die van 2004.",why:"$1.029 ÷ $21 = 49 keer."},
+{t:"choice",q:"Welk document weerlegt de bewering over 1890 het meest rechtstreeks?",o:["De verzamelnotitie van 1936","Het prijsrecord van 2019","De notitie over de naam","De veilingprijs van 2004"],a:0,hint:"Wanneer verlieten de zaden Ethiopië?",why:"De zaden werden in 1936 verzameld, dus ze konden in 1890 Panama niet bereikt hebben. De CATIE-registratie van 1953 bevestigt de tijdlijn."},
+{t:"num",x:1,q:"Expert: met hoeveel procent steeg het record van 2017 tot 2019?",a:71.2,tol:.5,u:"%",hint:"(prijs 2019 − prijs 2017) ÷ prijs 2017 × 100.",why:"(1.029 − 601) ÷ 601 = 71,2 %."}],
+debrief:"Herkomstonderzoek betekent onafhankelijke bronnen naast elkaar leggen: verzamelnotities, codes van proefstations, registraties in genenbanken en veilingarchieven. Bronnen verschillen over sommige details van de eerste veilingen in Panama, dus vermeld de bron waarop je steunt.",
+src:[["Wikipedia: Geisha (coffee), geschiedenis en veilingrecords","https://en.wikipedia.org/wiki/Geisha_coffee"],["Barista Magazine: The rise of Gesha","https://baristamagazine.com/rise-gesha"]]},
+{id:"warehouse",topic:"Bonen behandelen · opslag",title:"Het verbleekte magazijn",place:"De voorraadkamer van een brander, 14 maanden na aankomst",
+brief:"Een gewassen partij die bij aankomst 86 scoorde, smaakt nu naar papier en hout. De helft van de zending lag 14 maanden in jutezakken in een vochtig havenmagazijn; de andere helft zat in hermetische binnenzakken. Zoek uit wat er misliep en of de jutehelft nog als specialty grade verkocht mag worden.",
+ex:[
+["A","QC bij aankomst",`<h4>QC bij aankomst</h4><table><tr><td>Vochtgehalte</td><td>11,2 %</td></tr><tr><td>Wateractiviteit</td><td>0,58</td></tr><tr><td>Cuppingscore</td><td>86,0</td></tr></table>`],
+["B","Vandaag: jute",`<h4>QC vandaag, jutezakken</h4><table><tr><td>Vochtgehalte</td><td>12,6 %</td></tr><tr><td>Wateractiviteit</td><td>0,66</td></tr><tr><td>Cuppingscore</td><td>83,0</td></tr><tr><td>Notities</td><td>papierachtig, houtig, verbleekt</td></tr></table>`],
+["C","Vandaag: hermetisch",`<h4>QC vandaag, hermetische binnenzakken</h4><table><tr><td>Vochtgehalte</td><td>11,3 %</td></tr><tr><td>Wateractiviteit</td><td>0,58</td></tr><tr><td>Cuppingscore</td><td>85,5</td></tr></table>`],
+["D","Magazijnlogboek",`<h4>Klimaat in het havenmagazijn</h4><p>Gemiddelde over 14 maanden: 75 % relatieve vochtigheid, 27 °C.</p>`],
+["E","Gradeerstaal",`<h4>Gradering groene koffie, jutepartij, 300 g</h4><table><tr><td>Volledig zwarte bonen (primair defect)</td><td>2</td></tr><tr><td>Quakers in het gebrande staal</td><td>4</td></tr></table>`],
+["F","Gradeernorm",`<h4>SCAA Specialty Grade (FAO-bijlage)</h4><p class="lit">Niet meer dan 5 volledige defecten in 300 g. Geen primaire defecten toegestaan. Geen quakers toegelaten. Vochtgehalte 9–13 %. Minstens één uitgesproken eigenschap in body, smaak, aroma of aciditeit; vrij van fouten en smaakbederf.</p>`],
+["G","Studie wateractiviteit",`<h4>Studie wateractiviteit in groene koffie, 2019</h4><p class="lit">Microbiële groei wordt een zorg boven ongeveer 0,600. Koffies boven 0,610 vertoonden meer bijsmaken en verloren gemiddeld meer punten (−1,53 tegenover −0,96). Vetoxidatie versnelt boven ongeveer 0,450. Aanbevolen opslag: onder 60 % RV bij 65–70 °F. De gangbare grens van 12 % vocht komt overeen met ongeveer 0,624 Aw, wat de auteur wat hoog vindt.</p>`],
+["H","Grafiek",awChart]],
+qs:[
+{t:"choice",q:"Voldoet de jutepartij nog aan SCAA Specialty Grade?",o:["Nee. Ze heeft primaire defecten en quakers","Ja. Het vochtgehalte ligt nog binnen 9–13 %","Ja. Ze heeft minder dan 5 volledige defecten","Nee. Het vochtgehalte ligt boven 13 %"],a:0,hint:"Toets stuk E regel per regel aan stuk F.",why:"Specialty grade laat geen primaire defecten en geen quakers toe. Twee volledig zwarte bonen en vier quakers doen de partij zakken, ook al ligt het vochtgehalte binnen de grenzen."},
+{t:"choice",q:"Welke meting signaleerde het risico dat de vochtnorm miste?",o:["De wateractiviteit steeg van 0,58 naar 0,66","Het vochtgehalte ging boven 13 %","De score zakte onder 80","Het magazijn werd kouder"],a:0,hint:"12,6 % vocht slaagt nog. Wat veranderde er nog?",why:"Het vochtgehalte bleef binnen de norm van 9–13 %, maar de wateractiviteit ging over 0,61, het niveau waarop de studie van 2019 meer bijsmaken en grotere puntenverliezen zag."},
+{t:"num",q:"Hoeveel cuppingpunten verloor de jutehelft meer dan de hermetische helft?",a:2.5,tol:.05,u:"punten",hint:"Bereken elk verlies vanaf 86,0 en trek ze van elkaar af.",why:"Jute verloor 3,0 punten, hermetisch 0,5, dus jute verloor er 2,5 meer."},
+{t:"choice",q:"Beste opslagadvies voor de volgende zending?",o:["Hermetische binnenzakken, bewaard onder 60 % RV bij ongeveer 18–21 °C","Jute, in een warmere ruimte om de bonen te drogen","Jutezakken in een diepvries","Naast de brander voor de warmte"],a:0,hint:"Vergelijk B met C, en lees G.",why:"De hermetische helft behield haar wateractiviteit en score. 65–70 °F is ongeveer 18–21 °C, en onder 60 % RV is wat de studie aanbeveelt."},
+{t:"choice",x:1,q:"Expert: met welke wateractiviteit komt volgens de studie van 2019 de gangbare grens van 12 % vocht ongeveer overeen?",o:["0,450","0,624","0,700","0,800"],a:1,hint:"Het staat in stuk G.",why:"Ongeveer 0,624 Aw, wat de auteur wat hoog vindt, aangezien microbiële groei al vanaf ongeveer 0,600 een zorg wordt."}],
+debrief:"Vochtgehalte en wateractiviteit zijn verschillende metingen. Het vochtgehalte zegt hoeveel water de boon bevat; de wateractiviteit zegt hoe beschikbaar dat water is voor chemische en microbiële veranderingen, en daarom kan ze een risico signaleren dat een vochtnorm mist.",
+src:[["FAO: SCAA-bijlage over gradering van groene koffie","https://www.fao.org/3/X6939E/X6939e13.htm"],["Café Imports (2019): wateractiviteit in groene koffie (PDF-archief)","https://pages.uoregon.edu/chendon/coffee_literature/old_literature/2019%20Cafe%20Imports,%20Water%20Activity.pdf"]]},
+
+{id:"ceylon",topic:"Herkomst · geschiedenis",title:"Het Ceylon-register",place:"Een archief uit de koloniale tijd",
+brief:"Rond 1870 was Ceylon (nu Sri Lanka) een grote koffieproducent. Dertig jaar later waren de koffieplantages bijna verdwenen. Reconstrueer uit het archief wat er gebeurde.",
+ex:[
+["A","Landregister",`<h4>Oppervlakte onder koffie</h4><table><tr><td>1870</td><td>111.400 ha (275.000 acres)</td></tr><tr><td>1900</td><td>4.610 ha (11.392 acres)</td></tr></table>`],
+["B","Brief van een planter",`<h4>Brief van een plantagebeheerder</h4><p>"Er is een oranje stof verschenen aan de onderkant van de bladeren. De bomen laten ze vallen en dragen bijna niets. De mannen noemen het Devastating Emily."</p>`],
+["C","Notitie botanicus",`<h4>Notitie over de ziekte</h4><p>De schimmel Hemileia vastatrix, koffiebladroest. In de twee decennia daarna verspreidde ze zich door de koffie in heel Azië.</p>`],
+["D","Plantagerekeningen",`<h4>Plantagerekeningen, jaren 1880–1890</h4><p>Koffievelden gerooid en opnieuw aangeplant met thee.</p>`],
+["E","Botanische referentie",`<h4>Coffea arabica</h4><p class="lit">Een allotetraploïde: vier kopieën van 11 chromosomen (44 in totaal), uit een kruising tussen Coffea canephora en Coffea eugenioides. Endemisch in de hooglanden van het zuidwesten van Ethiopië, met natuurlijke populaties ook in Zuid-Soedan en Jemen.</p>`],
+["F","Grafiek",ceyChart]],
+qs:[
+{t:"num",q:"Met hoeveel procent daalde de oppervlakte onder koffie van 1870 tot 1900?",a:95.86,tol:.4,u:"%",hint:"(oppervlakte 1870 − oppervlakte 1900) ÷ oppervlakte 1870 × 100.",why:"(111.400 − 4.610) ÷ 111.400 = 95,9 %."},
+{t:"choice",q:"Wat vernietigde de plantages?",o:["Hemileia vastatrix, koffiebladroest","De koffiebessenboorder","De Antestia-wants","Tien jaar droogte"],a:0,hint:"De oranje stof is de aanwijzing.",why:"Bladroest vormt oranje, poederige sporen aan de onderkant van de bladeren. Besmette bomen verliezen bladeren en opbrengst."},
+{t:"choice",q:"Wat verving de koffie op Ceylon?",o:["Thee","Cacao","Enkel rubber","Suikerriet"],a:0,hint:"Kijk in de plantagerekeningen.",why:"De planters schakelden over op thee, dat de landbouw van het eiland zou gaan bepalen."},
+{t:"choice",q:"Welke uitspraak over Coffea arabica is juist?",o:["Het is een allotetraploïde met 44 chromosomen, uit C. canephora × C. eugenioides","Het is een diploïde met 22 chromosomen","Ze komt oorspronkelijk uit Brazilië","Het is een kruising van robusta en liberica"],a:0,hint:"Lees de botanische referentie.",why:"Arabica is een allotetraploïde uit canephora en eugenioides, inheems in de hooglanden van het zuidwesten van Ethiopië."},
+{t:"num",x:1,q:"Expert: controleer het archief. Reken het cijfer voor 1900, 11.392 acres, om naar hectare (1 acre = 0,4047 ha).",a:4610,tol:3,u:"ha",hint:"11.392 × 0,4047.",why:"11.392 × 0,4047 = 4.610 ha, wat overeenkomt met het landregister. Eenheden nakijken is hoe je overschrijffouten in oude archieven opspoort."}],
+debrief:"Bladroest is geen verleden tijd. Een NPR-reportage uit 2018 koppelt de ineenstorting op Ceylon aan de roestuitbraken die toen de Latijns-Amerikaanse koffie bedreigden.",
+src:[["Wikipedia: Coffee production in Sri Lanka","https://en.wikipedia.org/wiki/Coffee_production_in_Sri_Lanka"],["NPR (2018): 150 years ago coffee rust wiped out an empire","https://www.npr.org/sections/thesalt/2018/10/16/649155664/coffee-rust-threatens-latin-american-crop-150-years-ago-it-wiped-out-an-empire"],["Wikipedia: Coffea arabica","https://en.wikipedia.org/wiki/Coffea_arabica"]]},
+{id:"two-batches",topic:"Branden · ontwikkeling",title:"De twee batches",place:"De productievloer van een kleine branderij",
+brief:"Twee batches uit dezelfde zak groene koffie gingen allebei de deur uit met het etiket medium. Klanten noemden de eerste rokerig, bitter en olieachtig, en de tweede grassig, zuur en hooiachtig. De brandlogboeken vertellen het verhaal, als je ze leest als een wetenschapper.",
+ex:[
+["A","Logboek batch 1",`<h4>Brandlogboek, batch 1</h4><table><tr><td>Groen ingeladen</td><td>12,00 kg</td></tr><tr><td>Gebrand eruit</td><td>9,60 kg</td></tr><tr><td>Vergelen</td><td>5:30 bij 165 °C</td></tr><tr><td>First crack</td><td>9:00 bij 196 °C</td></tr><tr><td>Second crack gehoord</td><td>13:10 bij 224 °C</td></tr><tr><td>Lossen</td><td>14:30 bij 228 °C</td></tr></table><p>Oppervlak: olieachtig binnen twee dagen.</p>`],
+["B","Logboek batch 2",`<h4>Brandlogboek, batch 2</h4><table><tr><td>Groen ingeladen</td><td>12,00 kg</td></tr><tr><td>Gebrand eruit</td><td>10,68 kg</td></tr><tr><td>Vergelen</td><td>5:10 bij 165 °C</td></tr><tr><td>First crack</td><td>8:40 bij 196 °C</td></tr><tr><td>Second crack</td><td>niet bereikt</td></tr><tr><td>Lossen</td><td>9:20 bij 199 °C</td></tr></table>`],
+["C","Brandcurves",roastChart],
+["D","Brandreferentie",`<h4>Brandfasen (benaderende boontemperaturen)</h4><table><tr><td>Einde droging, bonen worden geel</td><td>ongeveer 165 °C</td></tr><tr><td>First crack, begin van een zeer lichte branding</td><td>ongeveer 196 °C</td></tr><tr><td>Second crack</td><td>ongeveer 224 °C</td></tr><tr><td>Full City / Vienna / French</td><td>225 / 230 / 240 °C</td></tr></table><p class="lit">Bonen verliezen doorgaans 15–18 % van hun massa, vooral water, terwijl hun volume ongeveer verdubbelt.</p>`],
+["E","Studie gewichtsverlies",`<h4>Brandgraad en gewichtsverlies (gepubliceerde studie)</h4><table><tr><td>Licht-medium</td><td>12 %</td></tr><tr><td>Medium</td><td>12 %</td></tr><tr><td>Matig donker</td><td>16 %</td></tr><tr><td>Zeer donker</td><td>20 %</td></tr></table>`],
+["F","Studie ontgassing",`<h4>CO₂ vrijgegeven door hele bonen over 400 u (studie 2017)</h4><table><tr><td>Lichte branding</td><td>2,5–2,8 mg/g</td></tr><tr><td>Medium branding</td><td>4,7–6,6 mg/g</td></tr><tr><td>Donkere branding</td><td>8,5–11,9 mg/g</td></tr></table><p class="lit">Donkerdere brandingen geven meer gas vrij, en sneller. Tot 75 % van het ingesloten gas ontsnapt tijdens het malen en de eerste 90 seconden erna.</p>`],
+["G","Verpakkingsnota",`<h4>Verzendnota</h4><p>Zakken van batch 1 stonden binnen een dag bol; ventielen sisten. Zakken van batch 2 bleven plat.</p>`]],
+qs:[
+{t:"num",q:"Hoeveel procent van zijn massa verloor batch 1?",a:20,tol:.1,u:"%",hint:"(groen − gebrand) ÷ groen × 100.",why:"(12,00 − 9,60) ÷ 12,00 = 20 %, het cijfer dat de studie geeft voor zeer donkere brandingen."},
+{t:"num",q:"En batch 2?",a:11,tol:.1,u:"%",hint:"Dezelfde formule met 10,68 kg.",why:"(12,00 − 10,68) ÷ 12,00 = 11 %, lichter dan het cijfer van 12 % dat de studie voor licht-medium geeft."},
+{t:"choice",q:"Wat gebeurde er echt met batch 1?",o:["Ze ging voorbij second crack tot een zeer donkere branding","Het was een schoolvoorbeeld van een medium branding","Ze was onderontwikkeld","Ze werd gebakken op een te lage temperatuur"],a:0,hint:"Vergelijk haar lostemperatuur en gewichtsverlies met de referenties.",why:"Second crack bij 224 °C, lossen bij 228 °C (tussen Full City en Vienna) en 20 % gewichtsverlies wijzen allemaal op zeer donker, wat past bij rokerig, bitter en olieachtig."},
+{t:"choice",q:"Wat verklaart het best het grassige, zure kopje van batch 2?",o:["Ze werd 40 seconden na first crack gelost bij 199 °C, nauwelijks in een zeer lichte branding","Ze werd te donker gebrand","De groene koffie was anders","Ze ontgaste te veel"],a:0,hint:"Hoelang na first crack kwam ze eruit, en bij welke temperatuur?",why:"First crack markeert pas het begin van een zeer lichte branding. 40 seconden later lossen bij 199 °C, met 11 % gewichtsverlies, laat de branding zeer licht voor iets dat als medium verkocht wordt."},
+{t:"choice",x:1,q:"Expert: waarom stonden de zakken van batch 1 bol en bleven die van batch 2 plat?",o:["Donkerdere brandingen bevatten meer CO₂ en geven het sneller vrij","Olie verdampt en blaast de zak op","Lichte brandingen nemen lucht op","De ventielen van batch 2 waren defect"],a:0,hint:"Lees de ontgassingsstudie.",why:"Donkere brandingen gaven 8,5–11,9 mg/g CO₂ vrij tegenover 2,5–2,8 mg/g voor licht, en sneller, dus de donkere zakken bliezen eerst op."}],
+debrief:"De brandgraad is meetbaar: lostemperatuur, gewichtsverlies en het moment van de cracks controleren elkaar. Etiketten zoals medium betekenen weinig als ze niet aan getallen gekoppeld zijn.",
+src:[["Wikipedia: Coffee roasting, brandfasen en temperaturen","https://en.wikipedia.org/wiki/Coffee_roasting"],["Open-access studie over brandgraad, met gegevens over gewichtsverlies (PMC)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7914306"],["Smrke e.a. (2017): ontgassing van gebrande koffie via tijdsopgeloste gravimetrie (PDF)","https://digitalcollection.zhaw.ch/bitstream/11475/12175/2/2017_Smrke-etal_Roasted-coffe-degassing-time-resolved-gravimetry.pdf"]]},
+{id:"wrong-label",topic:"Verwerking · na de oogst",title:"Het verkeerde etiket",place:"De staalkamer van een koper van groene koffie",
+brief:"Een partij die als gewassen verkocht wordt, smaakt naar aardbeienconfituur en rode wijn, met een zware body en weinig helderheid. De verkoper zweert dat ze gewassen is. De eigen archieven van de boerderij zeggen iets anders. Zoek uit hoe ze echt verwerkt werd.",
+ex:[
+["A","Specificaties verkoper",`<h4>Offerteblad, partij 7</h4><table><tr><td>Proces</td><td>Gewassen</td></tr><tr><td>Vochtgehalte</td><td>11,0 %</td></tr><tr><td>Oogst</td><td>dit seizoen</td></tr></table>`],
+["B","Boerderijdagboek",`<h4>Verwerkingsdagboek, partij 7</h4><p>Dag 1: kersen in water gelegd, drijvers verwijderd. Rijpe kersen in hun geheel op verhoogde bedden gelegd.</p><p>Dag 2–23: overdag elk uur gekeerd, 's nachts en bij regen afgedekt.</p><p>Dag 24: gedroogde kersen gepeld. Vochtgehalte 11 %.</p>`],
+["C","Watermeter",`<h4>Watermeter natte molen</h4><p>Partij 7: geen water gebruikt na de vlottank. Ontpulper en fermentatietanks niet gebruikt.</p>`],
+["D","Cuppingnotities",`<h4>Cupping van de koper</h4><p>Aardbei, bosbes, wijnig. Zware body. Weinig helderheid. Zoet.</p>`],
+["E","Verwerkingsgids",`<h4>Verwerkingsmethodes</h4><table><tr><th>Methode</th><th>Wat er gebeurt</th></tr><tr><td>Gewassen</td><td>Ontpulpt; slijmlaag verwijderd door 8–50 u te fermenteren in tanks; gespoeld; gedroogd tot 10–12 % vocht. Proeft zuiver met meer aciditeit.</td></tr><tr><td>Natuurlijk</td><td>Hele kersen 2–4 weken gedroogd, daarna gepeld. Risico op schimmel en overfermentatie. Proeft zoet, fruitig, soms wijnig.</td></tr><tr><td>Honey</td><td>Ontpulpt, gedroogd met de slijmlaag erop. Yellow: minste slijmlaag. Red: meer. Black: zo goed als alles.</td></tr></table>`],
+["F","Tweede partij",`<h4>Verwerkingsdagboek, partij 8 (als black honey gelabeld)</h4><p>Kersen ontpulpt. Alle slijmlaag erop gelaten. Gedroogd op verhoogde bedden, vaak gekeerd.</p>`],
+["G","Wedstrijdarchief",`<h4>Archief: World Barista Championship 2015</h4><p>Winnaar Sasa Sestic (Australië) gebruikte Sudan Rume van Finca Las Nubes, Colombia. Zijn koffie voor de cappuccino was voor 50 % natuurlijk verwerkt en voor 50 % gewassen met koolzuurmaceratie.</p>`]],
+qs:[
+{t:"choice",q:"Welk proces beschrijft het boerderijdagboek?",o:["Natuurlijk","Gewassen","Honey","Wet-hulled"],a:0,hint:"Werden de kersen ontpulpt voor het drogen?",why:"Hele kersen die meer dan drie weken op bedden drogen en daarna gepeld worden: dat is het natuurlijke proces."},
+{t:"ev",q:"Welke bewijsstukken spreken het etiket gewassen tegen?",a:["B","C","D"],hint:"Eén verslag van de stappen, één van het materiaal, één van de smaak.",why:"Het dagboek (B) beschrijft een natuurlijke verwerking, de watermeter (C) toont dat ontpulper en tanks nooit draaiden, en het kopje (D) past bij het natuurlijke profiel in de gids."},
+{t:"choice",q:"Is partij 8 terecht als black honey gelabeld?",o:["Ja. Ontpulpt met zo goed als alle slijmlaag erop is black honey","Nee. Het zou yellow honey moeten zijn","Nee. Ontpulpte koffie is altijd gewassen","Nee. Het is een natuurlijke"],a:0,hint:"Bekijk de honey-graden in de gids.",why:"Honey-graden worden bepaald door hoeveel slijmlaag erop blijft. Alles erop gelaten is black honey."},
+{t:"num",q:"Hoeveel dagen droogde partij 7, en valt dat binnen het bereik van de gids voor natuurlijke koffie? Geef het aantal dagen.",a:23,tol:.1,u:"dagen",hint:"Van dag 1 tot het pellen op dag 24: tel de droogdagen in het dagboek.",why:"Droogdag 1 tot 23: 23 dagen, binnen het bereik van 2–4 weken (14–28 dagen) voor natuurlijke koffie."},
+{t:"choice",x:1,q:"Expert: wat staat er in het archief over de koffie van het World Barista Championship 2015?",o:["Sudan Rume uit Colombia, half natuurlijk en half gewassen met koolzuurmaceratie","Een Geisha uit Panama, volledig gewassen","Een Keniaanse SL28, honey verwerkt","Een Ethiopische landrace, enkel natuurlijk"],a:0,hint:"Stuk G.",why:"De cappuccinokoffie van Sestic was Sudan Rume van Finca Las Nubes, Colombia, 50 % natuurlijk en 50 % gewassen met koolzuurmaceratie, een techniek uit de wijnbouw."}],
+debrief:"Verwerking laat vingerafdrukken na in de archieven (stappen, water, materiaal) en in het kopje. Als een etiket en de archieven elkaar tegenspreken, vertrouw dan de archieven en controleer met een cupping.",
+src:[["Coffee Chronicler: gewassen, natuurlijke en honey-verwerking","https://coffeechronicler.com/washed-natural-honey-processing/"],["Sprudge (2015): Sasa Sestic wint het World Barista Championship","https://sprudge.com/sasa-sestic-of-australia-wins-the-2015-world-barista-championship-75365.html"]]},
+
+{id:"gushing-shot",topic:"Espresso · pucwetenschap",title:"De spuitende shot",place:"Een drukke espressobar tijdens de ochtendspits",
+brief:"Hetzelfde recept, dezelfde molen, totaal verschillende shots. Eén liep in 14 seconden en smaakte tegelijk zuur en bitter. De eigenaar wil tegen morgen een oplossing. Meet, vergelijk en vind het lek in de puck.",
+ex:[
+["A","Shotlogboek",`<h4>Shotlogboek, recept 18 g erin, 36 g eruit</h4><table><tr><th>Shot</th><th>In</th><th>Uit</th><th>Tijd</th><th>TDS</th></tr><tr><td>1</td><td>18,0 g</td><td>36,0 g</td><td>14 s</td><td>8,0 %</td></tr><tr><td>2</td><td>18,0 g</td><td>36,2 g</td><td>31 s</td><td>10,0 %</td></tr><tr><td>3</td><td>18,0 g</td><td>36,0 g</td><td>19 s</td><td>9,0 %</td></tr></table>`],
+["B","Shottijden",shotChart],
+["C","Puckinspectie",`<h4>Gebruikte puck, shot 1</h4><p>Gaatjes en een natte barst aan één rand. Elders droge, vaste koffie. Klonters gezien in de filter voor het tampen.</p>`],
+["D","Videonotitie",`<h4>Bodemloze portafilter, shot 1</h4><p>Binnen 3 seconden spuiten straaltjes zijwaarts aan één kant. De straal wordt aan die kant vroeg bleek.</p>`],
+["E","Voorbereiding",`<h4>Voorbereiding barista</h4><p>Gemalen koffie klontert. Geen verdeeltool gebruikt. Tampen vaak scheef.</p>`],
+["F","INEI-norm",`<h4>Gecertificeerde Italiaanse espresso (INEI)</h4><table><tr><td>Dosis</td><td>7 ± 0,5 g</td></tr><tr><td>Volume in de kop</td><td>25 ± 2,5 ml</td></tr><tr><td>Water aan de uitloop</td><td>88 ± 2 °C</td></tr><tr><td>Druk</td><td>9 ± 1 bar</td></tr><tr><td>Tijd</td><td>25 ± 5 s</td></tr></table>`],
+["G","Onderzoek",`<h4>Cameron e.a. (2020), Matter</h4><p class="lit">Bij een zeer fijne maalstand wordt de doorstroming door het koffiebed ongelijk, en wordt de extractieopbrengst lager en minder reproduceerbaar. Iets grover malen met minder koffie gaf een gelijkaardige extractie met meer consistentie. In een cafétest over 27.850 dranken bespaarde 25 % minder dosis $0,13 per drank, met shottijden rond 14 s.</p>`]],
+qs:[
+{t:"num",q:"Extractieopbrengst van shot 1?",a:16,tol:.1,u:"%",hint:"EY = TDS × massa drank ÷ dosis.",why:"8,0 × 36,0 ÷ 18,0 = 16 %."},
+{t:"num",q:"Extractieopbrengst van shot 2?",a:20.11,tol:.1,u:"%",hint:"Gebruik 36,2 g eruit.",why:"10,0 × 36,2 ÷ 18,0 = 20,1 %."},
+{t:"choice",q:"Wat gebeurde er bij shot 1?",o:["Channeling: water schoot door barsten, overextraheerde een paar kanalen en onderextraheerde de rest","De maling was te fijn","Het water was te heet","De bonen waren oud"],a:0,hint:"Bekijk de puck en de video samen.",why:"Gaatjes, een natte barst, zijstraaltjes en elders droge koffie betekenen dat het water een paar makkelijke wegen nam. Die wegen overextraheren (bitter) terwijl het grootste deel van het bed nauwelijks extraheert (zuur), en de totale EY is laag."},
+{t:"choice",q:"Wat moet de bar eerst oplossen?",o:["Klonters breken, gelijkmatig verdelen en recht tampen","Veel fijner malen om de shot te vertragen","De druk verhogen naar 12 bar","22 g koffie gebruiken"],a:0,hint:"De voorbereidingsnotities noemen drie problemen.",why:"Klonters, geen verdeling en scheef tampen zorgen voor ongelijke dichtheid, en dat geeft channeling. Veel fijner malen kan de doorstroming nog ongelijker maken, zoals de studie van 2020 vond."},
+{t:"choice",x:1,q:"Expert: als je de dosis buiten beschouwing laat, welke shots vallen binnen het INEI-venster van 25 ± 5 s?",o:["Geen enkele","Enkel shot 2","Shots 2 en 3","Alle drie"],a:0,hint:"Het venster loopt van 20 tot 30 seconden. Kijk goed naar de randen.",why:"Shot 2 liep 31 s en shot 3 liep 19 s, allebei net buiten 20–30 s. En de cafétest van 2020 toont dat een snelle tijd op zich geen slechte shot betekent: het gaat om een gelijkmatige doorstroming en de extractie die je meet."}],
+debrief:"Espresso is een filtratieprobleem: water volgt de weg van de minste weerstand. Een gelijkmatige dichtheid in de puck is even belangrijk als de maalstand, en de cijfers van de refractometer zeggen meer dan de klok.",
+src:[["Cameron e.a. (2020), Systematically improving espresso (open-access versie)","https://www.osti.gov/pages/servlets/purl/1973594"],["Wikipedia: Espresso, parameters van de INEI-gecertificeerde espresso","https://en.wikipedia.org/wiki/Espresso"]]},
+{id:"sludgy-press",topic:"Techniek · French press",title:"De modderige press",place:"De keuken van een B&B",
+brief:"Gasten zeggen dat de ontbijtkoffie modderig en korrelig is, met een bittere laatste slok. De eigenaar houdt vol dat ze de gepubliceerde French press-techniek van James Hoffmann volgen. Vergelijk wat ze doen met wat de techniek zegt.",
+ex:[
+["A","Methode eigenaar",`<h4>Hoe de eigenaar zet</h4><table><tr><td>Koffie</td><td>30 g, medium-grof</td></tr><tr><td>Water</td><td>500 g, net gekookt</td></tr><tr><td>Trekken</td><td>4 minuten</td></tr><tr><td>Korst</td><td>gebroken met een lepel</td></tr><tr><td>Afscheppen</td><td>niet gedaan</td></tr><tr><td>Na het breken van de korst</td><td>meteen helemaal stevig naar beneden gedrukt</td></tr></table>`],
+["B","De techniek",`<h4>The Ultimate French Press Technique</h4><p class="k">Zoals gepubliceerd door James Hoffmann (video, 2016) en samengevat door Honest Coffee Guide</p><table><tr><td>Verhouding</td><td>30 g koffie op 500 g water, medium-grove maling</td></tr><tr><td>Water</td><td>net van de kook, alles erin gegoten in ongeveer 10 s</td></tr><tr><td>Trekken</td><td>ongeveer 4 minuten</td></tr><tr><td>Dan</td><td>de korst breken met een lepel</td></tr><tr><td>Dan</td><td>het schuim en de drijvende koffiedik afscheppen met twee lepels</td></tr><tr><td>Dan</td><td>minstens 5 en tot 8 minuten wachten terwijl de koffiedik zakt</td></tr><tr><td>Tot slot</td><td>de stamper enkel tot aan het oppervlak laten zakken; niet naar beneden drukken, dan uitschenken</td></tr></table><p>Doel: een zuiver kopje zonder bezinksel.</p>`],
+["C","Feedback gasten",`<h4>Opmerkingen bij het ontbijt</h4><p>"Korrelig onderaan het kopje."</p><p>"Modderige textuur, en de laatste slok was bitter."</p>`],
+["D","Kopjescontrole",`<h4>Controle van de kopjes na de service</h4><p>Een laagje fijne koffiedik van ongeveer 2 mm in elk leeg kopje. Drijvend schuim gezien bij het eerste uitschenken.</p>`],
+["E","Notitie molen",`<h4>Molen</h4><p>Al een jaar dezelfde medium-grove stand. Maalschijven vorige lente vervangen.</p>`]],
+qs:[
+{t:"choice",q:"Welke stap van de techniek sloeg de eigenaar over, waardoor schuim en drijvende koffiedik in de kan blijven?",o:["Afscheppen met twee lepels","De korst breken","Net gekookt water gebruiken","De koffie wegen"],a:0,hint:"Vergelijk stuk A regel per regel met stuk B.",why:"Na het breken van de korst schept de techniek het schuim en de drijvende koffiedik af. De eigenaar breekt de korst maar schept nooit af, wat past bij het schuim bij het eerste uitschenken."},
+{t:"choice",q:"Waarvoor dient de wachttijd van 5–8 minuten na het afscheppen?",o:["De koffiedik naar de bodem laten zakken voor het uitschenken","Meer cafeïne extraheren","De koffie laten afkoelen tot drinktemperatuur","De korst opnieuw laten vormen"],a:0,hint:"Lees wat er tijdens die wachttijd met de koffiedik gebeurt.",why:"De techniek wacht terwijl de koffiedik zakt, zodat die onderaan blijft bij het uitschenken. De eigenaar drukt meteen, dus de fijne deeltjes zweven nog."},
+{t:"choice",q:"Hoe gebruikt de techniek de stamper?",o:["Enkel tot aan het oppervlak laten zakken, niet naar beneden drukken","Hard naar beneden drukken om smaak eruit te persen","Halfweg drukken en dan optillen","Helemaal niet gebruiken"],a:0,hint:"Zie de laatste regel van stuk B.",why:"De stamper gaat enkel tot het oppervlak. Hem door koffiedik drukken die net gezakt is, woelt die weer op, het omgekeerde van wat het wachten bereikt."},
+{t:"num",q:"Welke zetverhouding gebruikt de techniek, in gram koffie per liter water?",a:60,tol:.5,u:"g/L",hint:"30 g ÷ 0,5 L.",why:"30 g ÷ 0,5 L = 60 g/L, de bovengrens van het SCA-bereik van 50–60 g/L uit zaak 1."},
+{t:"num",x:1,q:"Expert: hoeveel minuten verstrijken er bij de kortste wachttijd ongeveer tussen het opgieten van het water en het uitschenken van de koffie?",a:9,tol:.5,u:"minuten",hint:"Trektijd plus de minimale bezinktijd.",why:"Ongeveer 4 minuten trekken plus minstens 5 minuten bezinken: ongeveer 9 minuten, langer dan de meeste press-routines, en de versie van de eigenaar duurde maar 4."}],
+debrief:"Bron van de techniek: de French press-methode in deze zaak is die van James Hoffmann, uit zijn video The Ultimate French Press Technique (2016). Het spel citeert zijn gepubliceerde methode en is niet met hem verbonden of door hem goedgekeurd.",
+src:[["James Hoffmann: The Ultimate French Press Technique (YouTube, 2016)","https://www.youtube.com/watch?v=st571DYYTR8"],["Honest Coffee Guide: samenvatting van het recept","https://honestcoffeeguide.com/brew-recipes/james-hoffmann-french-press/"]]},
+{id:"slow-cone",topic:"Techniek · V60-pour-over",title:"De trage kegel",place:"De keuken van een thuisbarista",
+brief:"Een vriend probeerde de V60-techniek van James Hoffmann na te doen. Het doorlopen duurde meer dan vijf minuten, de koffie smaakte bitter en droog met een zuur randje, en er zaten droge klonters in de bloom. Vind elke afwijking van de gepubliceerde methode.",
+ex:[
+["A","Zetlogboek",`<h4>Zetlogboek van de vriend</h4><table><tr><td>Koffie</td><td>30 g, veel fijner gemalen dan medium-fijn</td></tr><tr><td>Water</td><td>500 g in totaal</td></tr><tr><td>Bloom</td><td>30 g water, niet gewalst, 45 s</td></tr><tr><td>Hoofdscheut</td><td>alle 470 g in één keer vanaf 0:45</td></tr><tr><td>Roeren of walsen</td><td>niet</td></tr><tr><td>Doorlopen klaar</td><td>5:10</td></tr></table>`],
+["B","De techniek",`<h4>The Ultimate V60 Technique</h4><p class="k">Zoals gepubliceerd door James Hoffmann (video, 2019) en op de site van Hario</p><table><tr><td>Verhouding</td><td>30 g koffie, 500 g water, medium-fijn</td></tr><tr><td>Water</td><td>zo heet mogelijk, vooral voor lichte brandingen</td></tr><tr><td>Voorbereiding</td><td>het papier spoelen met net gekookt water; een kuiltje maken in de gemalen koffie</td></tr><tr><td>0:00</td><td>bloom met 60 g (2 × het koffiegewicht), walsen tot alles gelijkmatig gemengd is</td></tr><tr><td>0:45</td><td>opgieten tot 300 g binnen 30 s</td></tr><tr><td>1:15</td><td>opgieten tot 500 g binnen 30 s, iets zachter</td></tr><tr><td>1:45</td><td>één keer roeren met de klok mee, één keer tegen de klok in; even laten doorlopen, dan zacht walsen</td></tr><tr><td>Doel</td><td>doorlopen klaar rond 3:30</td></tr></table><p>Waarom: de bloom moet alle gemalen koffie gelijkmatig bevochtigen; twee getimede scheuten houden het bed heet, want een vollere kegel houdt de temperatuur beter vast. Temperatuur en filterpapier beïnvloeden allebei de doorloopsnelheid.</p>`],
+["C","Proefnotities",`<h4>Proefnotities</h4><p>Bitter en drogend in de afdronk, met een zuur randje. Droge klonters gemalen koffie zichtbaar tijdens de bloom.</p>`],
+["D","Materiaalcheck",`<h4>Controle van het materiaal</h4><table><tr><td>Waterkoker</td><td>ingesteld op 85 °C</td></tr><tr><td>Papieren filter</td><td>niet gespoeld</td></tr><tr><td>Weegschaal</td><td>nauwkeurig</td></tr></table>`],
+["E","Fotonotitie",`<h4>Na het zetten</h4><p>Een ring gemalen koffie hoog tegen de papieren wanden.</p>`]],
+qs:[
+{t:"num",q:"Hoeveel bloomwater gebruikt de techniek voor 30 g koffie?",a:60,tol:.1,u:"g",hint:"Twee keer het koffiegewicht.",why:"2 × 30 g = 60 g. De vriend gebruikte 30 g, de helft."},
+{t:"choice",q:"Waarvoor dient het walsen na het bloomwater?",o:["Alle gemalen koffie gelijkmatig bevochtigen","De slurry afkoelen","Het doorlopen versnellen","De fijne deeltjes verwijderen"],a:0,hint:"Lees de regel 'Waarom' in de techniek.",why:"De bloom moet elk deeltje gelijkmatig bevochtigen, en het walsen mengt de slurry. Dat overslaan, met te weinig water, gaf de droge klonters uit stuk C."},
+{t:"choice",q:"Waarom verdeelt de techniek het hoofdwater over twee getimede scheuten?",o:["Om het koffiebed heet te houden, want een vollere kegel houdt de temperatuur beter vast","Om tijd te winnen","Om de koffie sterker te maken","Omdat de kegel geen 500 g kan bevatten"],a:0,hint:"Het staat in stuk B.",why:"Opgieten tot 300 g en daarna tot 500 g houdt de kegel voller en het bed heter tijdens het zetten."},
+{t:"multi",q:"Welke hiervan wijken af van de gepubliceerde techniek?",o:["Bloom met 30 g water","Niet walsen na de bloom","Al het resterende water in één scheut","Waterkoker op 85 °C","30 g koffie op 500 g water","Papieren filter niet gespoeld","Veel fijner malen dan medium-fijn"],a:[0,1,2,3,5,6],hint:"Maar één ervan klopt met de techniek.",why:"Alles behalve de verhouding 30 g op 500 g wijkt af van de methode: de helft van het bloomwater, niet walsen, één scheut, kouder water, ongespoeld papier en een veel fijnere maling."},
+{t:"num",x:1,q:"Expert: hoeveel seconden liep het doorlopen uit boven het doel van de techniek?",a:100,tol:1,u:"s",hint:"Zet 5:10 en 3:30 om naar seconden.",why:"5:10 is 310 s en 3:30 is 210 s, dus 100 s te lang. Een veel fijnere maling vertraagt de doorstroming, en de techniek vermeldt dat temperatuur en filterpapier ook de doorloopsnelheid veranderen."}],
+debrief:"Bron van de techniek: de V60-methode in deze zaak is die van James Hoffmann, uit zijn video The Ultimate V60 Technique (2019), ook gepubliceerd op de site van Hario, waarvan hij merkambassadeur is. Het spel citeert zijn gepubliceerde methode en is niet met hem verbonden of door hem goedgekeurd.",
+src:[["James Hoffmann: The Ultimate V60 Technique (YouTube, 2019)","https://www.youtube.com/watch?v=AI4ynXzkSQo"],["Hario USA: James Hoffmann's Ultimate V60 Technique","https://www.hario-usa.com/blogs/recipes-and-more-from-friends/james-hoffmann-uitimate-v60-technique"]]},
+
+{id:"dripping-press",topic:"Techniek · AeroPress",title:"De druppelende press",place:"Een kantoorkeuken",
+brief:"Twee collega's zetten AeroPress-koffie elk op hun manier. De ene draait hem ondersteboven en morste ooit alles over het aanrecht. Bij de andere druppelt de koffie in de tas voor het trekken voorbij is, en ze smaakt slap. Beslecht de discussie met de gepubliceerde AeroPress-techniek van James Hoffmann.",
+ex:[
+["A","Collega 1",`<h4>Collega 1, omgekeerd</h4><table><tr><td>Koffie</td><td>11 g</td></tr><tr><td>Water</td><td>200 g, net gekookt</td></tr><tr><td>Methode</td><td>zetter ondersteboven, op 2:00 op de tas omgedraaid</td></tr><tr><td>Incident</td><td>zetter schoof uit elkaar bij het omdraaien; koffie gemorst</td></tr></table>`],
+["B","Collega 2",`<h4>Collega 2, rechtop</h4><table><tr><td>Koffie</td><td>11 g</td></tr><tr><td>Water</td><td>200 g, net gekookt</td></tr><tr><td>Stamper</td><td>niet ingebracht tijdens het trekken</td></tr><tr><td>Doorgedruppeld voor 2:00</td><td>ongeveer 40 g</td></tr><tr><td>Drukken</td><td>hard, ongeveer 5 s</td></tr></table>`],
+["C","De techniek",`<h4>The Ultimate AeroPress Technique</h4><p class="k">Zoals gepubliceerd door James Hoffmann (video, aflevering 3, april 2021)</p><table><tr><td>Koffie</td><td>11 g, iets fijner dan medium</td></tr><tr><td>Water</td><td>200 g, net gekookt</td></tr><tr><td>Filter</td><td>in het dopje; spoelen of voorverwarmen niet nodig</td></tr><tr><td>Zetten</td><td>rechtop: koffie erin, water opgieten zodat alle koffie nat wordt</td></tr><tr><td>0:00</td><td>timer starten, de stamper ongeveer 1 cm in de bovenkant steken</td></tr><tr><td>2:00</td><td>zacht walsen</td></tr><tr><td>2:30</td><td>zacht helemaal naar beneden drukken (ongeveer 30 s)</td></tr><tr><td>Donkerdere brandingen</td><td>meer koffie, grovere maling, kouder water, tot 90 °C voor zeer donker</td></tr></table>`],
+["D","Verslag",`<h4>Brian's Coffee Spot (2021), over de techniek</h4><p class="lit">Hoffmann vond dat rechtop zetten even goede resultaten geeft als omgekeerd, en omgekeerd zetten houdt het risico in dat de AeroPress uit elkaar valt. De stamper erin zetten en een beetje terugtrekken maakt een gedeeltelijk vacuüm dat het doordruppelen stopt. Doordrukken tot het sissen voegt ongeveer 6 g vloeistof toe en gaf geen merkbaar verschil.</p>`],
+["E","Kantoornota",`<h4>Briefje op de koelkast</h4><p>Bonen van deze week: een zeer donkere branding. Iedereen zet nog altijd met kokend water en 11 g.</p>`]],
+qs:[
+{t:"choice",q:"Hoe voorkomt de techniek dat koffie doordruppelt tijdens het trekken, zonder om te keren?",o:["De stamper ongeveer 1 cm erin steken, wat een gedeeltelijk vacuüm vasthoudt","Twee papieren filters gebruiken","Het water heel traag opgieten","Een grovere maling gebruiken"],a:0,hint:"Kijk naar de stap op 0:00 en het verslag.",why:"Met de stamper ongeveer 1 cm erin houdt een gedeeltelijk vacuüm het water boven de filter. Collega 2 sloeg dat over en verloor ongeveer 40 g te vroeg in de tas; die trok korter en smaakte slap."},
+{t:"choice",q:"Is de omgekeerde methode nodig voor deze techniek?",o:["Nee. Rechtop gaf even goede resultaten, en omkeren houdt het risico in dat de zetter uit elkaar valt","Ja. Rechtop druppelt altijd","Ja. Omkeren extraheert meer","Enkel voor lichte brandingen"],a:0,hint:"Lees het verslag.",why:"Hoffmann vond rechtop even goed als omgekeerd, en omkeren voegt het risico toe dat collega 1 overkwam."},
+{t:"num",q:"Hoeveel seconden duurt de hele techniek, van het starten van de timer tot het einde van het drukken?",a:180,tol:2,u:"s",hint:"Trekken, wachten na het walsen, dan drukken.",why:"2:00 trekken, 30 s na het walsen en 30 s drukken: 180 s, of 3 minuten."},
+{t:"choice",q:"Moet je stoppen met drukken wanneer de AeroPress begint te sissen?",o:["Niet nodig: doordrukken voegt ongeveer 6 g toe en gaf geen merkbaar verschil","Ja, altijd, anders wordt het bitter","Ja, het sissen betekent dat de filter gescheurd is","Nee, en je moet zo snel mogelijk drukken"],a:0,hint:"Het verslag gaat over het sissen.",why:"Doordrukken tot het sissen voegde ongeveer 6 g toe en geen merkbaar verschil, dus druk zacht helemaal door. Snel drukken is ook niet de techniek: die mikt op ongeveer 30 s."},
+{t:"choice",x:1,q:"Expert: hoe moet het kantoor zich aanpassen aan de zeer donkere branding?",o:["Meer koffie, een grovere maling en kouder water gebruiken, tot ongeveer 90 °C","Minder koffie en een fijnere maling gebruiken","5 minuten trekken met kokend water","Een tweede filter toevoegen"],a:0,hint:"De techniek heeft een regel over donkerdere brandingen.",why:"Voor donkerdere brandingen verhoogt de techniek de dosis, maakt ze de maling grover en verlaagt ze de watertemperatuur, tot 90 °C voor zeer donkere koffie."}],
+debrief:"Bron van de techniek: de AeroPress-methode in deze zaak is die van James Hoffmann, uit zijn video The Ultimate AeroPress Technique (aflevering 3, 2021). Het spel citeert zijn gepubliceerde methode en is niet met hem verbonden of door hem goedgekeurd.",
+src:[["James Hoffmann: The Ultimate AeroPress Technique (YouTube, 2021)","https://www.youtube.com/watch?v=j6VlT_jUVPc"],["Brian's Coffee Spot (2021): AeroPress revisited, over de techniek","https://www.brian-coffee-spot.com/2021/10/09/making-coffee-at-home-aeropress-revisited"]]},
+{id:"clogged-clever",topic:"Techniek · Clever Dripper",title:"De verstopte kegel",place:"Een koffieclub aan de universiteit",
+brief:"De koffieclub zet met een Clever Dripper, de plastic kegel met een stopklep. Het doorlopen kruipt voorbij de drie minuten en de filter verstopt soms. Bij één lid kwam de koffie slap uit nadat hij 'even de kleur controleerde'. Zoek uit hoe het toestel werkt en wat de gepubliceerde techniek anders doet.",
+ex:[
+["A","Clublogboek",`<h4>Zetlogboek van de club</h4><table><tr><td>Koffie</td><td>18 g, medium-fijn, eerst erin</td></tr><tr><td>Water</td><td>300 g, op de koffie gegoten</td></tr><tr><td>Trekken</td><td>2:30</td></tr><tr><td>Dan</td><td>op de tas gezet om te laten doorlopen</td></tr><tr><td>Doorlopen</td><td>gemiddeld 3:05; deze week twee verstopte filters</td></tr></table>`],
+["B","Logboek van een lid",`<h4>De koffie van één lid</h4><p>Op 1:00 zette hij de dripper op zijn mok om "de kleur te controleren". Er begon koffie in de mok te lopen, dus tilde hij hem er weer af. De koffie smaakte slap en dun.</p>`],
+["C","Toestelfiche",`<h4>Hoe de Clever Dripper werkt</h4><p class="lit">Een klep in de bodem houdt het water tegen. Zet je de dripper op een tas of kan, dan gaat de klep open en loopt de koffie eruit. Hij gebruikt filters in Melitta-stijl en werkt ook met V60-papier; hij bestaat in twee maten. Een papier van maat 2 kan hoogstens ongeveer 18 g koffie en 300 ml water bevatten.</p>`],
+["D","De techniek",`<h4>The Ultimate Clever Dripper Technique</h4><p class="k">Zoals gepubliceerd door James Hoffmann (video)</p><table><tr><td>Voorbereiding</td><td>het papier spoelen met heet water</td></tr><tr><td>Volgorde</td><td>eerst 300 g water, dan 18 g medium-fijne koffie, en roeren</td></tr><tr><td>0:00–2:00</td><td>trekken</td></tr><tr><td>2:00</td><td>de korst breken (roeren of walsen)</td></tr><tr><td>2:30</td><td>op de kan zetten om te laten doorlopen</td></tr><tr><td>Doorlopen</td><td>ongeveer 1 minuut, afhankelijk van maling en koffie</td></tr></table>`],
+["E","Verslag",`<h4>Brian's Coffee Spot (2021), drie maanden eerst water</h4><p class="lit">Met eerst koffie duurde het doorlopen 2–3 minuten en verstopte het soms. Met eerst water duurde het doorlopen meestal minder dan een minuut, soms ongeveer 45 seconden, zonder verstopte filters in drie maanden. Waarom het sneller doorloopt, is onduidelijk. Water net van de kook is prima, omdat je niet op de koffie giet.</p>`],
+["F","Een verwant",`<h4>Hario Switch</h4><p>Een aangepaste V60 die werkt als pour-over of als immersiezetter: laten trekken, dan de schakelaar omzetten om de koffie vrij te laten. Glazen kom, siliconen voet; maat 02 geeft ongeveer 200 ml.</p>`]],
+qs:[
+{t:"choice",q:"Wat opent de klep van de Clever Dripper?",o:["Hem op een tas of kan zetten","Een knop aan het handvat","Waterdruk na 2 minuten","Het deksel optillen"],a:0,hint:"Lees de toestelfiche.",why:"De klep gaat open wanneer de dripper op een tas of kan staat. Van de tas af blijft ze dicht, dus je kunt hem verplaatsen zonder lekken."},
+{t:"choice",q:"Waarom was de koffie van het lid slap?",o:["Hem op 1:00 op de mok zetten opende de klep, dus liep er vroeg koffie uit die korter trok","Het water was te heet","Hij gebruikte V60-papier","De klep was kapot"],a:0,hint:"Combineer stuk B en C.",why:"Op de mok zetten opende de klep. Een deel van de koffie liep er na één minuut uit in plaats van de volle tijd te trekken."},
+{t:"choice",q:"Wat verandert de techniek dat de club niet doet?",o:["Eerst water, dan koffie: loopt naar verluidt in ongeveer een minuut door zonder verstoppen, al is het onduidelijk waarom","Eerst koffie, dan water, traag opgegoten","Langer trekken, 5 minuten","Twee papieren filters"],a:0,hint:"Vergelijk A met D en E.",why:"De techniek doet het water voor de koffie erin. Het verslag zag het doorlopen dalen van 2–3 minuten naar minder dan één, zonder verstoppingen, en noteert dat de reden onduidelijk is."},
+{t:"num",q:"Welke verhouding gebruikt de techniek, in gram per liter?",a:60,tol:.5,u:"g/L",hint:"18 g ÷ 0,3 L.",why:"18 ÷ 0,3 = 60 g/L, dezelfde verhouding als de French press, de V60 en de SCA-referentie in eerdere zaken."},
+{t:"choice",x:1,q:"Expert: hoe verschilt de Hario Switch van de Clever Dripper?",o:["Het is een aangepaste V60 die de koffie vrijlaat wanneer je een schakelaar omzet, niet wanneer je hem op een tas zet","Hij heeft geen filter","Het is een drukzetter","Hij werkt enkel als pour-over"],a:0,hint:"Stuk F.",why:"Beide laten trekken en dan doorlopen, maar de Switch is een aangepaste V60-kegel met een handmatige schakelaar, terwijl de klep van de Clever opengaat wanneer hij op een tas staat."}],
+debrief:"Bron van de techniek: de methode met eerst water in deze zaak is die van James Hoffmann, uit zijn video The Ultimate Clever Dripper Technique. Het spel citeert zijn gepubliceerde methode en is niet verbonden met of goedgekeurd door hem, Clever of Hario.",
+src:[["James Hoffmann: The Ultimate Clever Dripper Technique (YouTube)","https://www.youtube.com/watch?v=RpOdennxP24"],["Brian's Coffee Spot (2021): Clever Dripper revisited","https://www.brian-coffee-spot.com/2021/03/13/making-coffee-at-home-clever-dripper-revisited/"],["Coffee Chronicler: review van de Clever Dripper","https://coffeechronicler.com/gear/manual-brewing/review-of-the-clever-coffee-dripper/"],["Hario USA: Switch immersion dripper","https://hario-usa.com/products/switch-immersion-dripper"]]},
+{id:"wobbly-pour",topic:"Materiaal · zwanenhalswaterkoker",title:"De wiebelende straal",place:"Een keuken thuis",
+brief:"Een thuisbarista giet V60's met een gewone elektrische waterkoker met een brede tuit, hoog gehouden voor 'meer beweging'. De straal breekt en spat, en de koffie komt slap en ongelijk uit. Ze denken eraan de bekendste pour-overwaterkoker voor thuis te kopen, de Hario V60 Buono. Zoek uit wat de fysica zegt en wat de waterkoker echt kan bevatten.",
+ex:[
+["A","Zetlogboek",`<h4>Zetlogboek thuis</h4><table><tr><td>Waterkoker</td><td>elektrisch, brede tuit</td></tr><tr><td>Giethoogte</td><td>hoog boven de kegel</td></tr><tr><td>Straal</td><td>breekt in druppels en spat voor hij landt</td></tr><tr><td>Kopje</td><td>slap, ongelijk van keer tot keer</td></tr><tr><td>Gepland gebruik</td><td>500 g zetwater + 200 g om het papier te spoelen</td></tr></table>`],
+["B","Fiche waterkoker",`<h4>Hario V60 Buono Drip Kettle (VKB-120HSV)</h4><p class="k">Productfiche van de fabrikant, Hario USA</p><table><tr><td>Opgegeven inhoud</td><td>1,2 L</td></tr><tr><td>Praktische inhoud</td><td>800 mL</td></tr><tr><td>Afmetingen</td><td>274 × 144 × 147 mm</td></tr><tr><td>Behuizing</td><td>roestvrij staal; handvat uit fenolhars</td></tr><tr><td>Tuit</td><td>smal, om hoeveelheid en snelheid van het gieten te regelen</td></tr><tr><td>Gemaakt in</td><td>Japan</td></tr></table>`],
+["C","Fysicastudie",`<h4>Park, Young &amp; Mathijssen, <i>Physics of Fluids</i>, april 2025</h4><p class="k">University of Pennsylvania; bericht door AIP (8 apr 2025) en Penn Today (10 apr 2025)</p><p class="lit">Het team filmde het gieten in transparante silicagel in een glazen kegel. Een hogere straal mengt het bed sterker, zolang de straal laminair (glad) blijft. Van te hoog gegoten breekt de straal in druppels die lucht meevoeren, wat de extractie kan verminderen. Met een dikkere straal gaven hogere scheuten sterkere koffie; met een dunnere straal bleef de extractie op alle hoogtes even hoog. Een zwanenhalswaterkoker helpt de straal laminair te houden. De "lawine"-menging van de gemalen koffie kan sterkere koffie geven met minder bonen.</p>`],
+["D","Wat er niet in staat",`<h4>Leesnotitie</h4><p>De publieke samenvattingen van de studie geven geen gietsnelheid in gram per seconde en testen of rangschikken geen merken waterkokers.</p>`]],
+qs:[
+{t:"choice",q:"Waarom schaadt van hoog gieten met een brekende straal de koffie van deze thuisbarista?",o:["De straal breekt in druppels die lucht meevoeren, wat de extractie kan verminderen","De hoogte koelt het water af tot onder 80 °C","Hoog gieten overextraheert altijd","De filter scheurt"],a:0,hint:"Stuk C, het deel over een te grote hoogte.",why:"Hoger gieten helpt alleen zolang de straal laminair blijft. Zodra hij in druppels breekt, wordt er lucht meegevoerd en kan de extractie dalen."},
+{t:"choice",q:"Wat doet de smalle zwanenhalstuit volgens het bewijs?",o:["Helpt de straal laminair te houden en laat je hoeveelheid en snelheid van het gieten regelen","Verwarmt water sneller","Filtert chloor","Verhoogt het kookpunt"],a:0,hint:"Combineer B en C.",why:"Hario vermeldt de smalle tuit om hoeveelheid en snelheid te regelen; het Penn-team zegt dat een zwanenhals helpt de straal laminair te houden."},
+{t:"num",q:"Welk deel van de opgegeven inhoud van de Buono is zijn praktische inhoud?",a:66.7,tol:1,u:"%",hint:"800 ÷ 1.200.",why:"800 mL ÷ 1.200 mL = 66,7 %. Reken op 800 mL, niet op 1,2 L."},
+{t:"choice",q:"Volstaat één vulling van de Buono voor de geplande 500 g zetwater plus 200 g spoelwater?",o:["Ja: 700 g past binnen de praktische inhoud van 800 mL","Nee: daarvoor is 1,2 L nodig","Alleen als het water koud is","Nee: de praktische inhoud is 500 mL"],a:0,hint:"Stuk A tegenover stuk B. 1 g water is ongeveer 1 mL.",why:"500 + 200 = 700 g, ongeveer 700 mL, wat binnen de praktische inhoud van 800 mL past."},
+{t:"multi",x:1,q:"Expert: welke uitspraken worden door het bewijs gestaafd?",o:["Hogere scheuten mengen sterker zolang de straal laminair blijft","Met een dunnere straal bleef de extractie op alle giethoogtes even hoog","Met een dikkere straal gaven hogere scheuten sterkere koffie","De studie geeft een beste gietsnelheid in gram per seconde","De studie toont dat de Buono de beste waterkoker is","Lawinemenging kan sterkere koffie geven met minder bonen"],a:[0,1,2,5],hint:"Stuk D zegt wat de studie niet behandelde.",why:"Vier uitspraken komen rechtstreeks uit de studie. Ze geeft geen gietsnelheid en rangschikt geen waterkokers (stuk D)."}],
+debrief:"De fysica komt van Park, Young en Mathijssen (2025). De gegevens over de waterkoker komen uit de eigen productfiche van Hario. Het spel is niet verbonden met of goedgekeurd door Hario of de University of Pennsylvania.",
+src:[["Penn Today (10 apr 2025): For a better cup of coffee, look to physics","https://penntoday.upenn.edu/news/penn-sas-physics-better-cup-coffee"],["AIP Publishing (apr 2025): Coffee too weak? Try this","https://publishing.aip.org/publications/latest-content/coffee-too-weak-try-this/"],["Park, Young & Mathijssen (2025), Physics of Fluids: Pour-over coffee, mixing by a water jet impinging on a granular bed with avalanche dynamics","https://www.ebsco.com/articles/nutrition-and-dietetics/26f3288d-d334-524d-9741-197bf217a6e9/pour-over-coffee-mixing-by-a-water-jet-impinging-on-a-granular-bed-with-avalanche-dynamics"],["Hario USA: V60 Buono Drip Kettle","https://www.hario-usa.com/products/v60-buono-drip-kettle"]]},
+{id:"uneven-grounds",topic:"Materiaal · molens",title:"De ongelijke maling",place:"Een gedeelde kantoorkeuken",
+brief:"De kantoorkoffie schommelt van dun tot scherp. Niemand timet de messenmolen: sommigen drukken een paar seconden, anderen houden de knop bijna een minuut ingedrukt. Het café beneden gebruikt molens met maalschijven en zegt dat het in de loop van de dag fijner maalt. Verklaar beide met het onderzoek.",
+ex:[
+["A","Keukennotities",`<h4>Notities kantoorkeuken</h4><table><tr><td>Molen</td><td>messenmolen, geen timer</td></tr><tr><td>Maaltijd</td><td>alles tussen ongeveer 5 s en 45 s</td></tr><tr><td>Kopjes</td><td>kort gemalen: dun; lang gemalen: scherp en sterk</td></tr><tr><td>Café beneden</td><td>molens met maalschijven; "we malen fijner in de loop van de dag"</td></tr></table>`],
+["B","Studie messenmolen",`<h4>Murray &amp; Laredo, <i>Journal of Food Research</i>, 2015</h4><p class="k">Enkel messenmolen; maaltijden van 1,5 tot 84 s</p><table><tr><td>Bij 84 s</td><td>de meeste deeltjes 75–300 µm; ongeveer 4 % onder 75 µm</td></tr><tr><td>Massaverlies bij het zetten</td><td>van ongeveer 4 % (ongemalen) tot meer dan 27 %</td></tr><tr><td>Cafeïne bij 42 s</td><td>ongeveer 3,5× de waarde bij 1,5 s; meer dan 2× de waarde bij 5 s</td></tr></table>`],
+["C","Referentie maalschijven",`<h4>Molen met maalschijven</h4><p class="lit">Een molen met maalschijven maakt deeltjes van een gelijkmatige grootte, bepaald door de afstand tussen de twee maalvlakken. Hij verwarmt de gemalen koffie minder dan een messenmolen.</p>`],
+["D","Koudestudie",`<h4>Uman e.a., <i>Scientific Reports</i>, 2016</h4><p class="k">EK43-molen met maalschijven, doses van 20 g, bonen op vier temperaturen</p><table><tr><th>Boontemp.</th><th>99 % van de deeltjes kleiner dan</th></tr><tr><td>−196 °C</td><td>61 µm</td></tr><tr><td>−79 °C</td><td>63 µm</td></tr><tr><td>−19 °C</td><td>73 µm</td></tr><tr><td>20 °C</td><td>70 µm</td></tr></table><p class="lit">Koudere bonen gaven een smallere verdeling en een kleinere gemiddelde grootte; de modus daalde 31 % van kamertemperatuur tot −196 °C. De auteurs opperen dat opwarmende maalschijven kunnen verklaren waarom cafés in de loop van de dag fijner malen.</p>`],
+["E","Vergelijking maalschijven",`<h4>Barista Hustle: deeltjesgrootte van molens met maalschijven</h4><table><tr><td>EK43</td><td>modus 295 µm</td></tr><tr><td>Robur</td><td>gemiddelde 460 µm; modus 567 µm</td></tr></table><p class="lit">Fines (de kleinste deeltjes) extraheren makkelijker.</p>`]],
+qs:[
+{t:"choice",q:"Wat bepaalt de deeltjesgrootte in een molen met maalschijven?",o:["De afstand tussen de twee maalschijven","Hoelang je de knop indrukt","De herkomst van de boon","De grootte van de bonenbak"],a:0,hint:"Stuk C.",why:"Maalschijven maken gelijkmatige deeltjes, bepaald door de afstand. Een messenmolen heeft geen afstand, dus de grootte hangt af van hoelang hij draait (stuk B)."},
+{t:"choice",q:"Waarom smaakt lang gemalen koffie uit de messenmolen hier scherp en sterk?",o:["Langer malen maakt meer fijne deeltjes, en massaverlies en cafeïne-extractie stijgen","Het mes geeft een metaalsmaak","Lang malen koelt de koffie af","De bonen worden oud tijdens het malen"],a:0,hint:"Stuk B, dan de regel over fines in E.",why:"Bij Murray & Laredo gaf langer malen fijnere deeltjes; het massaverlies steeg van ongeveer 4 % tot meer dan 27 % en de cafeïne bij 42 s was ongeveer 3,5× de waarde bij 1,5 s. Fines extraheren makkelijker."},
+{t:"num",q:"Met de verhouding uit de studie: als 1,5 s malen 20 mg cafeïne gaf, hoeveel zou 42 s malen ongeveer geven?",a:70,tol:4,u:"mg",hint:"20 × 3,5.",why:"20 mg × 3,5 = 70 mg. Alleen al de maaltijd verandert het kopje sterk, dus time de messenmolen of gebruik maalschijven."},
+{t:"choice",q:"Waarom zou het café beneden in de loop van de dag fijner malen?",o:["De auteurs van de koudestudie opperen dat opwarmende maalschijven grover malen, dus zetten barista's de stand fijner","Bonen zijn 's middags ouder","Klanten willen later sterkere koffie","Maalschijven slijten tegen de avond"],a:0,hint:"Laatste regel van stuk D.",why:"Koudere bonen maalden fijner en gelijkmatiger. Uman e.a. opperen dat opwarmende maalschijven kunnen verklaren waarom cafés in de loop van de dag fijner malen."},
+{t:"multi",x:1,q:"Expert: welke uitspraken worden door het bewijs gestaafd?",o:["Molens met maalschijven verwarmen de gemalen koffie minder dan messenmolens","Koudere bonen gaven een smallere verdeling en een kleinere gemiddelde grootte","Langer malen met een messenmolen deed het massaverlies stijgen van ongeveer 4 % tot meer dan 27 %","Fines extraheren makkelijker","Messenmolens maken gelijkmatige deeltjes","De 99 %-grens was het kleinst bij 20 °C"],a:[0,1,2,3],hint:"Bekijk de 99 %-kolom in D: welke temperatuur heeft het kleinste getal?",why:"De eerste vier komen uit C, D, B en E. Messen maken geen gelijkmatige deeltjes, en de kleinste grens was 61 µm bij −196 °C, niet bij 20 °C (70 µm)."}],
+debrief:"Alle waarden komen uit de vermelde studies en referenties. De hier genoemde molenmakers (Mahlkönig EK43, Mazzer Robur, Hario) zijn niet met het spel verbonden.",
+src:[["Murray & Laredo (2015), Journal of Food Research 4(1):77, doi 10.5539/jfr.v4n1p77","https://doi.org/10.5539/jfr.v4n1p77"],["Uman e.a. (2016), Scientific Reports: The effect of bean origin and temperature on grinding roasted coffee","https://pmc.ncbi.nlm.nih.gov/articles/PMC4834475/"],["Wikipedia: Burr mill","https://en.wikipedia.org/wiki/Burr_mill"],["Barista Hustle: vergelijking deeltjesgrootte van molens","https://www.baristahustle.com/"]]},
+{id:"europe-trip",topic:"Cafés · Europa",title:"De Europese koffieroute",place:"Een reisbureau, december 2026",
+brief:"Een klant wil een Europese citytrip rond koffie die nu uitstekend is, niet beroemd om zijn verleden. Hij heeft een kortlijst en denkt aan een weekend in de Benelux. Toets elke stop aan de ranglijsten en vakverslagen van 2026, en bewaar de koffiebars die je goed vindt in je reislijst met de knoppen + Reis.",
+ex:[
+["A","Europe's 100 Best 2026",`<h4>Europe's 100 Best Coffee Shops 2026 (eerste editie)</h4><p class="k">Bekendgemaakt op 25 juni 2026 op World of Coffee Brussels · bericht door Bean Scene (6 jul 2026) en Time Out London (30 jun 2026)</p><table><tr><th>#</th><th>Koffiebar</th><th>Stad</th></tr>${[[1,"Tim Wendelboe","Oslo"],[2,"Gota Coffee Experts","Wenen"],[3,"Nomad Frutas Selectas","Barcelona"],[4,"Tanat","Parijs"],[5,"Coffeewerk + Press","Galway"],[10,"La Cabra Nordhavn","Kopenhagen"],[12,"Rosslyn Coffee","Londen"],[17,"Espresso Embassy","Boedapest"],[19,"Ditta Artigianale","Milaan"],[20,"MOK Coffee","Brussel"],[21,"The Miners","Praag"],[23,"Bouche","Brussel"],[26,"Orioli","Lissabon"],[42,"Andy Roasters","Antwerpen"],[60,"Uncommon Cafe","Amsterdam"],[83,"Wide Awake","Brussel"],[93,"Fuku","Amsterdam"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table><p class="hint">Rosslyn is de hoogste Engelse notering en heeft negen vestigingen in de City of London (Time Out).</p>`],
+["B","Wereldranglijst 2026",`<h4>The World's 100 Best Coffee Shops 2026</h4><p class="k">Gepubliceerd in februari 2026; wereld-#1 Onyx Coffee Lab, Rogers, Arkansas</p><table><tr><th>Koffiebar</th><th>Wereldrang</th></tr><tr><td>Tim Wendelboe, Oslo</td><td>2</td></tr><tr><td>Gota Coffee Experts, Wenen</td><td>7</td></tr><tr><td>Tanat, Parijs</td><td>10</td></tr><tr><td>Nomad, Barcelona</td><td>16</td></tr><tr><td>La Cabra Risteri, Kopenhagen</td><td>49</td></tr><tr><td>MOK, Brussel</td><td>67</td></tr><tr><td>Bouche, Brussel</td><td>75</td></tr></table>`],
+["C","Verslag Brussel",`<h4>Barista Magazine: koffie in Brussel + topzaken (2026, voor World of Coffee)</h4><p class="lit">Ongeveer 90 specialty-koffiezaken in Brussel. MOK brandt sinds 2012 en heeft drie Belgische bars; de eerste is in Leuven; nadruk op seizoensgebondenheid, traceerbaarheid en kleine batches. Bouche (geopend in 2021) combineert nauwkeurig zetten met Belgische patisserie. Jackie in Sint-Gillis opende in 2021. Wide Awake heeft drie koffiebars.</p>`],
+["D","Antwerpen + Amsterdam",`<h4>Vakverslagen</h4><p class="lit">Barista Magazine, Antwerpen: de hoofdzaak van Andy Coffee Roasters op het Antwerpse Zuid is ingericht als een diner uit de jaren 1950. Mede-eigenaar van Rush Rush Simon Derutter is tweevoudig Belgisch AeroPress-kampioen.</p><p class="lit">European Coffee Trip, Amsterdam (pagina bijgewerkt op 15 dec 2026): DAK Coffee Roasters Showroom staat vermeld als winnaar van 2025.</p>`],
+["E","Reisatlas",function(){return tripAtlas([["Tim Wendelboe","Oslo","Europa #1, wereld #2 (2026)"],["Gota Coffee Experts","Wenen","Europa #2, wereld #7 (2026)"],["Nomad Frutas Selectas","Barcelona","Europa #3, wereld #16 (2026)"],["Tanat","Parijs","Europa #4, wereld #10 (2026)"],["La Cabra Nordhavn","Kopenhagen","Europa #10 (2026)"],["Rosslyn Coffee","Londen","Europa #12 (2026)"],["MOK Coffee","Brussel","Europa #20, wereld #67 (2026)"],["Bouche","Brussel","Europa #23, wereld #75 (2026)"],["Wide Awake","Brussel","Europa #83 (2026)"],["Andy Roasters","Antwerpen","Europa #42 (2026)"],["Rush Rush","Antwerpen","Verslag Barista Magazine"],["Uncommon Cafe","Amsterdam","Europa #60 (2026)"],["Fuku","Amsterdam","Europa #93 (2026)"],["DAK Coffee Roasters Showroom","Amsterdam","European Coffee Trip, winnaar 2025"]])}]],
+qs:[
+{t:"choice",q:"Welke koffiebar stond in 2026 bovenaan de eerste Europe's 100 Best-lijst?",o:["Tim Wendelboe, Oslo","Gota Coffee Experts, Wenen","Rosslyn Coffee, Londen","MOK Coffee, Brussel"],a:0,hint:"Stuk A, rang 1.",why:"Tim Wendelboe in Oslo was #1 in Europa, bekendgemaakt op World of Coffee Brussels op 25 juni 2026."},
+{t:"num",q:"Op welke plaats stond Tim Wendelboe op de wereldlijst van 2026?",a:2,tol:0,u:"",hint:"Stuk B.",why:"#2 in de wereld in februari 2026, na Onyx Coffee Lab in Arkansas."},
+{t:"multi",q:"Plan het Beneluxweekend: welke stops staan op de Europese lijst van 2026?",o:["MOK Coffee, Brussel","Bouche, Brussel","Andy Roasters, Antwerpen","Uncommon Cafe, Amsterdam","Tanat, Parijs","Gota Coffee Experts, Wenen"],a:[0,1,2,3],hint:"De Benelux is België, Nederland en Luxemburg. Kijk elke stad na in stuk A.",why:"MOK (#20), Bouche (#23), Andy Roasters (#42) en Uncommon Cafe (#60) staan op de lijst en liggen in België of Nederland. Tanat en Gota staan hoger, maar liggen in Frankrijk en Oostenrijk."},
+{t:"choice",q:"Welke Brusselse koffiebar combineert nauwkeurig zetten met Belgische patisserie?",o:["Bouche","MOK Coffee","Wide Awake","Jackie"],a:0,hint:"Stuk C.",why:"Barista Magazine beschrijft Bouche, geopend in 2021, zo. De zaak staat #23 in Europa en #75 in de wereld."},
+{t:"multi",x:1,q:"Expert: welke uitspraken worden door de bewijsstukken gestaafd?",o:["MOK brandt sinds 2012 en de eerste bar is in Leuven","Rosslyn heeft negen vestigingen in de City of London","De Antwerpse hoofdzaak van Andy Coffee Roasters is ingericht als een diner uit de jaren 1950","De Europese lijst werd in juni 2026 bekendgemaakt op World of Coffee Brussels","Tim Wendelboe ligt in Kopenhagen","Europe's 100 Best bestaat sinds 2015"],a:[0,1,2,3],hint:"Kijk de stadsnamen na en de woorden 'eerste editie'.",why:"De eerste vier staan in stuk A, C en D. Tim Wendelboe ligt in Oslo, en 2026 was de eerste editie van de lijst."}],
+debrief:"De ranglijsten zijn zoals gepubliceerd in 2026; een ranglijst is geen live controle dat een koffiebar open is. Kijk de openingsuren na voor je vertrekt. Geen enkele vermelde koffiebar is met het spel verbonden.",
+src:[["Bean Scene (6 jul 2026): Norwegian café crowned best in Europe","https://www.beanscenemag.com.au/norwegian-cafe-crowned-best-in-europe/"],["Time Out London (30 jun 2026): Europe's best coffee shops, Rosslyn","https://www.timeout.com/london/news/europes-best-coffee-shop-london-rosslyn-063026"],["Barista Magazine (2026): koffiegeschiedenis van Brussel + topzaken","https://www.baristamagazine.com/a-look-at-brussels-coffee-history-top-shops-to-visit-in-the-city/"],["Barista Magazine: 4 cool cafés in Antwerp","https://www.baristamagazine.com/4-cool-cafes-in-antwerp-belgium/"],["European Coffee Trip: Amsterdam","https://europeancoffeetrip.com/amsterdam/"],["Time Out (feb 2026): two UK coffee shops among the world's best","https://www.timeout.com/uk/news/two-uk-coffee-shops-best-cafes-in-the-world-2026-021726"]]},
+{id:"asia-trip",topic:"Cafés · Japan & Taiwan",title:"De Aziatische tussenstop",place:"Een reisbureau, december 2026",
+brief:"Een klant heeft een week, verdeeld over Japan en Taiwan, en wil de koffiebars waar koffiemensen nu over praten: kampioenbarista's, proefmenu's, best gerangschikte branders. Sorteer het bewijs en bewaar je keuzes in de reislijst.",
+ex:[
+["A","Azië op de wereldlijst",`<h4>Time Out Asia (19 feb 2026): 14 Aziatische koffiebars op The World's 100 Best Coffee Shops 2026</h4><table><tr><th>Koffiebar</th><th>Stad</th><th>Wereld</th></tr><tr><td>Ult Coffee</td><td>Osaka</td><td>24</td></tr><tr><td>Koffee Mameya Kakeru</td><td>Tokio</td><td>28</td></tr><tr><td>Coffee Sind</td><td>Taipei</td><td>36</td></tr><tr><td>KEEP Coffee Roastery</td><td>Kaohsiung</td><td>46</td></tr><tr><td>Tomorrow Coffee Roasters</td><td>Taichung</td><td>57</td></tr><tr><td>Coffee Stopover Black</td><td>Taichung</td><td>78</td></tr></table><p class="lit">Ult werd opgericht door Boram Um, wereldkampioen barista 2023. Taiwan heeft vier zaken op de lijst.</p>`],
+["B","Notitie Tokio",`<h4>Time Out Tokyo (26 feb 2026): Koffee Mameya Kakeru</h4><p class="lit">Proefmenu's (cold brew, melkbereiding, filter, espresso), of een kopje gezet van de boon naar keuze.</p>`],
+["C","Gids Taipei",`<h4>Sprudge-gids voor koffie in Taipei (18 mei 2026)</h4><p class="lit">Simple Kaffa: geisha tot NT$1.500 per kopje. Normal Coffee gebruikt in Taiwan geteelde bonen uit Alishan. The Folks is een eenmanszaak met zes zitplaatsen.</p>`],
+["D","Kampioenen",`<h4>Kampioenenlijst</h4><table><tr><td>Simple Kaffa, Taipei</td><td>Berg Wu, wereldkampioen barista 2016</td></tr><tr><td>VWI by CHADWANG, Taipei</td><td>Chad Wang, wereldkampioen World Brewers Cup 2017; geopend in 2018</td></tr><tr><td>Ult Coffee, Osaka</td><td>Boram Um, wereldkampioen barista 2023</td></tr></table><p class="k">Taipei Travel (2023); Time Out Asia (2026)</p>`],
+["E","Reisatlas",function(){return tripAtlas([["Ult Coffee","Osaka","Wereld #24 (2026); oprichter WBC-kampioen 2023"],["Koffee Mameya Kakeru","Tokio","Wereld #28 (2026); proefmenu's"],["Coffee Sind","Taipei","Wereld #36 (2026)"],["KEEP Coffee Roastery","Kaohsiung","Wereld #46 (2026)"],["Tomorrow Coffee Roasters","Taichung","Wereld #57 (2026)"],["Coffee Stopover Black","Taichung","Wereld #78 (2026)"],["Simple Kaffa","Taipei","Berg Wu, WBC 2016; Sprudge 2026"],["VWI by CHADWANG","Taipei","Chad Wang, World Brewers Cup 2017"],["Normal Coffee","Taipei","Bonen uit Alishan; Sprudge 2026"],["The Folks","Taipei","Zes zitplaatsen; Sprudge 2026"]])}]],
+qs:[
+{t:"choice",q:"Welke Japanse koffiebar op de wereldlijst van 2026 werd opgericht door een wereldkampioen barista?",o:["Ult Coffee, Osaka","Koffee Mameya Kakeru, Tokio","Coffee Sind, Taipei","The Folks, Taipei"],a:0,hint:"Stuk A of D.",why:"Ult Coffee (#24) werd opgericht door Boram Um, wereldkampioen barista 2023."},
+{t:"num",q:"Hoeveel Taiwanese koffiebars haalden de wereldlijst van 2026?",a:4,tol:0,u:"",hint:"Tel de Taiwanese steden in stuk A.",why:"Coffee Sind, KEEP, Tomorrow en Coffee Stopover Black: vier."},
+{t:"choice",q:"De klant heeft één dag in Taichung. Welke twee gerangschikte koffiebars passen?",o:["Tomorrow Coffee Roasters en Coffee Stopover Black","Coffee Sind en KEEP","Simple Kaffa en The Folks","Ult en Kakeru"],a:0,hint:"Filter stuk A op stad.",why:"Tomorrow (#57) en Coffee Stopover Black (#78) liggen allebei in Taichung."},
+{t:"num",q:"Hoeveel kost een kopje geisha bij Simple Kaffa maximaal, volgens Sprudge?",a:1500,tol:0,u:"NT$",hint:"Stuk C.",why:"Tot NT$1.500 per kopje (Sprudge, mei 2026)."},
+{t:"multi",x:1,q:"Expert: welke koffiebars zijn verbonden aan een wereldkampioen koffie?",o:["Ult Coffee","Simple Kaffa","VWI by CHADWANG","The Folks","Normal Coffee","Koffee Mameya Kakeru"],a:[0,1,2],hint:"Enkel stuk D.",why:"Boram Um (WBC 2023), Berg Wu (WBC 2016) en Chad Wang (World Brewers Cup 2017). De andere zijn bekend om andere dingen, niet om kampioenstitels."}],
+debrief:"Ranglijsten en prijzen zijn zoals gepubliceerd in 2026. Kijk openingsuren en prijzen na voor je vertrekt. Geen enkele vermelde koffiebar is met het spel verbonden.",
+src:[["Time Out Asia (19 feb 2026): 14 Asian cafés make the global list","https://www.timeout.com/asia/news/worlds-100-best-coffee-shops-2026-14-asian-cafes-make-the-global-list-021926"],["Time Out Tokyo (26 feb 2026): Japan lands two spots","https://www.timeout.com/tokyo/news/japan-lands-two-spots-on-the-worlds-100-best-coffee-shops-list-for-2026-022626"],["Sprudge (2026): gids voor koffie in Taipei","https://sprudge.com/the-sprudge-guide-to-coffee-in-taipei-taiwan-990483.html"],["Taipei Travel (2023): artikel over koffie","https://www.travel.taipei/en/pictorial/article/47972"]]},
+{id:"aus-trip",topic:"Cafés · Australië",title:"De flat-whiteroute",place:"Een reisbureau, december 2026",
+brief:"Een klant die naar Australië vliegt, wil de koffiebars die nu het best gerangschikt zijn, in Sydney, Melbourne en daarbuiten. Gebruik de lijst van 2026 en de kampioenenlijst om de route te plannen, en bewaar je stops in de reislijst.",
+ex:[
+["A","Australië op de wereldlijst",`<h4>Time Out (17 feb 2026): zeven Australische koffiebars op The World's 100 Best Coffee Shops 2026</h4><table><tr><th>Wereld</th><th>Koffiebar</th><th>Stad</th></tr><tr><td>4</td><td>Only Coffee Project, Crows Nest</td><td>Sydney</td></tr><tr><td>5</td><td>Toby's Estate</td><td>Sydney</td></tr><tr><td>13</td><td>Beta Coffee, Surry Hills</td><td>Sydney</td></tr><tr><td>27</td><td>Proud Mary</td><td>Melbourne</td></tr><tr><td>29</td><td>Coffee Anthology</td><td>Brisbane</td></tr><tr><td>53</td><td>Single O, Surry Hills</td><td>Sydney</td></tr><tr><td>100</td><td>Vacation Coffee</td><td>Melbourne</td></tr></table><p class="hint">Wereld-#1 in 2026: Onyx Coffee Lab, Rogers, Arkansas.</p>`],
+["B","Notities koffiebars",`<h4>Notities Time Out (2026)</h4><p class="lit">Only Coffee Project werd uitgeroepen tot Oceania's Best Coffee Shop 2026: een minimalistische espressobar met wisselende bonen van branders zoals Market Lane en Sey. Toby's Estate, vorig jaar wereld-#1, wisselt elke maand van single origin.</p>`],
+["C","Kampioenen",`<h4>Australische wereldkampioenen barista</h4><table><tr><td>2003</td><td>Paul Bassett</td></tr><tr><td>2015</td><td>Sasa Sestic</td></tr><tr><td>2022</td><td>Anthony Douglas</td></tr><tr><td>2025</td><td>Jack Simpson</td></tr></table>`],
+["D","Reisatlas",function(){return tripAtlas([["Only Coffee Project, Crows Nest","Sydney","Wereld #4; beste van Oceanië (2026)"],["Toby's Estate","Sydney","Wereld #5 (2026); #1 in 2025"],["Beta Coffee, Surry Hills","Sydney","Wereld #13 (2026)"],["Single O, Surry Hills","Sydney","Wereld #53 (2026)"],["Proud Mary","Melbourne","Wereld #27 (2026)"],["Vacation Coffee","Melbourne","Wereld #100 (2026)"],["Coffee Anthology","Brisbane","Wereld #29 (2026)"]])}]],
+qs:[
+{t:"num",q:"Hoeveel Australische koffiebars haalden de wereldlijst van 2026?",a:7,tol:0,u:"",hint:"Tel stuk A.",why:"Zeven: vier in Sydney, twee in Melbourne, één in Brisbane."},
+{t:"choice",q:"Welke stad moet de basis van de reis zijn voor gerangschikte koffiebars?",o:["Sydney, met vier","Melbourne, met drie","Brisbane, met twee","Perth, met één"],a:0,hint:"Groepeer stuk A per stad.",why:"Sydney heeft er vier (Only Coffee Project, Toby's Estate, Beta, Single O); Melbourne twee; Brisbane één."},
+{t:"choice",q:"Welke koffiebar werd uitgeroepen tot Oceania's Best Coffee Shop 2026?",o:["Only Coffee Project, Crows Nest","Toby's Estate","Proud Mary","Coffee Anthology"],a:0,hint:"Stuk B.",why:"Only Coffee Project, #4 in de wereld."},
+{t:"choice",q:"Welke koffiebar was het jaar ervoor wereld-#1 en in 2026 #5?",o:["Toby's Estate","Single O","Beta Coffee","Vacation Coffee"],a:0,hint:"Stuk B.",why:"Toby's Estate in Sydney."},
+{t:"num",x:1,q:"Expert: hoeveel jaar ligt er tussen de eerste en de meest recente wereldtitel barista van Australië?",a:22,tol:0,u:"jaar",hint:"Stuk C.",why:"2025 − 2003 = 22 jaar, van Paul Bassett tot Jack Simpson."}],
+debrief:"De ranglijsten zijn zoals gepubliceerd in februari 2026. Kijk de openingsuren na voor je vertrekt. Geen enkele vermelde koffiebar is met het spel verbonden.",
+src:[["Time Out Australia (17 feb 2026): seven Australian cafés on the world's 100 best","https://www.timeout.com/australia/news/seven-australian-cafes-made-the-worlds-100-best-coffee-shops-list-for-2026-021726"],["Time Out Sydney (17 feb 2026): four Sydney cafés","https://www.timeout.com/sydney/news/four-sydney-cafes-have-cracked-a-list-of-the-worlds-100-best-coffee-shops-for-2026-021726"],["Time Out Melbourne (18 feb 2026): two Melbourne cafés","https://www.timeout.com/melbourne/news/these-two-melbourne-cafes-cracked-the-worlds-100-best-coffee-shops-list-for-2026-021826"],["World Barista Championship: vorige kampioenen","https://worldbaristachampionship.org/"]]}
+
+];
+const KEYS={"thin-cup":["A","B","G"],"flat-espresso":["B","C","D"],"potato-lot":["B","C","E"],"medicinal":["B","C","D","E"],"provenance":["B","C","D","E"],"warehouse":["B","E","F","G"],"ceylon":["A","B","C","D"],"two-batches":["A","B","D","E"],"wrong-label":["B","C","D","E"],"gushing-shot":["A","C","D","E"],"sludgy-press":["A","B","C","D"],"slow-cone":["A","B","C","D"],"dripping-press":["A","B","C","D"],"clogged-clever":["A","C","D","E"],"wobbly-pour":["A","B","C"],"uneven-grounds":["B","C","D","E"],"europe-trip":["A","B","C","D"],"asia-trip":["A","B","C","D"],"aus-trip":["A","B","C"]};
+const ORIGINS=["Kenia","Colombia","Brazilië","Hawaï (Kona)","Jamaica","Vietnam","Panama","Indonesië (Sumatra)","Jemen","Rwanda","Ethiopië"];
+const W="https://en.wikipedia.org/wiki/";
+const MYST=[
+{o:"Kenia",clues:["De kenmerkende variëteit werd in 1935 geselecteerd in de Scott Agricultural Laboratories, uit één enkele boom.","De ouderpopulatie van die variëteit werd in 1931 verzameld in Tanganyika en heette Tanganyika Drought Resistant.","Koffie groeit op hoge plateaus rond de Mount Kenya en de Aberdare Range; coöperaties werken in Nyeri, Kirinyaga en Murang'a.","De variëteit is gevoelig voor bladroest, maar heeft op grote hoogte een uitzonderlijk smaakpotentieel."],
+q2:{q:"Over welke variëteit gaat de aanwijzing?",o:["SL28","Castillo","Geisha","Typica"],a:0},src:[["World Coffee Research: SL28","https://varieties.worldcoffeeresearch.org/varieties/sl28"],["Wikipedia: Coffee production in Kenya",W+"Coffee_production_in_Kenya"]]},
+{o:"Colombia",clues:["De derde grootste producent ter wereld, ongeveer 11,5 miljoen zakken per jaar, en de grootste producent van arabica.","De koffie-as omvat de departementen Caldas, Quindío en Risaralda.","Het nationale koffieonderzoekscentrum werd in 1938 opgericht.","De EU gaf de koffie in 2007 een beschermde oorsprongsbenaming; een fictieve teler met een ezel maakt er sinds 1958 reclame voor."],
+q2:{q:"Van welke soort is het de grootste producent ter wereld?",o:["Arabica","Robusta","Liberica","Excelsa"],a:0},src:[["Wikipedia: Coffee production in Colombia",W+"Coffee_production_in_Colombia"],["Wikipedia: Colombian coffee",W+"Colombian_coffee"]]},
+{o:"Brazilië",clues:["De grootste producent ter wereld, goed voor ongeveer een derde van alle koffie.","Eén deelstaat, Minas Gerais, teelt ongeveer de helft van de nationale oogst.","De meeste boerderijen oogsten één keer per jaar, van juni tot september.","Kersen drogen 8–10 dagen in de zon voor de buitenlaag eraf gepeld wordt."],
+q2:{q:"Welk proces beschrijft bijna al die koffie?",o:["Natuurlijk (droog)","Gewassen","Wet-hulled","Honey"],a:0},src:[["Wikipedia: Coffee production in Brazil",W+"Coffee_production_in_Brazil"]]},
+{o:"Hawaï (Kona)",clues:["Geteeld op de hellingen van de Hualalai en de Mauna Loa.","De koffiegordel loopt van 500 tot 3.200 voet boven zeeniveau.","Een melange met die naam hoeft er maar 10 % van te bevatten.","Na het ontpulpen en een nacht fermenteren drogen de bonen 7–14 dagen op rekken die hoshidana's heten."],
+q2:{q:"Welk proces beschrijven de aanwijzingen over het drogen?",o:["Gewassen","Natuurlijk (droog)","Wet-hulled","Black honey"],a:0},src:[["Wikipedia: Kona coffee",W+"Kona_coffee"]]},
+{o:"Jamaica",clues:["De beroemde bergen rijzen tot 2.256 m.","Meer dan 80 % van de hoogste kwaliteit wordt naar Japan uitgevoerd.","Breed geteeld in de parishes Saint Andrew, Saint Thomas, Portland en Saint Mary.","Gecertificeerd door een toezichthouder die vroeger de Coffee Industry Board heette."],
+q2:{q:"Hoe wordt koffie verkocht die buiten het beroemde gebergte groeit, op 460–910 m?",o:["High Mountain","Blue Mountain","Supreme Peak","Lowland Reserve"],a:0},src:[["Wikipedia: Jamaican Blue Mountain Coffee",W+"Jamaican_Blue_Mountain_Coffee"]]},
+{o:"Vietnam",clues:["De tweede grootste producent ter wereld.","Franse missionarissen zouden in 1857 koffie geïntroduceerd hebben.","De uitbreiding concentreerde zich in de provincie Đắk Lắk en op het plateau van Buôn Ma Thuột.","De productie schoot omhoog na de hervormingen van 1986 die privé-ondernemingen toelieten."],
+q2:{q:"Welke soort maakt 97 % van de productie uit?",o:["Robusta","Arabica","Liberica","Eugenioides"],a:0},src:[["Wikipedia: Coffee production in Vietnam",W+"Coffee_production_in_Vietnam"]]},
+{o:"Panama",clues:["De sterrenvariëteit werd in 1936 in Ethiopië verzameld en kwam er via CATIE, registratienummer T2722.","Geteeld rond Boquete sinds de jaren 1960.","Hacienda La Esmeralda schreef de variëteit in 2004 in voor een nationale wedstrijd, en verkocht ze voor $21/lb.","Een natuurlijke partij van dezelfde variëteit werd in 2019 verkocht voor $1.029/lb."],
+q2:{q:"Welke variëteit?",o:["Geisha","SL28","Bourbon","Pacamara"],a:0},src:[["Wikipedia: Geisha (coffee)",W+"Geisha_coffee"]]},
+{o:"Indonesië (Sumatra)",clues:["Het land was in 2025 de vierde grootste producent, en 25 % van de uitvoer is arabica.","De schil gaat eraf in eenvoudige ontpulpers; de bonen rusten tot een dag in hun slijmlaag, worden gewassen en deels gedroogd.","De bonen worden halfnat gepeld, wat ze een blauwgroene kleur, minder aciditeit en meer body geeft.","Een schaduwrijke streek rond Takengon en het Laut Tawar-meer ligt op 1.110–1.600 m."],
+q2:{q:"Hoe heet het proces?",o:["Wet-hulled (giling basah)","Gewassen","Natuurlijk","Koolzuurmaceratie"],a:0},src:[["Wikipedia: Coffee production in Indonesia",W+"Coffee_production_in_Indonesia"]]},
+{o:"Jemen",clues:["De haven was van de 15e tot de 17e eeuw beroemd om de koffiehandel.","Europeanen noemden koffie-invoer uit Arabië naar die haven.","In de heuvels bij de haven groeide fijne koffie.","Hier groeien natuurlijke populaties van de belangrijkste koffiesoort, net als in Ethiopië en Zuid-Soedan."],
+q2:{q:"Welke soort groeit hier wild?",o:["Arabica","Robusta","Liberica","Stenophylla"],a:0},src:[["Wikipedia: Mocha (coffee) en de haven van Mokha",W+"Mocha_coffee"],["Wikipedia: Coffea arabica",W+"Coffea_arabica"]]},
+{o:"Rwanda",clues:["Een Oost-Afrikaanse herkomst waar het aardappeldefect een bekend probleem is.","De koffie wordt nat verwerkt, net als die van buurland Burundi.","De Antestia-wants bestrijden vermindert hier zowel de wants als het defect.","Een studie uit 2022 over schimmels die met het defect verband houden, gebruikte bonen van hier."],
+q2:{q:"Welk proces beschrijft het archief?",o:["Gewassen (nat verwerkt)","Natuurlijk (droog)","Wet-hulled","Honey"],a:0},src:[["Botanical Studies (2022): schimmels en het aardappeldefect","https://link.springer.com/doi/10.1186/s40529-022-00346-9"]]},
+{o:"Ethiopië",clues:["De belangrijkste koffiesoort is endemisch in de hooglanden van het zuidwesten.","Het woud dat Geisha zijn naam gaf, ligt hier; de zaden werden in 1936 verzameld.","Een beroemd koffiestadje ligt in de Gedeo-zone op ongeveer 1.880–1.919 m.","De naam van dat stadje, Yirgacheffe, is ook die van een district."],
+q2:{q:"Welke soort is hier endemisch?",o:["Arabica","Robusta","Liberica","Excelsa"],a:0},src:[["Wikipedia: Coffea arabica",W+"Coffea_arabica"],["Wikipedia: Yirgacheffe",W+"Yirgacheffe"],["Wikipedia: Geisha (coffee)",W+"Geisha_coffee"]]}
+];
+
+const RANKS=[[0,"Barista-speurder in opleiding"],[475,"Barista"],[1100,"Hoofdbrander"],[1625,"Q-grader"],[2175,"Meesterspeurder"]];
+const MAX=CASES.reduce((s,c)=>s+c.qs.length*25,0);
+const KEY="origin-files-v1";
+let S={p:{},ex:{},mode:"std",pane:"ex",t:{},bn:{},md:{},snd:0,amb:1,name:"",iron:0};
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st_=(c,i)=>{const k=c.id+":"+i;return S.p[k]||(S.p[k]={w:0,h:0,done:0,pts:0,sel:[]})};
+const caseDone=c=>c.qs.every((q,i)=>st_(c,i).done);
+const casePts=c=>c.qs.reduce((s,q,i)=>s+st_(c,i).pts,0);
+const nDone=c=>c.qs.filter((q,i)=>st_(c,i).done).length;
+const cups=c=>{const r=casePts(c)/(c.qs.length*25);return r>=.9?3:r>=.65?2:1};
+const cupSvg=on=>`<svg class="cup${on?" on":""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke-width="2"/></svg>`;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* icons */
+const IC={
+"thin-cup":`<path d="M14 26h30v10a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14z" fill="#fdfcfa"/><path d="M44 30h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#fdfcfa" stroke-width="4"/><path d="M8 54h44" stroke="#fdfcfa" stroke-width="4" stroke-linecap="round"/><path d="M22 20c-3-4 3-6 0-10M32 20c-3-4 3-6 0-10" stroke="#fdfcfa" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+"flat-espresso":`<path d="M32 8C24 20 16 29 16 38a16 16 0 0 0 32 0c0-9-8-18-16-30z" fill="#9fd3e8"/><path d="M24 40a8 8 0 0 0 8 8" stroke="#fdfcfa" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+"potato-lot":`<ellipse cx="30" cy="34" rx="20" ry="15" fill="#d9b77a"/><circle cx="22" cy="30" r="2" fill="#8a6a3c"/><circle cx="34" cy="40" r="2" fill="#8a6a3c"/><circle cx="38" cy="28" r="2" fill="#8a6a3c"/><path d="M44 14l6-4M48 18l6-1M46 22l12 2" stroke="#fdfcfa" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="44" cy="20" rx="6" ry="4" fill="#5d7a3a"/>`,
+"medicinal":`<rect x="20" y="16" width="24" height="38" rx="5" fill="#a9c7d6"/><rect x="25" y="8" width="14" height="9" rx="2" fill="#fdfcfa"/><path d="M32 27v16M24 35h16" stroke="#c8322b" stroke-width="5"/>`,
+"provenance":`<path d="M32 56s16-17 16-29a16 16 0 0 0-32 0c0 12 16 29 16 29z" fill="#c8322b"/><circle cx="32" cy="27" r="7" fill="#fdfcfa"/>`,
+"warehouse":`<path d="M16 22q16-8 32 0l4 28q-20 6-40 0z" fill="#c9a874"/><path d="M22 18q10-6 20 0" stroke="#8a6a3c" stroke-width="3" fill="none"/><path d="M20 34h24M19 42h26" stroke="#8a6a3c" stroke-width="2" stroke-dasharray="3 3"/>`,
+"ceylon":`<path d="M14 50C14 26 30 12 52 12c0 24-14 40-38 38z" fill="#6f9a4a"/><path d="M14 50L42 22" stroke="#3f5f2a" stroke-width="3"/><circle cx="34" cy="22" r="3" fill="#e88a2a"/><circle cx="40" cy="32" r="3.5" fill="#e88a2a"/><circle cx="28" cy="34" r="2.5" fill="#e88a2a"/>`,
+"two-batches":`<rect x="10" y="20" width="36" height="26" rx="13" fill="#7a5a46"/><rect x="44" y="28" width="10" height="10" fill="#fdfcfa"/><path d="M20 54c0-5 4-5 4-10M30 54c0-5 4-5 4-10" stroke="#e8a33a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="33" rx="6" ry="8" fill="#3a2416"/><path d="M28 26q-2 7 0 14" stroke="#7a5a46" stroke-width="1.6" fill="none"/>`,
+"wrong-label":`<circle cx="24" cy="38" r="13" fill="#c8322b"/><circle cx="42" cy="36" r="12" fill="#a8242a"/><path d="M26 25q4-12 14-14M40 24q-2-8 0-13" stroke="#5d7a3a" stroke-width="3" fill="none"/><path d="M40 11q8-2 10 6q-8 2-10-6z" fill="#6f9a4a"/>`,
+"sludgy-press":`<rect x="18" y="16" width="26" height="38" rx="3" fill="#cfe4ec" stroke="#fdfcfa" stroke-width="3"/><rect x="20" y="34" width="22" height="18" fill="#5a3420"/><path d="M31 6v14M24 20h14" stroke="#fdfcfa" stroke-width="3"/><path d="M44 24h5v18h-5" fill="none" stroke="#fdfcfa" stroke-width="3"/>`,
+"slow-cone":`<path d="M12 18h40L36 44H28z" fill="#fdfcfa"/><path d="M18 24h28" stroke="#c9b9a8" stroke-width="2"/><rect x="20" y="44" width="24" height="5" rx="2" fill="#fdfcfa"/><path d="M32 50v6" stroke="#b8763a" stroke-width="3" stroke-linecap="round"/>`,
+"dripping-press":`<rect x="22" y="14" width="20" height="30" rx="2" fill="#a9b4bb"/><rect x="18" y="8" width="28" height="7" rx="2" fill="#5d666c"/><rect x="20" y="44" width="24" height="5" fill="#3a3f43"/><path d="M32 50v4M32 57v2" stroke="#b8763a" stroke-width="3" stroke-linecap="round"/>`,
+"wobbly-pour":`<path d="M14 26h26v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#c9d1d6"/><path d="M40 32q12-2 14-16" stroke="#c9d1d6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 30q-8 2-8 10t8 8" stroke="#3a3f43" stroke-width="4" fill="none"/><rect x="18" y="20" width="18" height="6" rx="2" fill="#5d666c"/><path d="M55 18q1 8 0 14" stroke="#9fd3e8" stroke-width="2" stroke-dasharray="2 3"/>`,
+"uneven-grounds":`<rect x="18" y="26" width="28" height="28" rx="3" fill="#5d666c"/><path d="M20 26l4-14h16l4 14z" fill="#c9d1d6"/><circle cx="32" cy="40" r="7" fill="none" stroke="#fdfcfa" stroke-width="3"/><path d="M46 36h8" stroke="#fdfcfa" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="18" r="2" fill="#7a4a2a"/><circle cx="34" cy="16" r="2.5" fill="#7a4a2a"/>`,
+"europe-trip":`<circle cx="32" cy="32" r="20" fill="#2f5d8a"/><g fill="#f0c24a">${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6;return `<circle cx="${(32+14*Math.cos(a)).toFixed(1)}" cy="${(32+14*Math.sin(a)).toFixed(1)}" r="2"/>`}).join("")}</g><path d="M27 34h10v4a5 5 0 0 1-10 0z" fill="#fdfcfa"/>`,
+"asia-trip":`<circle cx="32" cy="32" r="20" fill="#fdfcfa"/><circle cx="32" cy="32" r="9" fill="#c8322b"/><path d="M14 54h36" stroke="#fdfcfa" stroke-width="4" stroke-linecap="round"/>`,
+"aus-trip":`<path d="M12 30q6-12 20-12t22 10q2 10-6 18-10 6-18 0-6 2-12-4-8-4-6-12z" fill="#e8a33a"/><path d="M42 52q2 4 4 0" stroke="#e8a33a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 32h10v4a5 5 0 0 1-10 0z" fill="#fdfcfa"/>`,
+"clogged-clever":`<path d="M12 16h40L38 44H26z" fill="#e9eef0"/><path d="M52 20h5v12h-7" fill="none" stroke="#e9eef0" stroke-width="3"/><rect x="24" y="44" width="16" height="5" rx="2" fill="#3a3f43"/><circle cx="32" cy="46.5" r="2" fill="#c8322b"/><path d="M18 22h28" stroke="#b8763a" stroke-width="5"/>`,
+"gushing-shot":`<rect x="10" y="22" width="34" height="12" rx="3" fill="#cfd4d8"/><rect x="44" y="25" width="16" height="6" rx="3" fill="#3a2416"/><path d="M20 34h14l-3 8h-8z" fill="#9aa1a6"/><path d="M27 42v8M24 44l-6 8M30 44l7 7" stroke="#b8763a" stroke-width="3" stroke-linecap="round"/>`
+};
+const icon=(id,cls)=>`<svg class="${cls||"ic"}" viewBox="0 0 64 64" aria-hidden="true">${IC[id]||""}</svg>`;
+
+/* charts */
+function frame(W,H,x0,x1,y0,y1,xt,yt,xl,yl){const L=46,R=12,T=14,B=38;const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
+let g=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" class="ax"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" class="ax"/>`;
+xt.forEach(v=>g+=`<text x="${X(v)}" y="${H-B+15}" text-anchor="middle">${v}</text>`);yt.forEach(v=>g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text><line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/>`);
+g+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="al">${xl}</text><text x="12" y="${(T+H-B)/2}" text-anchor="middle" class="al" transform="rotate(-90 12 ${(T+H-B)/2})">${yl}</text>`;return {X,Y,g,L,R,T,B}}
+const svgW=(W,H,inner,label)=>`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${inner}</svg>`;
+function ccChart(c){const W=360,H=250,f=frame(W,H,14,24,.9,1.6,[14,16,18,20,22,24],[1.0,1.2,1.4,1.6],"Extractieopbrengst (%)","Sterkte (% TDS)");
+let g=f.g+`<rect x="${f.X(18)}" y="${f.Y(1.35)}" width="${f.X(22)-f.X(18)}" height="${f.Y(1.15)-f.Y(1.35)}" class="box"/><text x="${(f.X(18)+f.X(22))/2}" y="${f.Y(1.25)+4}" text-anchor="middle" class="bl">Golden Cup</text><text x="${f.X(14.3)}" y="${f.Y(1.56)}">sterk, onder</text><text x="${f.X(23.8)}" y="${f.Y(1.56)}" text-anchor="end">sterk, over</text><text x="${f.X(14.3)}" y="${f.Y(.95)}">slap, onder</text><text x="${f.X(23.8)}" y="${f.Y(.95)}" text-anchor="end">slap, over</text>`;
+const solved=st_(c,0).done;if(solved)g+=`<circle cx="${f.X(16.13)}" cy="${f.Y(1.10)}" r="7" class="pt"/><text x="${f.X(16.13)+10}" y="${f.Y(1.10)-8}" class="bl">Woensdag</text>`;
+return `<h4>SCA-zetkaart (filter)</h4><p class="k">${solved?"De batch van woensdag, uitgezet op basis van jouw berekening.":"Los vraag 1 op om de batch van woensdag uit te zetten."}</p>`+svgW(W,H,g,"Zetkaart met het Golden Cup-vak"+(solved?" en de batch van woensdag op 16,1 % extractie, 1,10 % TDS":""))}
+function roastChart(){const W=360,H=250,f=frame(W,H,0,15,80,240,[0,3,6,9,12,15],[100,140,180,220],"Tijd (minuten)","Boontemp. (°C)");
+const b1=[[0,200],[1,92],[4,150],[5.5,165],[9,196],[13.17,224],[14.5,228]],b2=[[0,200],[1,95],[3.5,150],[5.17,165],[8.67,196],[9.33,199]];
+const pl=a=>a.map(p=>f.X(p[0])+","+f.Y(p[1])).join(" ");
+let g=f.g;[[196,"first crack ≈196"],[224,"second crack ≈224"]].forEach(([v,l])=>g+=`<line x1="${f.L}" x2="${W-f.R}" y1="${f.Y(v)}" y2="${f.Y(v)}" class="ref"/><text x="${f.L+4}" y="${f.Y(v)-4}" class="rl">${l}</text>`);
+g+=`<polyline points="${pl(b1)}" class="s1"/><polyline points="${pl(b2)}" class="s2"/><circle cx="${f.X(14.5)}" cy="${f.Y(228)}" r="4" class="d1"/><circle cx="${f.X(9.33)}" cy="${f.Y(199)}" r="4" class="d2"/><text x="${f.X(14.5)-4}" y="${f.Y(228)+16}" text-anchor="end" class="l1">lossen batch 1</text><text x="${f.X(9.33)+6}" y="${f.Y(199)+16}" class="l2">lossen batch 2</text>`;
+return `<h4>Brandcurves uit de sondelogboeken</h4><p class="k">Temperatuur van de boonsonde, beide batches</p>`+svgW(W,H,g,"Brandcurves: batch 1 stijgt voorbij second crack tot 228 °C op 14:30; batch 2 wordt gelost bij 199 °C op 9:20")}
+function shotChart(){const W=360,H=210,f=frame(W,H,0,40,0,4,[0,10,20,30,40],[],"Shottijd (seconden)","");
+const rows=[["Shot 1",14],["Shot 2",31],["Shot 3",19]];let g=f.g+`<rect x="${f.X(20)}" y="${f.T}" width="${f.X(30)-f.X(20)}" height="${H-f.B-f.T}" class="band"/><text x="${(f.X(20)+f.X(30))/2}" y="${f.T+12}" text-anchor="middle" class="bl">INEI 25 ± 5 s</text>`;
+rows.forEach(([n,v],i)=>{const y=f.Y(3-i)-10;g+=`<rect x="${f.L}" y="${y}" width="${f.X(v)-f.L}" height="20" class="bar"/><text x="${f.L-6}" y="${y+14}" text-anchor="end">${n}</text><text x="${f.X(v)+5}" y="${y+14}">${v} s</text>`});
+return `<h4>Shottijden tegenover het INEI-venster</h4>`+svgW(W,H,g,"Staafdiagram van shottijden 14, 31 en 19 seconden tegenover een band van 20 tot 30 seconden")}
+function awChart(){const W=360,H=210,f=frame(W,H,.4,.7,0,4,[.4,.5,.6,.7],[],"Wateractiviteit (Aw)","");
+const rows=[["Aankomst",.58],["Jute, nu",.66],["Hermetisch, nu",.58]];let g=f.g+`<line x1="${f.X(.61)}" x2="${f.X(.61)}" y1="${f.T}" y2="${H-f.B}" class="ref"/><text x="${f.X(.61)+4}" y="${f.T+10}" class="rl">0,61</text>`;
+rows.forEach(([n,v],i)=>{const y=f.Y(3-i)-10;g+=`<rect x="${f.L}" y="${y}" width="${f.X(v)-f.L}" height="20" class="bar${v>.61?" hot":""}"/><text x="${f.L+4}" y="${y+14}" class="in">${n}</text><text x="${f.X(v)+5}" y="${y+14}">${v.toFixed(2).replace(".",",")}</text>`});
+return `<h4>Metingen wateractiviteit</h4><p class="k">De lijn markeert 0,61, waarboven de studie van 2019 meer bijsmaken zag</p>`+svgW(W,H,g,"Wateractiviteit: aankomst 0,58, jute nu 0,66, hermetisch nu 0,58")}
+function ceyChart(){const W=360,H=230,f=frame(W,H,0,4,0,120000,[],[0,40000,80000,120000],"","Hectare");
+let g=f.g;[["1870",111400],["1900",4610]].forEach(([n,v],i)=>{const x=f.X(1+i*2)-30;g+=`<rect x="${x}" y="${f.Y(v)}" width="60" height="${f.Y(0)-f.Y(v)}" class="bar"/><text x="${x+30}" y="${H-f.B+15}" text-anchor="middle">${n}</text><text x="${x+30}" y="${f.Y(v)-6}" text-anchor="middle">${v.toLocaleString("nl-BE")} ha</text>`});
+return `<h4>Oppervlakte onder koffie</h4>`+svgW(W,H,g,"Staafdiagram: 111.400 hectare in 1870 tegenover 4.610 in 1900")}
+
+/* views */
+function heroSvg(){return `<svg class="herosvg" viewBox="0 0 400 260" role="img" aria-label="Een opengesneden koffiekers onder een vergrootglas, naast een bewijskaart met labometingen"><rect x="20" y="40" width="170" height="200" rx="6" fill="#fdfcfa" transform="rotate(-5 105 140)"/><g transform="rotate(-5 105 140)" font-family="Courier Prime,monospace" font-size="13" fill="#3a2a22"><text x="38" y="70" font-weight="700">STUK B</text><text x="38" y="96">TDS   1,10 %</text><text x="38" y="116">EY    16,1 %</text><text x="38" y="136">Aw    0,66</text><text x="38" y="156">TCA   12 ng/L</text><line x1="38" y1="172" x2="168" y2="172" stroke="#c8322b" stroke-width="2"/><text x="38" y="196" fill="#b72c2c" font-weight="700">IN ONDERZOEK</text></g><circle cx="275" cy="120" r="70" fill="#c8322b"/><circle cx="275" cy="120" r="56" fill="#f1e2bf"/><ellipse cx="252" cy="120" rx="20" ry="40" fill="#d9c08a"/><ellipse cx="298" cy="120" rx="20" ry="40" fill="#d9c08a"/><path d="M252 82q-7 38 0 76M298 82q7 38 0 76" stroke="#8a6a3c" stroke-width="3" fill="none"/><circle cx="275" cy="120" r="84" fill="rgba(255,255,255,.06)" stroke="#f6efe7" stroke-width="10"/><path d="M335 182l40 44" stroke="#f6efe7" stroke-width="20" stroke-linecap="round"/><path d="M335 182l40 44" stroke="#7a5a46" stroke-width="10" stroke-linecap="round"/></svg>`}
+const exList=c=>[...c.ex].sort((a,b)=>a[0]<b[0]?-1:1);
+function exHtml(c){const L=exList(c);const cur=S.ex[c.id]||L[0][0];const e=L.find(x=>x[0]===cur)||L[0];const body=typeof e[2]==="function"?e[2](c):e[2];
+return `<div class="tabs" role="tablist" aria-label="Bewijsstukken">${L.map(x=>`<button class="tab" role="tab" data-ex="${x[0]}" aria-selected="${x[0]===e[0]}"><b>${x[0]}</b>${x[1]}</button>`).join("")}</div><article class="doc slide" role="tabpanel" aria-label="Stuk ${e[0]}"><p class="k">Stuk ${e[0]}</p>${body}</article>`}
+function qHtml(c,q,i){const st=st_(c,i),exp=S.mode==="exp";const L=exList(c);const opts=q.t==="ev"?L.map(x=>x[0]+": "+x[1]):q.o;
+let body="";
+if(q.t==="num"){body=`<div class="row"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="n-${c.id}-${i}" aria-label="Jouw antwoord" ${st.done?"disabled":""} value="${st.done?esc(String(q.a)):""}"><span>${q.u}</span>${st.done?"":`<button class="btn" data-sub="${i}">Indienen</button>`}</div>`}
+else{const multi=q.t!=="choice";body=`<div class="opts">${opts.map((o,j)=>{const key=q.t==="ev"?L[j][0]:j;let cls="opt";const right=q.t==="choice"?q.a===j:q.a.includes(key);if(st.done){if(right)cls+=" yes"}else if(st.sel.includes(key))cls+=multi?" on":" no";return `<button class="${cls}" data-o="${i}" data-k="${key}" ${st.done?"disabled":""} aria-pressed="${st.sel.includes(key)}">${multi?`<span class="tick" aria-hidden="true"></span>`:""}${esc(o)}</button>`}).join("")}</div>${multi&&!st.done?`<div class="row"><button class="btn" data-sub="${i}">Indienen</button></div>`:""}`}
+const tools=st.done?"":`<div class="row">${st.h||exp?"":`<button class="btn alt" data-hint="${i}">Hint (−10)</button>`}${st.w>=3?`<button class="btn alt" data-show="${i}">Toon antwoord</button>`:""}</div>`;
+return `<div class="q${st.done?" solved":""}${q.x?" xq":""}" id="q-${i}"><div class="qh"><span>${q.x?`<span class="xb">Expert</span> `:""}${i+1}. ${esc(q.q.replace(/^Expert: /,""))}</span><span class="pts">${st.done?st.pts+" ptn":"25"}</span></div>${q.t==="multi"||q.t==="ev"?`<div class="sub">Duid alles aan wat van toepassing is.</div>`:""}${body}<div class="fb bad" aria-live="polite">${st.fb&&!st.done?esc(st.fb):""}</div>${st.h&&!st.done?`<div class="hint">Hint: ${esc(q.hint)}</div>`:""}${st.done?`<div class="why">${st.rev?"Antwoord getoond. ":""}${esc(q.why)}</div>`:""}${tools}</div>`}
+function cur(){const h=location.hash.slice(1);return CASES.find(c=>"case-"+c.id===h)}
+function toast(t,ok){const el=document.getElementById("toast");el.textContent=t;el.className="toast show"+(ok?" ok":" no");clearTimeout(toast.t);toast.t=setTimeout(()=>el.className="toast",1600)}
+function score(st){if(st.rev)return 0;const exp=S.mode==="exp";return Math.max(25-(st.h?10:0)-(exp?12:8)*st.w,exp?0:5)}
+function check(c,i){const q=c.qs[i],st=st_(c,i);let ok=false;
+if(q.t==="num"){const el=document.getElementById(`n-${c.id}-${i}`);const v=parseFloat(String(el.value).replace(/\s/g,"").replace(/,/g,".").replace(/[^0-9.\-]/g,""));if(isNaN(v)){st.fb="Vul een getal in.";return rerenderQ(c,i)}ok=Math.abs(v-q.a)<=q.tol;if(!ok)st.fb=v<q.a?"Te laag. Kijk je berekening na.":"Te hoog. Kijk je berekening na."}
+else if(q.t==="choice"){ok=st.sel[st.sel.length-1]===q.a;if(!ok)st.fb="Die niet."}
+else{const sel=st.sel,a=q.a;if(!sel.length){st.fb="Duid er minstens één aan.";return rerenderQ(c,i)}const wrong=sel.filter(k=>!a.includes(k)).length,miss=a.filter(k=>!sel.includes(k)).length;ok=!wrong&&!miss;if(!ok)st.fb=`Nog niet: ${wrong} foute keuze${wrong===1?"":"s"}, ${miss} ontbrekend.`}
+if(ok){st.done=1;st.pts=score(st);st.fb="";toast("Juist  +"+st.pts,true);sfx("ok")}else{st.w++;toast("Nog niet",false);sfx("bad")}
+rerenderQ(c,i,ok?"pop":"shake")}
+function calc(s){let p=0;s=s.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".");if(!s)return "";if(/[^0-9.+\-*/()]/.test(s))return "Enkel getallen en + − × ÷ ( )";
+const num=()=>{if(s[p]==="("){p++;const v=add();if(s[p]!==")")throw 0;p++;return v}if(s[p]==="-"){p++;return -num()}const m=/^[0-9]*\.?[0-9]+/.exec(s.slice(p));if(!m)throw 0;p+=m[0].length;return parseFloat(m[0])};
+const mul=()=>{let v=num();while(s[p]==="*"||s[p]==="/"){const o=s[p++];const r=num();v=o==="*"?v*r:v/r}return v};
+const add=()=>{let v=mul();while(s[p]==="+"||s[p]==="-"){const o=s[p++];const r=mul();v=o==="+"?v+r:v-r}return v};
+try{const v=add();if(p!==s.length||!isFinite(v))throw 0;return "= "+String(+v.toFixed(4)).replace(".",",")}catch(e){return "Kijk de berekening na"}}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const c=cur();
+if(b.dataset.mode){S.mode=b.dataset.mode;save();board();return}
+if(b.dataset.c){S.pane="ex";location.hash="case-"+b.dataset.c;return}
+if(b.id==="back"||b.id==="back2"){history.pushState(null,"",location.pathname+location.search);render();window.scrollTo(0,0);return}
+if(!c)return;
+if(b.dataset.pane){S.pane=b.dataset.pane;save();document.querySelector(".cgrid").dataset.pane=S.pane;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-selected",x.dataset.pane===S.pane));const g=document.querySelector(".seg");if(g.getBoundingClientRect().top<0||window.scrollY>g.offsetTop)window.scrollTo(0,g.offsetTop-4);return}
+if(b.dataset.ex){S.ex[c.id]=b.dataset.ex;document.getElementById("exw").innerHTML=exHtml(c);save();const t=document.querySelector(`.tab[data-ex="${b.dataset.ex}"]`);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:"nearest",inline:"nearest"})}return}
+if(b.dataset.o!==undefined){const i=+b.dataset.o,q=c.qs[i],st=st_(c,i);if(st.done)return;const k=q.t==="ev"?b.dataset.k:+b.dataset.k;
+if(q.t==="choice"){if(st.sel.includes(k))return;st.sel.push(k);check(c,i)}else{st.sel=st.sel.includes(k)?st.sel.filter(x=>x!==k):[...st.sel,k];st.fb="";rerenderQ(c,i)}return}
+if(b.dataset.sub!==undefined){check(c,+b.dataset.sub);return}
+if(b.dataset.hint!==undefined){st_(c,+b.dataset.hint).h=1;rerenderQ(c,+b.dataset.hint);return}
+if(b.dataset.show!==undefined){const st=st_(c,+b.dataset.show);st.rev=1;st.done=1;st.pts=0;rerenderQ(c,+b.dataset.show);return}
+});
+app.addEventListener("input",e=>{if(e.target.id==="calc")document.getElementById("calco").textContent=calc(e.target.value)});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id&&e.target.id.startsWith("n-")){e.preventDefault();const c=cur();if(c)check(c,+e.target.id.split("-").pop())}
+if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&e.target.classList.contains("tab")){const t=[...document.querySelectorAll(".tab")],k=t.indexOf(e.target),n=t[(k+(e.key==="ArrowRight"?1:-1)+t.length)%t.length];n.click()}});
+let armed=false;const rb=document.getElementById("reset");
+rb.addEventListener("click",()=>{if(!armed){armed=true;rb.textContent="Tik nog eens om alle voortgang te wissen";setTimeout(()=>{armed=false;rb.textContent="Voortgang wissen"},4000);return}S={trip:S.trip||[],p:{},ex:{},mode:S.mode,pane:"ex",t:{},bn:{},md:{},snd:S.snd,amb:S.amb,name:S.name,iron:0};save();armed=false;rb.textContent="Voortgang wissen";render()});
+addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+addEventListener("popstate",()=>{render()});
+/* ---------- sound (Web Audio, generated, no files) ---------- */
+let AC=null,AMB=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==="suspended")AC.resume();return AC}
+const NB={};
+function noise(a,sec,brown){const k=sec+(brown?"b":"w");if(NB[k])return NB[k];const n=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return NB[k]=b}
+function env(a,g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+function nz(a,t,dur,type,f,peak,att,f2){const s=a.createBufferSource();s.buffer=noise(a,2,false);const fl=a.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=a.createGain();env(a,g,t,peak,att,dur);s.connect(fl).connect(g).connect(a.destination);s.start(t);s.stop(t+att+dur+.05)}
+function tone(a,t,type,f,f2,peak,att,dur){const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=a.createGain();env(a,g,t,peak,att,dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+att+dur+.05)}
+function sfx(k){if(!S.snd)return;const a=ac();if(!a)return;const t=a.currentTime+.01;
+if(k==="ok"){nz(a,t,.55,"bandpass",600,.22,.05,2600);tone(a,t+.25,"sine",880,1320,.07,.01,.6)}
+else if(k==="bad"){tone(a,t,"sine",120,42,.45,.005,.3);nz(a,t,.12,"lowpass",500,.25,.005)}
+else if(k==="stamp"){tone(a,t,"sine",75,32,.6,.004,.28);nz(a,t,.06,"highpass",1200,.35,.002)}
+else if(k==="type"){nz(a,t,.03,"highpass",2200+Math.random()*1500,.22,.002)}
+else if(k==="clue"){tone(a,t,"triangle",660,990,.06,.01,.25)}}
+function ambStart(){if(AMB||!S.snd||!S.amb)return;const a=ac();if(!a)return;const s=a.createBufferSource();s.buffer=noise(a,4,true);s.loop=true;const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=420;const g=a.createGain();g.gain.value=.0001;g.gain.exponentialRampToValueAtTime(.06,a.currentTime+2);s.connect(lp).connect(g).connect(a.destination);s.start();AMB={s,g,tm:[]};
+const loop=(fn,min,max)=>{const go=()=>{if(!AMB)return;fn();AMB.tm.push(setTimeout(go,min+Math.random()*(max-min)))};AMB.tm.push(setTimeout(go,min*Math.random()+800))};
+loop(()=>{const t=a.currentTime;const f=2200+Math.random()*900;tone(a,t,"sine",f,0,.025,.002,.7);tone(a,t,"sine",f*1.51,0,.015,.002,.5)},2500,8000);
+loop(()=>{const t=a.currentTime;nz(a,t,2.2,"bandpass",4200,.035,.9)},14000,26000);
+loop(()=>{const t=a.currentTime;tone(a,t,"sawtooth",95,0,.012,.3,2.2);nz(a,t,2.2,"bandpass",900,.03,.3)},28000,45000)}
+function ambStop(){if(!AMB)return;const a=AC;try{AMB.g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.6);const s=AMB.s;setTimeout(()=>{try{s.stop()}catch(e){}},700)}catch(e){}AMB.tm.forEach(clearTimeout);AMB=null}
+function sndUI(){const s=document.getElementById("sndB"),m=document.getElementById("ambB");if(!s)return;s.setAttribute("aria-pressed",!!S.snd);s.querySelector("span").textContent=S.snd?"Geluid aan":"Geluid uit";m.setAttribute("aria-pressed",!!(S.snd&&S.amb));m.disabled=!S.snd;m.querySelector("span").textContent=S.snd&&S.amb?"Café aan":"Café uit"}
+document.getElementById("sndB").addEventListener("click",()=>{S.snd=S.snd?0:1;if(S.snd){ac();if(S.amb===undefined)S.amb=1;ambStart();sfx("ok")}else ambStop();sndUI();save()});
+document.getElementById("ambB").addEventListener("click",()=>{S.amb=S.amb?0:1;S.amb?ambStart():ambStop();sndUI();save()});
+addEventListener("pointerdown",()=>{if(S.snd){ac();ambStart()}},{once:true});
+
+/* ---------- intro ---------- */
+const BRIEF="Negentien koffiedossiers liggen op je bureau. Elk antwoord zit in het bewijs, als je het leest als een wetenschapper.";
+let rainOn=false;
+function intro(show){const el=document.getElementById("intro");if(!show){el.hidden=true;rainOn=false;document.body.style.overflow="";return}
+el.hidden=false;document.body.style.overflow="hidden";const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;const ty=document.getElementById("ty");
+if(reduce)ty.textContent=BRIEF;else{ty.textContent="";let i=0;const step=()=>{if(el.hidden)return;ty.textContent=BRIEF.slice(0,++i);if(i<BRIEF.length)setTimeout(step,22)};step()}
+const cv=document.getElementById("rain"),x=cv.getContext("2d");const fit=()=>{cv.width=cv.clientWidth;cv.height=cv.clientHeight};fit();addEventListener("resize",fit);
+const drops=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),v:.6+Math.random()*.8,l:8+Math.random()*16}));rainOn=true;
+const draw=()=>{if(!rainOn)return;x.clearRect(0,0,cv.width,cv.height);x.strokeStyle="rgba(190,210,230,.35)";x.lineWidth=1;x.beginPath();for(const d of drops){const px=d.x*cv.width,py=d.y*cv.height;x.moveTo(px,py);x.lineTo(px-2,py+d.l);if(!reduce){d.y+=d.v*.012;if(d.y>1){d.y=-.05;d.x=Math.random()}}}x.stroke();if(!reduce)requestAnimationFrame(draw)};draw()}
+document.getElementById("inSnd").addEventListener("click",()=>{S.snd=1;S.amb=1;ac();ambStart();sfx("stamp");sndUI();save();intro(false)});
+document.getElementById("inQ").addEventListener("click",()=>{intro(false)});
+document.getElementById("introB").addEventListener("click",()=>intro(true));
+/* ---------- music (real tracks, CC BY 4.0 / CC0, streamed from the game's site) ---------- */
+const MB="https://greguli.github.io/crema-cafe/assets/lib/";
+const TRACKS=[["km-backbay","Backbay Lounge","Kevin MacLeod"],["km-lobby","Lobby Time","Kevin MacLeod"],["km-coolvibes","Cool Vibes","Kevin MacLeod"],["km-slowburn","Slow Burn","Kevin MacLeod"],["km-smooth","Smooth Lovin’","Kevin MacLeod"],["km-brunch","Jazz Brunch","Kevin MacLeod"],["km-matts","Matt’s Blues","Kevin MacLeod"],["km-niles","Nile’s Blues","Kevin MacLeod"],["km-porch","Porch Blues","Kevin MacLeod"],["ch-noc9-2a","Nocturne Op. 9 No. 2","Chopin"],["ch-noc27-2","Nocturne Op. 27 No. 2","Chopin"],["ch-noc32-1","Nocturne Op. 32 No. 1","Chopin"],["ch-noc72-1","Nocturne Op. 72 No. 1","Chopin"]];
+let MUS=null,MQ=[],MLAST=-1,musOn=false;
+function mNext(){if(!MQ.length){MQ=TRACKS.map((t,i)=>i);for(let i=MQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[MQ[i],MQ[j]]=[MQ[j],MQ[i]]}if(MQ[0]===MLAST&&MQ.length>1)[MQ[0],MQ[1]]=[MQ[1],MQ[0]]}MLAST=MQ.shift();return TRACKS[MLAST]}
+function mPlay(){if(!MUS){MUS=new Audio();MUS.preload="auto";MUS.volume=.45;MUS.addEventListener("ended",()=>{if(musOn)mPlay()});MUS.addEventListener("error",()=>{if(musOn){musOn=false;musUI();toast("Muziek heeft een internetverbinding nodig.",false)}})}
+const t=mNext();MUS.src=MB+t[0]+".mp3";const p=MUS.play();if(p&&p.catch)p.catch(()=>{});toast("Nu speelt: "+t[1]+" · "+t[2],true)}
+function musUI(){const b=document.getElementById("musB");if(!b)return;b.setAttribute("aria-pressed",musOn);b.querySelector("span").textContent=musOn?"Muziek aan":"Muziek uit"}
+function musToggle(force){musOn=force===undefined?!musOn:force;if(musOn)mPlay();else if(MUS)MUS.pause();musUI()}
+document.getElementById("musB").addEventListener("click",()=>musToggle());
+document.getElementById("inSnd").addEventListener("click",()=>musToggle(true));
+
+
+/* ---------- ranks, badges, bonus ---------- */
+const bonus=c=>Math.max(0,Math.min(50,Math.round(50-((S.t[c.id]||0)-120)/9)));
+const totBonus=()=>Object.values(S.bn||{}).reduce((s,v)=>s+v,0);
+const closed=id=>{const c=CASES.find(x=>x.id===id);return c&&caseDone(c)};
+const BADGES=[
+["Extractie-as","Sluit Het dunne kopje af","thin-cup",()=>closed("thin-cup")],
+["Waterchemicus","Sluit De vlakke espresso af","flat-espresso",()=>closed("flat-espresso")],
+["Defectjager","Sluit beide defectzaken af","potato-lot",()=>closed("potato-lot")&&closed("medicinal")],
+["Herkomstspeurder","Sluit De vervalste herkomst af","provenance",()=>closed("provenance")],
+["Magazijnbewaker","Sluit Het verbleekte magazijn af","warehouse",()=>closed("warehouse")],
+["Koffiehistoricus","Sluit Het Ceylon-register af","ceylon",()=>closed("ceylon")],
+["Brandfluisteraar","Sluit De twee batches af","two-batches",()=>closed("two-batches")],
+["Procesdetective","Sluit Het verkeerde etiket af","wrong-label",()=>closed("wrong-label")],
+["Puckdokter","Sluit De spuitende shot af","gushing-shot",()=>closed("gushing-shot")],
+["Pressmeester","Sluit De modderige press af","sludgy-press",()=>closed("sludgy-press")],
+["Pour-overprof","Sluit De trage kegel af","slow-cone",()=>closed("slow-cone")],
+["AeroPress-as","Sluit De druppelende press af","dripping-press",()=>closed("dripping-press")],
+["Immersiekenner","Sluit De verstopte kegel af","clogged-clever",()=>closed("clogged-clever")],
+["Vaste hand","Sluit De wiebelende straal af","wobbly-pour",()=>closed("wobbly-pour")],
+["Maalanalist","Sluit De ongelijke maling af","uneven-grounds",()=>closed("uneven-grounds")],
+["Wereldreiziger","Sluit alle drie de koffiereizen af","europe-trip",()=>closed("europe-trip")&&closed("asia-trip")&&closed("aus-trip")],
+["Perfect gehemelte","Verdien 3 kopjes op elke zaak","star",()=>CASES.every(c=>caseDone(c)&&cups(c)===3)],
+["IJzeren expert","Sluit een zaak af in Expertmodus zonder fouten","shield",()=>!!S.iron],
+["Snelheidsduivel","Verdien de volle snelheidsbonus van 50 punten","bolt",()=>Object.values(S.bn||{}).some(v=>v>=50)],
+["Mysterieproever","Los 3 mysteriebonen van de dag op","bean",()=>Object.keys(S.md||{}).length>=3]];
+const XI={star:`<path d="M32 10l6.5 14 15.5 1.6-11.6 10.4 3.4 15.2L32 43.5 18.2 51.2l3.4-15.2L10 25.6 25.5 24z" fill="#f0c24a"/>`,shield:`<path d="M32 8l20 7v15c0 13-9 22-20 26-11-4-20-13-20-26V15z" fill="#9aa1a6"/><path d="M24 32l6 6 11-12" stroke="#fff" stroke-width="5" fill="none"/>`,bolt:`<path d="M36 6L16 36h14l-4 22 22-32H34z" fill="#f0c24a"/>`,bean:`<ellipse cx="32" cy="32" rx="15" ry="21" fill="#7a4a2a" transform="rotate(20 32 32)"/><path d="M26 13q14 19 12 38" stroke="#3a2416" stroke-width="3" fill="none"/>`};
+const badgeIcon=k=>`<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">${IC[k]||XI[k]||""}</svg>`;
+function onClose(c){sfx("stamp");if(S.mode==="exp"){S.bn[c.id]=bonus(c);if(c.qs.every((q,i)=>{const s=st_(c,i);return !s.w&&!s.rev&&!s.h}))S.iron=1}}
+setInterval(()=>{const c=cur();if(!c||S.mode!=="exp"||caseDone(c)||document.hidden)return;S.t[c.id]=(S.t[c.id]||0)+1;const el=document.getElementById("timer");if(el)el.innerHTML=timerHtml(c);if(S.t[c.id]%5===0)save()},1000);
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const clockSvg=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 3h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const timerHtml=c=>`${clockSvg} ${mmss(S.t[c.id]||0)} · snelheidsbonus ${bonus(c)}`;
+
+/* ---------- cork board ---------- */
+function corkHtml(c){const L=exList(c),K=KEYS[c.id]||[],curx=S.ex[c.id]||L[0][0];
+return `<div class="cork" id="cork"><svg class="strings" id="strings" aria-hidden="true"></svg>${L.map((x,i)=>`<button class="pnote${K.includes(x[0])?" key":""}${x[0]===curx?" cur":""}" data-ex="${x[0]}" style="--r:${((i*37)%7-3)*.8}deg"><i class="pin"></i><b>${x[0]}</b>${esc(x[1])}</button>`).join("")}<p class="corkl" id="corkl"></p></div>`}
+function drawStrings(c){const cork=document.getElementById("cork"),sv=document.getElementById("strings");if(!cork||!sv)return;const K=KEYS[c.id]||[];const n=Math.round(nDone(c)/c.qs.length*(K.length-1));const R=cork.getBoundingClientRect();sv.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`);
+const pos=k=>{const el=cork.querySelector(`.pnote[data-ex="${k}"] .pin`);if(!el)return null;const r=el.getBoundingClientRect();return [r.left-R.left+r.width/2,r.top-R.top+r.height/2]};let p="";
+for(let i=0;i<n;i++){const a=pos(K[i]),b=pos(K[i+1]);if(!a||!b)continue;const mx=(a[0]+b[0])/2,my=Math.max(a[1],b[1])+24;p+=`<path d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}"/>`}
+sv.innerHTML=p;cork.querySelectorAll(".pnote").forEach(e=>e.classList.toggle("linked",K.indexOf(e.dataset.ex)>-1&&K.indexOf(e.dataset.ex)<=n&&n>0));
+document.getElementById("corkl").textContent=n?`${n} van ${K.length-1} verbanden gelegd`:"Beantwoord vragen om het sleutelbewijs te verbinden";}
+const corkRO=new ResizeObserver(()=>{const c=cur();if(c)drawStrings(c)});
+
+/* ---------- views (replace originals) ---------- */
+function board(){
+const d=CASES.filter(caseDone).length,today=todayStr(),dm=S.md&&S.md[today];
+app.innerHTML=`<section class="hero"><div><h2>Negentien zaken. Echte wetenschap. Toon je berekening.</h2><p>Lees labo-uitdraaien, brandcurves, waterrapporten en archiefstukken. Reken het na, ontmasker de valse sporen en dien je verslag in. Elk antwoord steunt op een gepubliceerde norm of studie, vermeld wanneer je de zaak afsluit.</p>
+<div class="mode" role="radiogroup" aria-label="Moeilijkheid"><button role="radio" data-mode="std" aria-checked="${S.mode!=="exp"}"><b>Speurder</b><span>Hints beschikbaar, −8 per fout</span></button><button role="radio" data-mode="exp" aria-checked="${S.mode==="exp"}"><b>Expert</b><span>Met tijd, geen hints, −12 per fout, snelheidsbonus</span></button></div></div>${heroSvg()}</section>
+<section class="mcta"><div class="mbean">${badgeIcon("bean")}</div><div><h3>Mysterieboon van de dag</h3><p>${dm!==undefined?`Vandaag opgelost voor ${dm} punten. Morgen komt er een nieuwe boon; oefenbonen kan je altijd spelen.`:"Vier aanwijzingen, één herkomst. Raad het land en het proces of de variëteit op basis van echte, vermelde gegevens."}</p></div><button class="btn" data-go="mystery">${dm!==undefined?"Oefen een boon":"Onderzoek"}</button></section>
+<section class="board">${CASES.map(c=>{const dn=caseDone(c),n=nDone(c);return `<button class="card${dn?" closed":""}" data-c="${c.id}"><span class="ch">${icon(c.id)}<span class="t">${c.topic}</span></span><h3>${c.title}</h3><p>${c.place}</p><span class="st"><span>${dn?`<span class="stamp">Gesloten</span> <span class="cups" aria-label="${cups(c)} van 3 kopjes">${[1,2,3].map(k=>cupSvg(k<=cups(c))).join("")}</span>`:n?`${n} van ${c.qs.length} beantwoord`:"Open"}</span><span>${casePts(c)} / ${c.qs.length*25}${S.bn[c.id]?` <small>+${S.bn[c.id]}</small>`:""}</span></span></button>`}).join("")}</section>
+<section class="badges"><div class="bh"><h3>Badges</h3><span>${BADGES.filter(b=>b[3]()).length} van ${BADGES.length} verdiend</span><button class="btn" data-go="share">Deel je score</button></div><div class="bgrid">${BADGES.map(b=>`<div class="badge${b[3]()?" got":""}">${badgeIcon(b[2])}<b>${b[0]}</b><span>${b[1]}</span></div>`).join("")}</div></section>
+<p class="note">Puntentelling: 25 punten voor een antwoord dat meteen juist is. Elke fout kost 8 (Expert: 12); een hint kost 10. Het antwoord tonen levert 0 op. In Expertmodus loopt er per zaak een klok: sluit ze af binnen 2 minuten voor een snelheidsbonus van 50 punten, die tot 0 zakt na ongeveer 9,5 minuten. De rangen gaan van Barista-speurder in opleiding tot Meesterspeurder.</p>`;
+}
+function view(c){const pane=S.pane==="rep"?"rep":"ex";const exp=S.mode==="exp"&&!caseDone(c);
+app.innerHTML=`<button class="back" id="back">← Alle zaken</button><section class="chead">${icon(c.id,"big")}<div><span class="t">${c.topic} · ${c.place}</span><h2>${c.title}</h2><p>${c.brief}</p>${exp?`<p class="timer" id="timer">${timerHtml(c)}</p>`:""}</div></section>
+<div class="seg" role="tablist" aria-label="Zaakweergave"><button role="tab" data-pane="ex" aria-selected="${pane==="ex"}">Bewijs</button><button role="tab" data-pane="rep" aria-selected="${pane==="rep"}">Verslag <span id="segc">${nDone(c)}/${c.qs.length}</span></button></div>
+<div class="cgrid" data-pane="${pane}"><section class="sect exs"><h3>Bewijsbord</h3>${corkHtml(c)}<div id="exw">${exHtml(c)}</div></section>
+<section class="sect rep"><h3>Jouw verslag</h3><div class="calc"><label for="calc">Labocalculator</label><input type="text" id="calc" inputmode="decimal" autocomplete="off" placeholder="bv. 1,1*440/30"><output id="calco"></output></div><div id="qw">${c.qs.map((q,i)=>qHtml(c,q,i)).join("")}</div><div id="db">${debrief(c)}</div></section></div>`;
+corkRO.disconnect();const ck=document.getElementById("cork");corkRO.observe(ck);requestAnimationFrame(()=>drawStrings(c));
+}
+function debrief(c){if(!caseDone(c))return "";const i=CASES.indexOf(c),nx=CASES[i+1],b=S.bn[c.id];
+return `<div class="debrief"><div class="bigstamp" aria-hidden="true">Zaak gesloten</div><h3>${casePts(c)} van ${c.qs.length*25} punten${b!==undefined?` <small>+${b} snelheidsbonus (${mmss(S.t[c.id]||0)})</small>`:""}</h3><p class="cups pour" aria-label="${cups(c)} van 3 kopjes">${[1,2,3].map(k=>cupSvg(k<=cups(c))).join("")}</p><p>${c.debrief}</p><p><b>Bronnen</b></p><ul>${c.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ul>${nx?`<button class="btn" data-c="${nx.id}">Volgende zaak: ${nx.title}</button>`:`<button class="btn" id="back2">Terug naar het dossierbord</button>`}</div>`}
+function rerenderQ(c,i,anim){const was=!!document.querySelector("#db .debrief");if(!was&&caseDone(c))onClose(c);
+const el=document.getElementById("q-"+i);el.outerHTML=qHtml(c,c.qs[i],i);const n=document.getElementById("q-"+i);if(anim)n.classList.add(anim);
+document.getElementById("db").innerHTML=debrief(c);const sc=document.getElementById("segc");if(sc)sc.textContent=nDone(c)+"/"+c.qs.length;
+if(i===0&&c.id==="thin-cup")document.getElementById("exw").innerHTML=exHtml(c);
+drawStrings(c);
+if(!was&&caseDone(c)){const t=document.getElementById("timer");if(t)t.remove();const d=document.querySelector("#db .debrief");d.classList.add("fresh");d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+total();save()}
+function total(){const t=CASES.reduce((s,c)=>s+casePts(c),0),b=totBonus();document.getElementById("tot").textContent=t;let r=RANKS[0][1];for(const [m,n] of RANKS)if(t>=m)r=n;document.getElementById("rank").textContent="van "+MAX+(b?" · +"+b+" bonus":"")+" · "+r;const d=CASES.filter(caseDone).length;document.getElementById("bar").style.width=(d/CASES.length*100)+"%";document.getElementById("barl").textContent=d+" van "+CASES.length+" zaken gesloten"}
+function render(){const h=location.hash.slice(1);if(h==="mystery"){mystery();total();return}const c=cur();c?view(c):board();total()}
+
+/* ---------- daily mystery bean ---------- */
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayIdx(){const d=new Date();const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);return n%MYST.length}
+function rng(seed){let h=2166136261;for(const ch of String(seed))h=Math.imul(h^ch.charCodeAt(0),16777619);return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%1e6)/1e6}}
+function shuffle(a,seed){const r=rng(seed),b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function myState(){const t=todayStr();if(!S.my||S.my.day!==t||S.my.idx===undefined)S.my={day:t,idx:dayIdx(),rev:1,wo:[],w2:0,os:0,q2s:0,daily:1};return S.my}
+function myOpts(m){const M=MYST[m.idx];const others=shuffle(ORIGINS.filter(o=>o!==M.o),m.day+"o"+m.idx).slice(0,5);return shuffle([M.o,...others],m.day+"s"+m.idx)}
+function myPts(m){return Math.max(10,100-20*(m.rev-1)-25*m.wo.length-15*m.w2)}
+function mystery(){const m=myState(),M=MYST[m.idx],opts=myOpts(m),q2o=shuffle(M.q2.o.map((o,j)=>[o,j]),m.day+"q"+m.idx);const done=m.os&&m.q2s;
+app.innerHTML=`<button class="back" id="back">← Alle zaken</button><section class="chead">${badgeIcon("bean").replace('class="ic"','class="big"')}<div><span class="t">${m.daily?"Mysterieboon van de dag · "+m.day:"Oefenboon"}</span><h2>Waar komt deze boon vandaan?</h2><p>Een groen staal komt binnen zonder papieren, enkel met een dossier vol feiten. De eerste aanwijzing is gratis; elke extra aanwijzing kost 20 punten. Een foute herkomst kost 25, een fout tweede antwoord 15.</p></div></section>
+<div class="mgrid"><section><div class="doc slide tasting"><h4>Staaldossier</h4><ol>${M.clues.slice(0,m.rev).map(c=>`<li>${esc(c)}</li>`).join("")}</ol>${m.rev<M.clues.length&&!m.os?`<button class="btn alt dark" id="clueB">Toon aanwijzing ${m.rev+1} van ${M.clues.length} (−20)</button>`:""}</div></section>
+<section><div class="q"><div class="qh"><span>1. Welke herkomst?</span><span class="pts">${done?myPts(m)+" ptn":""}</span></div><div class="opts two">${opts.map(o=>{const right=o===M.o;let cls="opt";if(m.os&&right)cls+=" yes";else if(m.wo.includes(o))cls+=" no";return `<button class="${cls}" data-mo="${esc(o)}" ${m.os?"disabled":""}>${esc(o)}</button>`}).join("")}</div></div>
+${m.os?`<div class="q"><div class="qh"><span>2. ${esc(M.q2.q)}</span></div><div class="opts two">${q2o.map(([o,j])=>{let cls="opt";if(m.q2s&&j===M.q2.a)cls+=" yes";else if((m.q2w||[]).includes(j))cls+=" no";return `<button class="${cls}" data-mq="${j}" ${m.q2s?"disabled":""}>${esc(o)}</button>`}).join("")}</div></div>`:""}
+${done?`<div class="debrief fresh"><div class="bigstamp" aria-hidden="true">Geïdentificeerd</div><h3>${esc(M.o)} · ${myPts(m)} punten</h3><p><b>Alle aanwijzingen</b></p><ol>${M.clues.map(c=>`<li>${esc(c)}</li>`).join("")}</ol><p><b>Bronnen</b></p><ul>${M.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ul><button class="btn" data-go="practice">Oefen een andere boon</button></div>`:""}</section></div>`}
+function myFinish(m){if(m.os&&m.q2s){sfx("stamp");if(m.daily&&!(S.md&&S.md[m.day]!==undefined)){S.md=S.md||{};S.md[m.day]=myPts(m)}}}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||location.hash!=="#mystery")return;const m=myState(),M=MYST[m.idx];
+if(b.id==="clueB"){m.rev=Math.min(M.clues.length,m.rev+1);sfx("clue")}
+else if(b.dataset.mo){const o=b.dataset.mo;if(o===M.o){m.os=1;sfx("ok");toast("Herkomst geïdentificeerd",true)}else if(!m.wo.includes(o)){m.wo.push(o);sfx("bad");toast("Niet die herkomst",false)}}
+else if(b.dataset.mq!==undefined){const j=+b.dataset.mq;m.q2w=m.q2w||[];if(j===M.q2.a){m.q2s=1;sfx("ok")}else if(!m.q2w.includes(j)){m.q2w.push(j);m.w2++;sfx("bad");toast("Nog niet",false)}myFinish(m)}
+else if(b.dataset.go==="practice"){let i;do{i=Math.floor(Math.random()*MYST.length)}while(i===m.idx&&MYST.length>1);S.my={day:todayStr(),idx:i,rev:1,wo:[],w2:0,os:0,q2s:0,daily:0}}
+else return;save();mystery();total()});
+
+/* ---------- share card ---------- */
+function shareData(){const t=CASES.reduce((s,c)=>s+casePts(c),0);let r=RANKS[0][1];for(const [m,n] of RANKS)if(t>=m)r=n;return {t,r,b:totBonus(),d:CASES.filter(caseDone).length,bg:BADGES.filter(x=>x[3]()).map(x=>x[0]),cu:CASES.reduce((s,c)=>s+(caseDone(c)?cups(c):0),0),my:Object.keys(S.md||{}).length}}
+function shareText(){const s=shareData();return `The Origin Files: ${s.t}/${MAX} punten${s.b?` +${s.b} snelheidsbonus`:""}. Rang: ${s.r}. ${s.d}/${CASES.length} zaken gesloten, ${s.cu}/${CASES.length*3} kopjes, ${s.bg.length}/${BADGES.length} badges, ${s.my} mysteriebonen opgelost.${S.name?" Speurder: "+S.name+".":""} Een koffiespeurspel gemaakt door Greg Ulicki voor Koffiespeurders.`}
+function shareOpen(){const s=shareData(),el=document.getElementById("share");const top=(()=>{try{return window.self===window.top}catch(e){return false}})();
+el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="scard"><svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true"><circle cx="27" cy="27" r="18" fill="#c8322b"/><ellipse cx="21" cy="27" rx="6" ry="10" fill="#e8d3a8"/><ellipse cx="33" cy="27" rx="6" ry="10" fill="#e8d3a8"/><circle cx="27" cy="27" r="22" fill="none" stroke="#3a2416" stroke-width="4"/><path d="M43 43l14 14" stroke="#3a2416" stroke-width="7" stroke-linecap="round"/></svg><h3 id="shT">The Origin Files</h3><p class="sn">${S.name?esc(S.name):"Speurder"}</p><p class="sbig">${s.t}<small> / ${MAX}</small></p><p class="srank">${esc(s.r)}${s.b?` · +${s.b} snelheidsbonus`:""}</p><div class="sstats"><span><b>${s.d}/${CASES.length}</b>zaken</span><span><b>${s.cu}/${CASES.length*3}</b>kopjes</span><span><b>${s.bg.length}/${BADGES.length}</b>badges</span><span><b>${s.my}</b>mysteriebonen</span></div><p class="scred">Gemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders</p></div>
+<label for="shName">Je naam op de kaart</label><input type="text" id="shName" maxlength="28" autocomplete="nickname" value="${esc(S.name||"")}">
+<div class="row"><button class="btn" id="shCopy">Scoretekst kopiëren</button>${top?`<button class="btn" id="shImg">Bewaren als afbeelding</button>`:""}<button class="btn alt" id="shClose">Sluiten</button></div><p class="hint" id="shMsg">${top?"Bewaar de afbeelding of neem een schermafbeelding om te delen.":"Neem een schermafbeelding van de kaart om ze te delen."}</p></div>`;
+el.hidden=false;document.body.style.overflow="hidden";document.getElementById("shClose").focus()}
+function shareClose(){const el=document.getElementById("share");el.hidden=true;el.innerHTML="";document.body.style.overflow=""}
+function shareImg(){const s=shareData(),cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");x.fillStyle="#2a1810";x.fillRect(0,0,1080,1350);x.fillStyle="#fdfcfa";x.beginPath();x.roundRect?x.roundRect(90,120,900,1110,24):x.rect(90,120,900,1110);x.fill();
+x.fillStyle="#c8322b";x.beginPath();x.arc(540,270,70,0,7);x.fill();x.fillStyle="#e8d3a8";x.beginPath();x.ellipse(515,270,22,40,0,0,7);x.ellipse(565,270,22,40,0,0,7);x.fill();
+x.textAlign="center";x.fillStyle="#1b1310";x.font="700 72px 'Zilla Slab',Georgia,serif";x.fillText("The Origin Files",540,440);x.font="500 40px 'Work Sans',sans-serif";x.fillStyle="#7a5a46";x.fillText(S.name||"Speurder",540,510);
+x.fillStyle="#1b1310";x.font="700 180px 'Zilla Slab',Georgia,serif";x.fillText(String(s.t),540,720);x.font="500 40px 'Work Sans',sans-serif";x.fillStyle="#7a5a46";x.fillText("van "+MAX+" punten"+(s.b?"  ·  +"+s.b+" bonus":""),540,790);
+x.fillStyle="#b72c2c";x.font="700 54px 'Zilla Slab',Georgia,serif";x.fillText(s.r,540,880);
+const st=[[s.d+"/"+CASES.length,"zaken"],[s.cu+"/"+CASES.length*3,"kopjes"],[s.bg.length+"/"+BADGES.length,"badges"],[String(s.my),"mysteries"]];st.forEach((v,i)=>{const cx=210+i*220;x.fillStyle="#1b1310";x.font="700 54px 'Work Sans',sans-serif";x.fillText(v[0],cx,1000);x.fillStyle="#7a5a46";x.font="500 30px 'Work Sans',sans-serif";x.fillText(v[1],cx,1045)});
+x.font="600 30px 'Work Sans',sans-serif";x.fillStyle="#3a2a22";x.fillText("Gemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders",540,1160);
+try{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="origin-files-score.png";document.body.appendChild(a);a.click();a.remove();document.getElementById("shMsg").textContent="Afbeelding bewaard in je downloads."}catch(e){document.getElementById("shMsg").textContent="Bewaren is hier niet mogelijk. Neem een schermafbeelding."}}
+document.getElementById("share").addEventListener("click",e=>{const b=e.target.closest("button");if(e.target.id==="share"){shareClose();return}if(!b)return;
+if(b.id==="shClose")shareClose();
+if(b.id==="shCopy"){navigator.clipboard?.writeText(shareText()).then(()=>document.getElementById("shMsg").textContent="Gekopieerd. Plak het waar je wil.",()=>document.getElementById("shMsg").textContent=shareText())??(document.getElementById("shMsg").textContent=shareText())}
+if(b.id==="shImg")shareImg()});
+document.getElementById("share").addEventListener("input",e=>{if(e.target.id==="shName"){S.name=e.target.value.slice(0,28);save();document.querySelector(".scard .sn").textContent=S.name||"Speurder"}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!document.getElementById("share").hidden)shareClose();else if(!document.getElementById("intro").hidden)intro(false)}});
+document.getElementById("shareB").addEventListener("click",shareOpen);
+/* ---------- trip list ---------- */
+function tripAtlas(L){S.trip=S.trip||[];return `<h4>Reisatlas</h4><p class="hint">Tik op + Reis om een koffiebar in je lijst te bewaren. Open Reis in de kopbalk om ze te kopiëren of te downloaden. Kijk de openingsuren na voor je gaat.</p><ul class="atlas">${L.map(r=>{const k=r[0]+" | "+r[1];const on=S.trip.some(t=>t[0]+" | "+t[1]===k);return `<li><span><b>${esc(r[0])}</b>, ${esc(r[1])}<small>${esc(r[2])}</small></span><button class="tadd${on?" on":""}" data-trip="${esc(JSON.stringify(r))}" aria-pressed="${on}">${on?"✓ Bewaard":"+ Reis"}</button></li>`}).join("")}</ul>`}
+function tripN(){const n=(S.trip||[]).length;const el=document.getElementById("tripN");if(el)el.textContent=n?"("+n+")":""}
+function tripText(){const T=S.trip||[];if(!T.length)return "";const by={};T.forEach(t=>{(by[t[1]]=by[t[1]]||[]).push(t)});return "Mijn koffiereis (The Origin Files)\n"+Object.keys(by).map(c=>"\n"+c+"\n"+by[c].map(t=>"  - "+t[0]+" ("+t[2]+")").join("\n")).join("\n")+"\n\nRanglijsten zoals gepubliceerd in 2026. Kijk de openingsuren na voor je vertrekt.\nGemaakt door Greg Ulicki · Ontworpen voor Koffiespeurders"}
+function tripOpen(){const el=document.getElementById("trip"),T=S.trip||[];const top=(()=>{try{return window.self===window.top}catch(e){return false}})();
+el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="trT"><h3 id="trT">Mijn koffiereis</h3>${T.length?`<ul class="tlist">${T.map((t,i)=>`<li><span><b>${esc(t[0])}</b>, ${esc(t[1])}<br><small>${esc(t[2])}</small></span><button class="btn alt" data-rm="${i}" aria-label="Verwijder ${esc(t[0])}">Verwijderen</button></li>`).join("")}</ul>`:`<p>Nog geen koffiebars bewaard. Open een cafézaak (Europa, Japan &amp; Taiwan, Australië) en tik op + Reis in het stuk Reisatlas.</p>`}
+<div class="row">${T.length?`<button class="btn" id="trCopy">Lijst kopiëren</button>${top?`<button class="btn" id="trDl">Download .txt</button>`:""}<button class="btn alt" id="trClr">Wissen</button>`:""}<button class="btn alt" id="trClose">Sluiten</button></div><p class="hint" id="trMsg">Ranglijsten zoals gepubliceerd in 2026. Kijk de openingsuren na voor je vertrekt.</p></div>`;
+el.hidden=false;document.body.style.overflow="hidden";document.getElementById("trClose").focus()}
+function tripClose(){const el=document.getElementById("trip");el.hidden=true;el.innerHTML="";document.body.style.overflow=""}
+document.getElementById("tripB").addEventListener("click",tripOpen);
+document.getElementById("trip").addEventListener("click",e=>{if(e.target.id==="trip"){tripClose();return}const b=e.target.closest("button");if(!b)return;const m=document.getElementById("trMsg");
+if(b.id==="trClose")tripClose();
+else if(b.dataset.rm!==undefined){S.trip.splice(+b.dataset.rm,1);save();tripN();tripOpen();refreshAtlas()}
+else if(b.id==="trClr"){S.trip=[];save();tripN();tripOpen();refreshAtlas()}
+else if(b.id==="trCopy"){const t=tripText();navigator.clipboard?.writeText(t).then(()=>m.textContent="Gekopieerd. Plak het in je notities, mail of chat.",()=>{m.textContent="Kopiëren is hier niet mogelijk. Selecteer de lijst en kopieer ze."})??(m.textContent="Kopiëren is hier niet mogelijk. Selecteer de lijst en kopieer ze.")}
+else if(b.id==="trDl"){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tripText()],{type:"text/plain"}));a.download="mijn-koffiereis.txt";document.body.appendChild(a);a.click();a.remove();m.textContent="Bewaard in je downloads."}catch(err){m.textContent="Downloaden is hier niet mogelijk. Gebruik Lijst kopiëren."}}});
+function refreshAtlas(){document.querySelectorAll(".tadd").forEach(b=>{const r=JSON.parse(b.dataset.trip);const on=(S.trip||[]).some(t=>t[0]===r[0]&&t[1]===r[1]);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"✓ Bewaard":"+ Reis"})}
+document.addEventListener("click",e=>{const b=e.target.closest(".tadd");if(!b)return;e.stopPropagation();const r=JSON.parse(b.dataset.trip);S.trip=S.trip||[];const i=S.trip.findIndex(t=>t[0]===r[0]&&t[1]===r[1]);if(i>=0)S.trip.splice(i,1);else{S.trip.push(r);sfx("clue");toast(r[0]+" bewaard in je reis",1)}save();tripN();refreshAtlas()},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("trip").hidden)tripClose()});
+tripN();
+
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="share")shareOpen();else if(b.dataset.go==="mystery"){const t=todayStr();if(S.md&&S.md[t]!==undefined&&S.my&&S.my.daily){let i;do{i=Math.floor(Math.random()*MYST.length)}while(i===dayIdx());S.my={day:t,idx:i,rev:1,wo:[],w2:0,os:0,q2s:0,daily:0}}location.hash="mystery"}
+if(b.dataset.ex&&cur()){sfx("type");document.querySelectorAll(".pnote").forEach(n=>n.classList.toggle("cur",n.dataset.ex===b.dataset.ex))}});
+
+function start(d){try{const L=JSON.parse(localStorage.getItem(KEY)||"null");if(L&&L.p)S=Object.assign(S,L)}catch(e){}if(d&&d.p)S=Object.assign(S,d);for(const k of["t","bn","md"])S[k]=S[k]||{};render();sndUI();intro(true)}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>
